@@ -1,0 +1,156 @@
+/* ---------- 配線教學：第 2 章 電路組合、第 3 章 接線技巧（草稿，Chang 要改說明文字就改這個檔） ----------
+   電路圖寫法見 ladder.js；動作測試寫法見 check.js */
+const lc=(k,t,p)=>({k,t,p}),lpar=(...b)=>({par:b});
+const LTHB={k:'th-b',t:'TH-RY',p:'95-96'},LTHA={k:'th-a',t:'TH-RY',p:'97-98'};
+
+/* 上課的六個電路（照 Chang 的白板，docs/配線教學.txt 第四節） */
+const LDC={
+ lock:{title:'互鎖電路',rungs:[
+   [lc('pb-b','PB1'),lpar([lpar([lc('a','MC1')],[lc('pb-a','PB2')]),lc('b','MC2'),lc('coil','MC1')],[lpar([lc('a','MC2')],[lc('pb-a','PB3')]),lc('b','MC1'),lc('coil','MC2')])],
+   [lc('b','MC1'),lc('b','MC2'),lc('lamp','PL1')],[lc('a','MC1'),lc('lamp','PL2')],[lc('a','MC2'),lc('lamp','PL3')]],
+   via:[{r:[0,1,2,3],c:{k:'th-b',t:'O.L',p:'95-96'}}]},
+ seq:{title:'順序電路（追次控制）',rungs:[
+   [lpar([lc('a','MC2')],[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')])]),lpar([lc('lamp','PL2')],[lc('coil','MC1')])],
+   [lc('pb-b','PB3'),lpar([lc('pb-a','PB4'),lc('a','MC1')],[lc('a','MC2')]),lpar([lc('lamp','PL3')],[lc('coil','MC2')])],
+   [lc('b','MC1'),lc('lamp','PL1')]]},
+ alarm:{title:'故障警報電路',rungs:[
+   [lc('coil','X1')],
+   [lc('pb-b','PB1'),lpar([lc('a','MC1')],[lc('pb-a','PB2')]),lpar([lc('lamp','PL2')],[lc('coil','MC1')])],
+   [lc('a','X1','1-3'),lc('a','X2','8-6'),lc('bz','BZ')],
+   [lpar([lc('a','X2','1-3')],[lc('a','MC1')]),lc('pb-b','PB3'),lc('coil','X2')],
+   [lc('b','X2','1-4'),lc('a','X1','8-6'),lc('lamp','PL3')],
+   [lc('b','MC1'),lc('lamp','PL1')]],
+   via:[{r:[0],c:LTHA},{r:[1],c:LTHB}]},
+ order:{title:'依序動作、依序停止',rungs:[
+   [lc('bz','BZ')],
+   [lc('pb-b','PB1'),lpar([lc('a','MC1')],[lc('pb-a','PB2')]),lpar([lc('coil','T1','ON')],[lc('coil','MC1')],[lc('coil','T2','OFF')])],
+   [lc('to-a','T2','8-6'),lpar([lc('tm-a','T1','8-6')],[lc('a','MC2')]),lc('coil','MC2')],
+   [lc('b','MC1'),lc('b','MC2'),lc('lamp','PL1')],[lc('a','MC1'),lc('lamp','PL2')],[lc('a','MC2'),lc('lamp','PL3')]],
+   via:[{r:[0],c:{k:'th-a',t:'TH-RY',p:'97'}},{r:[1,2],c:{k:'th-b',t:'TH-RY',p:'96'}}]},
+ flick:{title:'閃爍電驛電路',rungs:[
+   [lc('bz','BZ')],
+   [lc('pb-b','PB1'),lpar([lc('a','X','1-3')],[lc('pb-a','PB2')]),lpar([lc('coil','FR')],[lc('coil','X')],[lc('lamp','PL2')])],
+   [lc('a','X','8-6'),lpar([lc('fr-b','FR','8-5'),lpar([lc('coil','MC1')],[lc('lamp','PL3')])],[lc('fr-a','FR','8-6'),lpar([lc('coil','MC2')],[lc('lamp','PL4')])])],
+   [lc('b','X','8-5'),lc('lamp','PL1')]],
+   via:[{r:[0],c:LTHA},{r:[1,2],c:LTHB}]},
+ traffic:{title:'交通號誌燈號控制',rungs:[
+   [lc('pb-b','PB1'),lpar([lc('a','X','1-3')],[lc('pb-a','PB2')]),lpar([lc('coil','FR')],[lc('coil','X')])],
+   [lc('a','X','8-6'),lpar(
+     [lc('fr-b','FR','8-5'),lpar([lc('coil','T1')],[lc('coil','MC1')],[lc('tm-b','T1','8-5'),lc('lamp','PL1')],[lc('tm-a','T1','8-6'),lc('lamp','PL2')])],
+     [lc('fr-a','FR','8-6'),lpar([lc('coil','T2')],[lc('coil','MC2')],[lc('tm-b','T2','8-5'),lc('lamp','PL3')],[lc('tm-a','T2','8-6'),lc('lamp','PL4')])])]],
+   via:[{r:[0,1],c:LTHB}]}
+};
+/* 第 2 章規則用的小電路 */
+const LDR={
+ jog:{rungs:[[lc('pb-a','PB2'),lc('coil','MC1')]]},
+ hold:{rungs:[[lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lc('coil','MC1')]]},
+ stop:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lc('coil','MC1')]]},
+ ol:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lc('coil','MC1')]],via:[{r:[0],c:LTHB}]},
+ multi:{rungs:[[lc('pb-b','PB1'),lc('pb-b','PB2'),lpar([lc('pb-a','PB3')],[lc('pb-a','PB4')],[lc('a','MC1')]),lc('coil','MC1')]]},
+ lamp:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('lamp','RL')])],[lc('b','MC1'),lc('lamp','GL')]]},
+ inter:{rungs:[[lc('b','MC2'),lc('coil','MC1')],[lc('b','MC1'),lc('coil','MC2')]]},
+ chain:{rungs:[[lc('pb-a','PB4'),lc('a','MC1'),lc('coil','MC2')]]},
+ timer:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('coil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')]]}
+};
+
+/* 第 3 章自己接：器具板（電源、保險絲先接好） */
+function lrnBoardB(list){return build((T,W)=>{const s=T('src1','AC220',0,0),f1=T('fuse','F1',170,0),f2=T('fuse','F2',300,0);W(s,'L',f1,'1');W(s,'N',f2,'1');
+  let x=0,y=260,rowH=0;list.forEach(([t,g,p],i)=>{if(PLUG[t]){const k=T(PLUG[t],g,x,y);const z1=sizeOf(k);T(t,g,x+z1.w+20,y,p);x+=z1.w+20+150;rowH=Math.max(rowH,200);}
+    else{const e=T(t,g,x,y,p);const z=sizeOf(e);x+=z.w+40;rowH=Math.max(rowH,z.h);}
+    if(x>760){x=0;y+=rowH+60;rowH=0;}});});}
+
+LCOURSE.push(
+ {id:'2',title:'電路組合',secs:[
+  {id:'2-1',title:'2-1 電路是組合出來的',pages:[
+   {title:'串聯、並聯',html:`<p>控制電路其實都是 <b>a 接點、b 接點</b>組合出來的，只要記住兩件事：</p>
+<p><b>串聯＝每個條件都要成立</b>才會通。<br><b>並聯＝其中一個成立</b>就會通。</p>
+<p>所以：<b>串 a 接點＝啟動條件</b>（要它動作才通）；<b>串 b 接點＝停止條件</b>（它一動作就斷）。</p>`},
+   {title:'寸動 → 自保持',dia:LDR.jog,html:`<p>按鈕 a 接點串線圈：按著才動，手一放就停，這叫<b>寸動</b>。</p>`},
+   {title:'自保持',dia:LDR.hold,html:`<p>在啟動按鈕旁邊<b>並聯自己的 a 接點</b>：MC1 一吸合，自己的 a 接點接通，手放開也會一直吸著。這就是<b>自保持</b>。</p>
+<p class="ln">口訣：線圈上面串啟動的 a 接點，再並聯一個自己的 a 接點。</p>`},
+   {title:'停止、過載',dia:LDR.ol,html:`<p>要停下來，就在最上面<b>串一個 b 接點</b>（停止按鈕）：按下去電路斷開，自保持跟著解除。</p>
+<p>TH-RY 的 <b>95-96（b 接點）</b>也串在回路上，過載跳脫時一樣會停。</p>`},
+   {title:'多處啟動、多處停止',dia:LDR.multi,html:`<p>停止按鈕<b>串聯</b>：任何一個按下去都會停。<br>啟動按鈕<b>並聯</b>：任何一個按下去都會啟動。</p>`},
+   {title:'指示燈',dia:LDR.lamp,html:`<p><b>運轉燈</b>：並在線圈旁邊，或串 MC 的 a 接點。<br><b>停止燈</b>：串 MC 的 b 接點，MC 沒動作時亮。</p>`},
+   {title:'互鎖、順序',dia:LDR.inter,html:`<p><b>互鎖</b>：在對方線圈前面串<b>自己的 b 接點</b>。MC1 動作時，MC1 的 b 打開，MC2 就啟動不了，反過來也一樣。</p>
+<p><b>順序</b>：在後面那台的回路<b>串前一台的 a 接點</b>，前一台沒動作，後一台就啟動不了。</p>`},
+   {title:'計時器當條件',dia:LDR.timer,html:`<p>計時器的接點也只是 a、b 接點，只是會<b>晚一點才動作</b>。</p>
+<p>例如：X 自保持的同時讓 T 通電，時間到 T 的 8-6 接通，MC1 才動作＝<b>延時啟動</b>。</p>`}],
+   prac:{qs:[
+    {type:'choice',q:'兩個 a 接點串聯，線圈什麼時候會通電？',opts:['其中一個動作就會','兩個都動作才會','兩個都不動作才會','永遠不會'],ans:1,why:'串聯＝每個條件都要成立。'},
+    {type:'choice',q:'自保持要怎麼接？',opts:['啟動按鈕串自己的 b 接點','啟動按鈕並聯自己的 a 接點','啟動按鈕並聯自己的 b 接點','停止按鈕並聯自己的 a 接點'],ans:1,why:'並聯自己的 a 接點，吸合後手放開也能一直通電。'},
+    {type:'choice',q:'停止按鈕要用什麼接點、怎麼接？',opts:['a 接點，並聯','a 接點，串聯','b 接點，串聯','b 接點，並聯'],ans:2,why:'b 接點平常是通的，按下去才斷開，所以串在回路上當停止條件。'},
+    {type:'choice',q:'有兩個停止按鈕，任何一個都要能停，要怎麼接？',opts:['兩個 b 接點串聯','兩個 b 接點並聯','兩個 a 接點串聯','兩個 a 接點並聯'],ans:0,why:'串聯時，任何一個斷開整條就斷了。'},
+    {type:'choice',q:'MC1 和 MC2 要互鎖（不能同時動作），MC1 線圈前面要串什麼？',opts:['MC1 的 a 接點','MC1 的 b 接點','MC2 的 a 接點','MC2 的 b 接點'],ans:3,why:'串對方的 b 接點：MC2 一動作，MC2 的 b 打開，MC1 就進不來。'},
+    {type:'choice',q:'要 MC1 動作後才能啟動 MC2，MC2 的回路要串什麼？',opts:['MC1 的 a 接點','MC1 的 b 接點','MC2 的 b 接點','TH-RY 的 97-98'],ans:0,why:'串前一台的 a 接點，前一台有動作才接通。'}]}},
+  {id:'2-2',title:'2-2 互鎖電路',pages:[
+   {title:'互鎖電路',dia:LDC.lock,html:`<p>拆開來看：</p><ul class="lul"><li>PB1 停止（兩台共用）</li><li>MC1：PB2 啟動＋自保持＋<b>串 MC2 的 b</b>（互鎖）</li><li>MC2：PB3 啟動＋自保持＋<b>串 MC1 的 b</b>（互鎖）</li><li>PL1：MC1 b 串 MC2 b（兩台都沒動作才亮）</li><li>PL2：MC1 a；PL3：MC2 a</li><li>全部經過 O.L（TH-RY 95-96）</li></ul>`},
+   {title:'動作說明',html:`<ol class="lsteps"><li>送電，PL1 亮。</li><li>按 PB2，MC1 動作，PL2 亮、PL1 滅。</li><li>MC1 動作中按 PB3，MC2 不會動作（互鎖）。</li><li>按 PB1，MC1 復歸，PL1 亮。</li><li>按 PB3，MC2 動作，PL3 亮；這時按 PB2，MC1 不會動作。</li><li>過載時 O.L 斷開，全部停止。</li></ol>`}],
+   prac:{qs:[
+    {type:'choice',dia:LDC.lock,q:'為什麼 MC1 動作時，按 PB3 MC2 不會動？',opts:['PB3 是 b 接點','MC2 的線圈前面串了 MC1 的 b 接點','PL1 滅了','PB1 被按住'],ans:1,why:'MC1 動作，它的 b 接點打開，MC2 的回路就斷了。'},
+    {type:'choice',q:'PL1 什麼時候會亮？',opts:['MC1 動作時','MC2 動作時','MC1、MC2 都沒動作時','過載時'],ans:2,why:'PL1 串 MC1 b 和 MC2 b，兩台都沒動作才通。'}]}},
+  {id:'2-3',title:'2-3 順序電路（追次控制）',pages:[
+   {title:'順序電路',dia:LDC.seq,html:`<ul class="lul"><li>MC1：PB1 停止、PB2 啟動＋自保持</li><li>MC2：PB3 停止、<b>PB4 串 MC1 的 a</b>（MC1 有動作才能啟動 MC2）＋自保持</li><li><b>MC2 的 a 並在 PB1 外面</b>：MC2 動作中按 PB1 也停不了 MC1</li><li>PL1：MC1 b；PL2 並 MC1；PL3 並 MC2</li></ul>`},
+   {title:'動作說明',html:`<ol class="lsteps"><li>送電時 PL1 亮。</li><li>按 PB2，MC1 激磁，PL2 亮、PL1 滅。MC1 有動作，才能啟動 MC2。</li><li>按 PB4，MC2 激磁，PL3 亮。</li><li>停止時，要先停 MC2，才能停 MC1。</li><li>按 PB3 時，MC2 復歸，PL3 滅。</li><li>按 PB1 時，MC1 復歸，PL2 滅、PL1 亮。</li></ol>`}],
+   prac:{qs:[
+    {type:'choice',dia:LDC.seq,q:'MC1 沒動作時按 PB4，MC2 為什麼不會動？',opts:['PB4 壞了','PB4 後面串了 MC1 的 a 接點','PB3 是 b 接點','PL1 亮著'],ans:1,why:'MC1 沒動作，它的 a 接點是斷開的。'},
+    {type:'choice',q:'MC2 運轉中按 PB1，MC1 為什麼不會停？',opts:['MC2 的 a 接點並聯在 PB1 外面','PB1 是 a 接點','MC1 自保持','PL2 亮著'],ans:0,why:'MC2 的 a 接通，電從旁邊繞過 PB1，所以要先停 MC2。'}]}},
+  {id:'2-4',title:'2-4 故障警報電路',pages:[
+   {title:'故障警報電路',dia:LDC.alarm,html:`<ul class="lul"><li>MC1：PB1 停止、PB2 啟動＋自保持，經過 TH-RY 95-96</li><li>X1：經過 TH-RY 97-98，<b>過載時 X1 動作</b></li><li>X2：MC1 a 讓它動作，X2 1-3 自保持，PB3（b）讓它復歸</li><li>BZ：X1 1-3 串 X2 8-6（過載而且 X2 還在）</li><li>PL3：X2 1-4 串 X1 8-6（過載而且已經按過 PB3）</li><li>PL1：MC1 b</li></ul>`},
+   {title:'動作說明',html:`<ol class="lsteps"><li>送電時，PL1 亮。</li><li>按 PB2 時，MC1 激磁、PL2 亮、PL1 滅、X2 動作。</li><li>TH-RY 過載，X1 動作、BZ 響、PL2 滅、MC1 復歸、PL1 亮。</li><li>按 PB3，BZ 停響、X2 復歸、PL3 亮。</li><li>TH-RY 復歸，PL3 滅、PL1 亮、X1 復歸，重新恢復正常操作。</li><li>MC1 動作時，可按 PB1 停止；停止時 MC1 復歸、PL2 滅、PL1 亮。</li></ol>`}],
+   prac:{qs:[
+    {type:'choice',dia:LDC.alarm,q:'按 PB3 之後，BZ 為什麼會停？',opts:['X1 復歸了','X2 復歸，X2 的 8-6 打開','TH-RY 復歸了','MC1 停了'],ans:1,why:'PB3 是 b 接點，按下去 X2 失去自保持，BZ 那條的 X2 8-6 就斷了。'},
+    {type:'choice',q:'X1 什麼時候會動作？',opts:['按 PB2 時','MC1 動作時','TH-RY 過載跳脫時','按 PB3 時'],ans:2,why:'X1 經過 TH-RY 的 97-98（a 接點），跳脫時才接通。'}]}},
+  {id:'2-5',title:'2-5 依序動作、依序停止',pages:[
+   {title:'依序動作、依序停止',dia:LDC.order,html:`<ul class="lul"><li>PB1 停止、PB2 啟動，MC1 自保持；T1（ON DELAY）、MC1、T2（OFF DELAY）一起通電</li><li>MC2：<b>T1 8-6 時間到才接通</b>（依序動作）＋MC2 自保持</li><li>最上面串 <b>T2 8-6</b>：停止後 T2 開始計時，時間到才斷（依序停止）</li><li>PL1：MC1 b 串 MC2 b；PL2：MC1 a；PL3：MC2 a</li><li>BZ 接 TH-RY 97；回路接 96；95、98 接在一起當共點</li></ul>`},
+   {title:'動作說明',html:`<ol class="lsteps"><li>送電，PL1 亮。</li><li>按 PB2，MC1 動作、PL2 亮；T1、T2 通電。</li><li>T1 時間到，MC2 動作、PL3 亮。</li><li>按 PB1，MC1 先停；T2 開始計時。</li><li>T2 時間到，MC2 停止，PL1 亮。</li><li>過載時全部停止，BZ 響。</li></ol><p class="ln">這一頁的動作說明是 Claude 照電路寫的，等 Chang 確認。</p>`}],
+   prac:{qs:[
+    {type:'choice',dia:LDC.order,q:'按 PB1 之後，MC2 為什麼不會馬上停？',opts:['MC2 有自保持','T2 是斷電延時，8-6 要等時間到才打開','T1 還在計時','PB1 沒有串在 MC2 回路'],ans:1,why:'T2 斷電後才開始計時，時間到 8-6 才打開，MC2 才停。'},
+    {type:'choice',q:'MC2 為什麼要等一下才動作？',opts:['T1 是通電延時，8-6 時間到才接通','T2 還沒通電','MC1 的 a 還沒接通','PB2 要按很久'],ans:0,why:'T1 通電後開始計時，時間到 8-6 才接通。'}]}},
+  {id:'2-6',title:'2-6 閃爍電驛電路',pages:[
+   {title:'閃爍電驛電路',dia:LDC.flick,html:`<ul class="lul"><li>PB1 停止、PB2 啟動；X 用 1-3 自保持；FR、X、PL2 一起通電</li><li>X 8-6 接通後：<b>FR 8-5 → MC1、PL3</b>；<b>FR 8-6 → MC2、PL4</b>，兩邊輪流</li><li>PL1：X 8-5（X 沒動作時亮）</li><li>BZ 接 TH-RY a 接點，過載時響</li></ul>`},
+   {title:'動作說明',html:`<ol class="lsteps"><li>送電，PL1 亮。</li><li>按 PB2，X、FR 動作，PL2 亮、PL1 滅。</li><li>MC1（PL3）和 MC2（PL4）照 FR 設定的時間輪流動作。</li><li>按 PB1，全部停止，PL1 亮。</li><li>過載時全部停止，BZ 響。</li></ol><p class="ln">這一頁的動作說明是 Claude 照電路寫的，等 Chang 確認。</p>`}],
+   prac:{qs:[
+    {type:'choice',dia:LDC.flick,q:'MC1 和 MC2 為什麼會輪流動作？',opts:['X 一直在吸放','FR 的 8-5、8-6 輪流接通','TH-RY 一直跳脫','PB2 被按住'],ans:1,why:'FR 通電後 8-5、8-6 照設定時間輪流導通。'}]}},
+  {id:'2-7',title:'2-7 交通號誌燈號控制',pages:[
+   {title:'交通號誌燈號控制',dia:LDC.traffic,html:`<ul class="lul"><li>PB1 停止、PB2 啟動；X 用 1-3 自保持；FR、X 一起通電</li><li>X 8-6 接通後，FR 8-5、8-6 輪流給左右兩邊供電</li><li>左邊：T1、MC1 通電；T1 8-5 → PL1（時間到前亮）、T1 8-6 → PL2（時間到後亮）</li><li>右邊：T2、MC2；T2 8-5 → PL3、T2 8-6 → PL4</li></ul>`},
+   {title:'動作說明',html:`<ol class="lsteps"><li>按 PB2，X、FR 動作。</li><li>FR 8-5 接通的時間：MC1 動作、PL1 亮；T1 時間到後 PL1 滅、PL2 亮。</li><li>FR 換到 8-6：左邊全部停，換右邊 MC2 動作、PL3 亮；T2 時間到後 PL3 滅、PL4 亮。</li><li>一直輪流，按 PB1 全部停止。</li></ol><p class="ln">這一頁的動作說明是 Claude 照電路寫的，等 Chang 確認。FR 的時間要比 T1、T2 長，PL2、PL4 才有機會亮。</p>`}],
+   prac:{qs:[
+    {type:'choice',dia:LDC.traffic,q:'PL1 和 PL2 為什麼不會同時亮？',opts:['T1 的 8-5、8-6 一個是 b、一個是 a，同一個共點','FR 輪流','MC1 互鎖','X 自保持'],ans:0,why:'T1 時間到之前 8-5 通（PL1 亮），時間到 8-5 斷、8-6 通（PL2 亮）。'},
+    {type:'choice',q:'如果 FR 的時間比 T1 短，會發生什麼事？',opts:['PL2 永遠不會亮','PL1 不會亮','MC1 不會動','沒有影響'],ans:0,why:'T1 還沒計時到，FR 就換邊了，T1 斷電復歸，PL2 沒機會亮。'}]}}]},
+ {id:'3',title:'接線技巧',secs:[
+  {id:'3-1',title:'3-1 接線技巧',pages:[
+   {title:'先在圖上編電位',html:`<p>接線前先在線路圖上<b>編電位號碼</b>（a、b、c……）：<b>同一條線連到的點都是同一個電位</b>，給同一個號碼。</p>
+<p>接的時候照號碼來，<b>一次把同一個電位的端子全部接完</b>，接完在圖上打勾，比較不會漏接、接錯。</p>
+<p class="ln">草稿：這章的說明等 Chang 補上課教的技巧。模擬器右邊的「依電位編線號」可以自動編。</p>`},
+   {title:'接線順序',html:`<p>建議順序：</p><ol class="lsteps"><li>先接 F1 出來的共同電源點，再往下一個電位一個電位接。</li><li>同一個器具上相鄰、同電位的端子（例如 MC 的 14 和 A1）用短跳線。</li><li>最後接回 F2 那邊的共同點。</li><li>接完用三用電表量電阻，確認沒有短路再送電。</li></ol><p class="ln">草稿，等 Chang 改成上課的講法。</p>`}]},
+  {id:'3-2',title:'3-2 過門配線',pages:[
+   {title:'器具板、端子台、操作板',html:`<p>按鈕、指示燈裝在<b>操作板</b>（門上），MC、電驛裝在<b>器具板</b>。兩邊的線不能直接拉，要經過<b>端子台 TB</b>「過門」。</p>
+<p>做法：先決定端子台每一格接什麼（例如 TB-1 接 PB1 上面、TB-2 接 PB1 下面……），器具板這邊接到端子台，操作板那邊再從端子台接到按鈕、燈。</p>
+<p class="ln">草稿，等 Chang 補上課的接法與圖。</p>`}]},
+  {id:'3-3',title:'3-3 接線動畫',pages:[
+   {title:'示範：自保持電路',anim:{model:()=>TPL.hold(),cap:{0:'先看器具位置，再一條一條接。',1:'主電路：電源 → NFB1',4:'NFB1 → MC 主接點',7:'MC → TH-RY',10:'TH-RY → 馬達',13:'控制電路的電源：NFB1 → NFB2',15:'控制電路：從 TH-RY 95 開始往下接',22:'指示燈、蜂鳴器'}},
+    html:`<p class="ln">這是模擬器內建的自保持範本，先拿來示範動畫怎麼播。Chang 接好上課的六個電路後，換成那六個。</p>`}]},
+  {id:'3-4',title:'3-4 自己接接看',pages:[
+   {title:'第 1 題　兩處控制',dia:{rungs:[[lc('pb-b','PB1'),lc('pb-b','PB2'),lpar([lc('pb-a','PB3')],[lc('pb-a','PB4')],[lc('a','MC1')]),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
+    html:`<p>兩個地方都能啟動、都能停止。電源和 F1、F2 已經接好，從保險絲下面開始接。</p>`,
+    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'R'}],['pb','PB3',{color:'G'}],['pb','PB4',{color:'G'}],['mc','MC1'],['pl','PL1',{color:'R'}],['pl','PL2',{color:'G'}]]),
+     steps:[{say:'送電',note:'PL2 亮',exp:{MC1:0,PL1:0,PL2:1}},{say:'按 PB3',note:'MC1 動作、PL1 亮、PL2 滅',do:[['tap','PB3']],exp:{MC1:1,PL1:1,PL2:0}},{say:'按 PB1',note:'MC1 停止、PL2 亮',do:[['tap','PB1']],exp:{MC1:0,PL2:1}},
+      {say:'按 PB4',note:'MC1 動作',do:[['tap','PB4']],exp:{MC1:1,PL1:1}},{say:'按 PB2',note:'MC1 停止',do:[['tap','PB2']],exp:{MC1:0,PL2:1}}]}},
+   {title:'第 2 題　延時啟動',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('coil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
+    html:`<p>按 PB2 之後，等 T 設定的時間（3 秒）MC1 才動作。X、T 的底座先接線，接完把 X、T 拖到底座上插好。</p>`,
+    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['ry8','X'],['tmr','T',{sec:3,mode:'on'}],['mc','MC1'],['pl','PL1',{color:'R'}],['pl','PL2',{color:'G'}]]),
+     steps:[{say:'送電',note:'PL2 亮',exp:{MC1:0,PL2:1}},{say:'按 PB2',note:'X、T 通電，MC1 還不會動',do:[['tap','PB2']],exp:{X:1,T:1,MC1:0}},{say:'等 1 秒',note:'MC1 還沒動',do:[['wait',1]],exp:{MC1:0}},
+      {say:'再等 2.5 秒',note:'時間到，MC1 動作、PL1 亮、PL2 滅',do:[['wait',2.5]],exp:{MC1:1,PL1:1,PL2:0}},{say:'按 PB1',note:'全部停止、PL2 亮',do:[['tap','PB1']],exp:{X:0,MC1:0,PL2:1}}]}},
+   {title:'第 3 題　定時運轉＋過載警報',dia:{rungs:[[lc('pb-b','PB1'),lc('tm-b','T','8-5'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('coil','T')],[lc('lamp','PL1')])],[lc('bz','BZ')]],via:[{r:[0],c:LTHB},{r:[1],c:LTHA}]},
+    html:`<p>按 PB2 啟動，運轉 3 秒後自動停止。過載時停止並且 BZ 響。T 接完插上底座。</p>`,
+    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['tmr','T',{sec:3,mode:'on'}],['mc','MC1'],['thr','TH-RY'],['pl','PL1',{color:'R'}],['bz','BZ']]),
+     steps:[{say:'送電',exp:{MC1:0,BZ:0}},{say:'按 PB2',note:'MC1 動作、PL1 亮',do:[['tap','PB2']],exp:{MC1:1,PL1:1}},{say:'等 3.5 秒',note:'時間到 MC1 自動停止',do:[['wait',3.5]],exp:{MC1:0,PL1:0}},
+      {say:'再按 PB2',note:'MC1 又動作',do:[['tap','PB2']],exp:{MC1:1}},{say:'TH-RY 過載',note:'MC1 停止、BZ 響',do:[['trip','TH-RY']],exp:{MC1:0,BZ:1}},{say:'TH-RY 復歸',note:'BZ 停',do:[['reset','TH-RY']],exp:{BZ:0}},
+      {say:'按 PB2 再按 PB1',note:'可以正常啟動、停止',do:[['tap','PB2'],['tap','PB1']],exp:{MC1:0}}]}},
+   {title:'第 4 題　運轉閃爍燈',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('coil','FR')])],[lc('fr-a','FR','8-6'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
+    html:`<p>MC1 運轉時 PL1 一亮一暗，停止時 PL2 亮。FR 接完插上底座。</p>`,
+    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['fr','FR'],['mc','MC1'],['pl','PL1',{color:'Y'}],['pl','PL2',{color:'G'}]]),
+     steps:[{say:'送電',note:'PL2 亮、PL1 不亮',exp:{MC1:0,PL1:0,PL2:1}},{say:'按 PB2',note:'MC1 動作、PL2 滅',do:[['tap','PB2']],exp:{MC1:1,PL2:0}},{say:'運轉中',note:'PL1 一亮一暗',blink:['PL1']},
+      {say:'按 PB1',note:'MC1 停止、PL1 不亮、PL2 亮',do:[['tap','PB1']],exp:{MC1:0,PL1:0,PL2:1}}]}}]}]}
+);

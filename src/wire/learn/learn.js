@@ -1,0 +1,173 @@
+/* ---------- 配線教學：小窗、翻頁、練習、動畫、自己接 ----------
+   只讀電路資料 M、端子位置，不改引擎。需要器具板的步驟（練習、動畫、自己接）會暫時換成教學用的器具板：
+   不存檔、不動到使用者的復原紀錄；離開就換回原本的電路。 */
+const LRN={open:false,sec:0,step:0,prac:true,sbx:null,bkey:null,qi:0,picks:[],hint:0,res:[],done:false,msg:null,keep:{},an:null,bres:null};
+(function(){try{LRN.prac=localStorage.getItem('lrn-prac')!=='0';}catch(e){}})();
+
+/* 教學器具板上：commit 只進教學板自己的復原紀錄，不寫存檔 */
+const lrnCommit0=commit;
+commit=function(){if(!LRN.sbx)return lrnCommit0();try{numSync();}catch(e){}const j=snap();if(hist[hi]===j){dirty=true;return;}hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>80)hist.shift();hi=hist.length-1;updBtns();dirty=true;};
+
+function lrnSecs(){const r=[];LCOURSE.forEach(c=>c.secs.forEach(s=>r.push({c,s})));return r;}
+function lrnSteps(s){const r=s.pages.map((p,i)=>({k:'page',i}));if(LRN.prac&&s.prac)r.push({k:'prac'});return r;}
+const lrnEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- 教學器具板 ---- */
+function lrnEnterBoard(fn,kind){if(!LRN.sbx){LRN.sbx={j:snap(),hist,hi};if(rt.mode!=='edit')setMode('edit');setMeter(false);}
+  const m=fn();loadModel(JSON.parse(JSON.stringify(m)));hist=[snap()];hi=0;updBtns();
+  document.body.classList.toggle('lrn-lock',kind!=='build');document.body.classList.toggle('lrn-build',kind==='build');}
+function lrnLeaveBoard(){if(!LRN.sbx)return;lrnAnimStop();const b=LRN.sbx;if(rt.mode!=='edit')setMode('edit');setMeter(false);loadModel(JSON.parse(b.j));
+  hist=b.hist;hi=b.hi;LRN.sbx=null;LRN.bkey=null;updBtns();document.body.classList.remove('lrn-lock','lrn-build');lrnMark();dirty=true;refreshPanels();}
+
+/* ---- 器具板上的標記 ---- */
+function lrnLayer(){let g=document.getElementById('lrnG');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='lrnG';g.setAttribute('pointer-events','none');document.getElementById('world').appendChild(g);}return g;}
+function lrnMark(){const g=lrnLayer();let h='';const q=lrnQ();
+  if(LRN.sbx&&q&&q.type==='pick'){
+    if(LRN.hint>=2){lrnAnsEls(q).forEach(([el,an])=>{const z=sizeOf(el);h+=`<rect class="lrnbox" x="${el.x-8}" y="${el.y-8}" width="${z.w+16}" height="${z.h+16}" rx="8"/>`;
+      if(LRN.hint>=3)an.t.forEach(t=>{const p=termPos(el,t);h+=`<circle class="lrnhint" cx="${p.x}" cy="${p.y}" r="13"/>`;});});}
+    LRN.picks.forEach(pk=>{const el=byId[pk.el];if(!el)return;const p=termPos(el,pk.t);h+=`<circle class="lrnpick ${LRN.msg?LRN.msg.ok?'ok':'bad':''}" cx="${p.x}" cy="${p.y}" r="12"/>`;});}
+  const A=LRN.an;if(LRN.sbx&&A&&A.i>0){const w=M.wires[A.i-1];if(w)[w.a,w.b].forEach(([id,t])=>{const el=byId[id];if(!el)return;const p=termPos(el,t);h+=`<circle class="lrnnew" cx="${p.x}" cy="${p.y}" r="13"/>`;});}
+  g.innerHTML=h;}
+/* 插在底座上的器具：端子在底座上；教學板的空底座用 lrnAs 標示要插什麼 */
+function lrnDev(el){if(!el)return el;if(el.props&&el.props.lrnAs)return {id:el.id,type:el.props.lrnAs,props:{tag:el.props.tag}};const k=M.els.find(e=>e.props&&e.props.host===el.id&&e.props.plug&&PLUG[e.type]===el.type);return k||el;}
+const lrnIs=(el,an)=>{const d=lrnDev(el);return d.type===an.type&&(!an.tag||d.props.tag===an.tag);};
+function lrnAnsEls(q){const r=[];M.els.forEach(el=>{if(el.props&&el.props.plug&&PLUG[el.type])return;q.ans.forEach(an=>{if(lrnIs(el,an)&&termsOf(el).length)r.push([el,an]);});});return r;}
+
+/* 兩個端子之間是什麼 */
+function lrnWhat(p1,p2){const A=byId[p1.el],B=byId[p2.el];if(!A||!B)return '';
+  if(p1.el!==p2.el)return `你點的兩個端子在不同器具上（${tname(p1)}、${tname(p2)}）。`;
+  if(p1.t===p2.t)return '兩次點到同一個端子了。';
+  const D=lrnDev(A),d=DEF[D.type],tg=A.props.tag,pr=new Set([p1.t,p2.t]),has=(a,b)=>pr.has(a)&&pr.has(b);
+  const lb=t=>{const tt=termsOf(A).find(x=>x.id===t);return tt?tLbl(A,tt):t;},nm=`${tg} 的 ${lb(p1.t)}-${lb(p2.t)}`;
+  if(d.coil&&has(d.coil[0],d.coil[1]))return `${nm} 是線圈。`;
+  if(D.type==='pl')return `${nm} 是指示燈的兩端。`;
+  if(D.type==='bz')return `${nm} 是蜂鳴器的兩端。`;
+  let sw=[];try{sw=d.sw?d.sw(D,{},{}):[];}catch(e){}
+  const c=sw.find(([a,b])=>has(a,b));
+  if(c){if(/^L\d$/.test(c[0])&&/^T\d$/.test(c[1]))return D.type==='mc'?`${nm} 是主接點（給馬達用的，接在主電路）。`:`${nm} 是主電路的熱元件。`;
+    return `${nm} 是 ${c[2]?'b 接點（平常接通）':'a 接點（平常斷開）'}。`;}
+  return `${nm} 之間不是同一個接點。`;}
+
+/* ---- 點端子（練習、動畫時攔截；自己接的時候照常接線） ---- */
+function lrnNear(p){let best=null,bd=Math.max(14,12/view.z);M.els.forEach(el=>{if(el.props&&el.props.plug&&PLUG[el.type])return;termsOf(el).forEach(q=>{const tp=termPos(el,q.id);const d=Math.hypot(tp.x-p.x,tp.y-p.y);if(d<bd){bd=d;best={el:el.id,t:q.id};}});});return best;}
+function lrnPtr(e){const q=lrnQ();const onDev=e.target.closest&&e.target.closest('[data-el],[data-t]');
+  if(!q||q.type!=='pick'||LRN.done){if(onDev){e.stopImmediatePropagation();e.preventDefault();}return;}
+  const t=lrnNear(toWorld(e.clientX,e.clientY));
+  if(!t){if(onDev){e.stopImmediatePropagation();e.preventDefault();}return;}
+  e.stopImmediatePropagation();e.preventDefault();
+  if(LRN.msg&&LRN.msg.ok)return;
+  if(LRN.msg){LRN.msg=null;LRN.picks=[];}
+  LRN.picks.push(t);if(LRN.picks.length>=2)lrnJudge();lrnMark();lrnRender();}
+function lrnJudge(){const q=lrnQ(),[a,b]=LRN.picks;const el=byId[a.el];
+  const ok=a.el===b.el&&q.ans.some(an=>lrnIs(el,an)&&new Set([a.t,b.t]).size===2&&an.t.includes(a.t)&&an.t.includes(b.t));
+  LRN.msg={ok,t:ok?q.why:lrnWhat(a,b)};lrnScore(ok);}
+function lrnScore(ok){const i=LRN.qi;if(LRN.res[i]==null)LRN.res[i]=ok&&LRN.hint===0?1:0;}
+['pointerdown','pointerup','click','dblclick'].forEach(ev=>document.getElementById('stage').addEventListener(ev,e=>{
+  if(!LRN.sbx||document.body.classList.contains('lrn-build'))return;if(ev==='pointerdown')return lrnPtr(e);
+  if(e.target.closest&&e.target.closest('[data-el],[data-t]'))e.stopImmediatePropagation();},true));
+
+/* ---- 目前在哪一步 ---- */
+function lrnCur(){const L=lrnSecs(),x=L[LRN.sec];if(!x)return null;const st=lrnSteps(x.s);const cur=st[Math.min(LRN.step,st.length-1)];return {x,st,cur,page:cur.k==='page'?x.s.pages[cur.i]:null};}
+function lrnQ(){const c=lrnCur();if(!c||c.cur.k!=='prac')return null;return c.x.s.prac.qs[LRN.qi]||null;}
+function lrnBoardOf(c){if(c.cur.k==='prac')return c.x.s.prac.board?{key:'p'+LRN.sec,fn:c.x.s.prac.board,kind:'prac'}:null;const p=c.page;
+  if(p&&p.anim)return {key:'a'+LRN.sec+'.'+c.cur.i,fn:()=>Object.assign(p.anim.model(),{wires:[]}),kind:'anim'};
+  if(p&&p.build)return {key:'b'+LRN.sec+'.'+c.cur.i,fn:p.build.board,kind:'build'};return null;}
+function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,sec));const st=lrnSteps(L[sec].s);
+  if(step<0&&sec>0){sec--;step=lrnSteps(L[sec].s).length-1;}else if(step>=st.length){if(sec<L.length-1){sec++;step=0;}else step=st.length-1;}
+  step=Math.max(0,step);
+  if(LRN.sbx&&LRN.bkey&&LRN.bkey[0]==='b')LRN.keep[LRN.bkey]=snap();
+  LRN.sec=sec;LRN.step=step;const c=lrnCur(),bd=lrnBoardOf(c);
+  lrnAnimStop();LRN.an=null;LRN.bres=null;
+  if(c.cur.k==='prac'&&LRN.bkey!=='p'+sec){LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;}
+  if(bd&&bd.key!==LRN.bkey){const kept=LRN.keep[bd.key];lrnEnterBoard(kept?()=>JSON.parse(kept):bd.fn,bd.kind);LRN.bkey=bd.key;}
+  if(!bd)lrnLeaveBoard();
+  if(bd&&bd.kind==='anim'){const p=c.page;LRN.an={all:JSON.parse(JSON.stringify(p.anim.model().wires)),i:0,play:false,t:null,cap:p.anim.cap||{},spd:1};}
+  try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
+  lrnMark();lrnRender();}
+function lrnNextQ(){const c=lrnCur(),n=c.x.s.prac.qs.length;LRN.picks=[];LRN.hint=0;LRN.msg=null;if(LRN.qi<n-1)LRN.qi++;else LRN.done=true;lrnMark();lrnRender();}
+
+/* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
+function lrnAnimSet(i){const A=LRN.an;if(!A)return;A.i=Math.max(0,Math.min(A.all.length,i));
+  M.wires=A.all.slice(0,A.i).map(w=>JSON.parse(JSON.stringify(w)));M.wires.forEach(w=>{try{lugAuto(w);}catch(e){}});dirty=true;lrnMark();lrnRender();}
+function lrnAnimStop(){const A=LRN.an;if(A&&A.t){clearInterval(A.t);A.t=null;}if(A)A.play=false;}
+function lrnAnimPlay(){const A=LRN.an;if(!A)return;if(A.play){lrnAnimStop();lrnRender();return;}if(A.i>=A.all.length)lrnAnimSet(0);
+  A.play=true;A.t=setInterval(()=>{if(A.i>=A.all.length){lrnAnimStop();lrnRender();return;}lrnAnimSet(A.i+1);},1400/A.spd);lrnRender();}
+function lrnAnimCap(){const A=LRN.an;if(!A)return '';let c='';Object.keys(A.cap).map(Number).sort((a,b)=>a-b).forEach(k=>{if(k<=A.i)c=A.cap[k];});return c;}
+
+/* ---- 自己接：按「檢查」跑動作測試 ---- */
+function lrnBuildCheck(){const p=lrnCur().page;if(rt.mode!=='edit')setMode('edit');LRN.bres=lrnTest(p.build.steps);lrnRender();}
+
+/* ---- 畫小窗 ---- */
+function lrnSyms(list){list=(list||[]).filter(x=>x&&x[0]);return list.length?`<div class="lsyms">${list.map(([k,t])=>`<figure>${LSYM(k,t)}</figure>`).join('')}</div>`:'';}
+function lrnDia(sp){return sp?`<div class="ldwrap" title="點一下放大">${LDIA(sp)}</div>`:'';}
+function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
+function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
+  document.getElementById('lrnSec').value=String(LRN.sec);
+  let h='';
+  if(p){h=`<h3>${lrnEsc(p.title)}</h3>${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;
+    if(p.anim&&LRN.an){const A=LRN.an;h+=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
+<div class="lrow"><button class="btn" data-l="a0" title="從頭">⏮</button><button class="btn" data-l="ap" title="上一條">◀</button><button class="btn pri" data-l="aplay">${A.play?'暫停':'播放'}</button><button class="btn" data-l="an" title="下一條">▶</button><button class="btn" data-l="aend" title="全部">⏭</button>
+<select data-l="aspd" aria-label="速度"><option value="0.5"${A.spd===0.5?' selected':''}>慢</option><option value="1"${A.spd===1?' selected':''}>一般</option><option value="2"${A.spd===2?' selected':''}>快</option></select></div>
+<div class="ln">第 ${A.i} / ${A.all.length} 條線</div></div>`;}
+    if(p.build){h+=`${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
+      if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
+  else{const P=x.s.prac,n=P.qs.length;
+    if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
+    else{const q=P.qs[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div>${lrnSyms([q.sym])}${lrnDia(q.dia)}<p class="lq">${lrnEsc(q.q)}</p>`;
+      if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
+      else h+=`<p class="ln">已點 ${LRN.picks.length} / 2 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}</p>`;
+      if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
+      if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
+      h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}<button class="btn" data-l="skip">跳過這題</button></div>`;}}
+  document.getElementById('lrnBody').innerHTML=h;
+  const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
+  document.getElementById('lrnPos').textContent=cur.k==='prac'?'練習':`${cur.i+1} / ${x.s.pages.length}`;
+  document.getElementById('lrnPrev').disabled=LRN.sec===0&&LRN.step===0;document.getElementById('lrnNext').disabled=last;
+  document.getElementById('lrnNext').textContent=cur.k==='page'&&cur.i===x.s.pages.length-1&&st.length>x.s.pages.length?'開始練習 ›':'下一步 ›';
+  document.getElementById('lrnPrac').checked=LRN.prac;}
+
+function lrnOpen(v){const w=document.getElementById('lrn');LRN.open=v;w.hidden=!v;document.getElementById('lrnBtn').setAttribute('aria-pressed',String(v));
+  if(v){let pos=null;try{pos=JSON.parse(localStorage.getItem('lrn-pos'));}catch(e){}if(Array.isArray(pos))lrnGo(pos[0]|0,pos[1]|0);else lrnGo(0,0);}
+  else{if(LRN.sbx&&LRN.bkey&&LRN.bkey[0]==='b')LRN.keep[LRN.bkey]=snap();lrnLeaveBoard();}}
+
+/* 電路圖放大 */
+function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document.createElement('div');o.id='lrnZoom';o.innerHTML='<div class="lzbox"><button class="lx" aria-label="關閉">×</button><div class="lzin"></div></div>';document.body.appendChild(o);
+    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.lx'))o.hidden=true;});}
+  o.querySelector('.lzin').innerHTML=svg;o.hidden=false;}
+
+/* ---- 建立小窗 ---- */
+(function(){
+  const tools=document.querySelector('header .tools');const b=document.createElement('button');b.className='btn';b.id='lrnBtn';b.setAttribute('aria-pressed','false');b.title='配線教學：符號、電路組合、接線技巧';b.textContent='教學';tools.appendChild(b);
+  const w=document.createElement('section');w.id='lrn';w.hidden=true;w.setAttribute('aria-label','配線教學');
+  w.innerHTML=`<div class="lrnHd" id="lrnHd"><b>配線教學</b><select id="lrnSec" aria-label="章節">${lrnSecs().map(({c,s},i)=>`<option value="${i}">第 ${c.id} 章 ${lrnEsc(c.title)}・${lrnEsc(s.title)}</option>`).join('')}</select>
+<button class="lx" id="lrnMin" aria-label="縮小" title="縮小">–</button><button class="lx" id="lrnX" aria-label="關閉" title="關閉">×</button></div>
+<div class="lrnBody" id="lrnBody"></div>
+<div class="lrnFt"><label class="lsw"><input type="checkbox" id="lrnPrac"><span>做練習</span></label><span class="lpos" id="lrnPos"></span>
+<button class="btn" id="lrnPrev">‹ 上一步</button><button class="btn pri" id="lrnNext">下一步 ›</button></div>`;
+  document.body.appendChild(w);
+  b.onclick=()=>lrnOpen(!LRN.open);
+  document.getElementById('lrnX').onclick=()=>lrnOpen(false);
+  document.getElementById('lrnMin').onclick=()=>{w.classList.toggle('min');document.getElementById('lrnMin').textContent=w.classList.contains('min')?'□':'–';};
+  document.getElementById('lrnSec').onchange=e=>lrnGo(+e.target.value,0);
+  document.getElementById('lrnPrev').onclick=()=>lrnGo(LRN.sec,LRN.step-1);
+  document.getElementById('lrnNext').onclick=()=>lrnGo(LRN.sec,LRN.step+1);
+  document.getElementById('lrnPrac').onchange=e=>{LRN.prac=e.target.checked;try{localStorage.setItem('lrn-prac',LRN.prac?'1':'0');}catch(err){}
+    const c=lrnCur();if(c&&c.cur.k==='prac'&&!LRN.prac){lrnGo(LRN.sec+1,0);}else lrnRender();};
+  const body=document.getElementById('lrnBody');
+  body.addEventListener('change',e=>{if(e.target.dataset.l==='aspd'&&LRN.an){LRN.an.spd=+e.target.value;if(LRN.an.play){lrnAnimStop();lrnAnimPlay();}}});
+  body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML);return;}
+    const t=e.target.closest('button');if(!t)return;const q=lrnQ();
+    if(t.dataset.opt!=null&&q){const i=+t.dataset.opt,ok=i===q.ans;LRN.msg={ok,pick:i,t:ok?q.why:`「${q.opts[i]}」不是答案。`};lrnScore(ok);lrnRender();}
+    const a=t.dataset.l,A=LRN.an;
+    if(a==='nq')lrnNextQ();if(a==='skip'){if(LRN.res[LRN.qi]==null)LRN.res[LRN.qi]=0;lrnNextQ();}
+    if(a==='hint'){LRN.hint=Math.min(3,LRN.hint+1);lrnMark();lrnRender();}
+    if(a==='redo'){LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;lrnMark();lrnRender();}
+    if(A&&a==='aplay')lrnAnimPlay();if(A&&a==='a0'){lrnAnimStop();lrnAnimSet(0);}if(A&&a==='ap'){lrnAnimStop();lrnAnimSet(A.i-1);}if(A&&a==='an'){lrnAnimStop();lrnAnimSet(A.i+1);}if(A&&a==='aend'){lrnAnimStop();lrnAnimSet(A.all.length);}
+    if(a==='chk')lrnBuildCheck();
+    if(a==='reb'){const c=lrnCur();delete LRN.keep[LRN.bkey];if(rt.mode!=='edit')setMode('edit');lrnEnterBoard(c.page.build.board,'build');LRN.bres=null;lrnRender();}});
+  /* 拖標題列移動小窗 */
+  const hd=document.getElementById('lrnHd');let dg=null;
+  hd.addEventListener('pointerdown',e=>{if(e.target.closest('button,select'))return;const r=w.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};hd.setPointerCapture(e.pointerId);});
+  hd.addEventListener('pointermove',e=>{if(!dg)return;const x=Math.max(0,Math.min(innerWidth-80,e.clientX-dg.dx)),y=Math.max(0,Math.min(innerHeight-40,e.clientY-dg.dy));w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';});
+  hd.addEventListener('pointerup',()=>{dg=null;});
+})();

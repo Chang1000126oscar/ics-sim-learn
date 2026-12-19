@@ -1,0 +1,35 @@
+
+<div class="app" id="app">
+  <header class="bar">
+    
+    <div class="seg" role="group" aria-label="模式"><button id="mEdit" aria-pressed="true">配線</button><button id="mRun" aria-pressed="false">送電</button></div>
+    <div class="fm"><button class="btn" id="fileBtn" aria-haspopup="true" aria-expanded="false">檔案 ▾</button><div class="fmenu" id="fileMenu" hidden></div></div>
+    <button class="btn" id="undo" title="Ctrl+Z">復原</button>
+    <button class="btn" id="redo" title="Ctrl+Y">重做</button>
+    <button class="btn" id="mTest" aria-pressed="false" title="三用電表：配線時量電阻（可以手壓線圈），送電時量電壓">三用電表</button>
+    
+    <span class="svst" id="saveInd" aria-live="polite"></span>
+  </header>
+  <aside class="pal" id="pal" aria-label="元件庫"><div class="sheetx"><span>加元件</span><button data-closesheet>關閉</button></div></aside>
+  <main class="stage" id="stage">
+    <svg id="cv" aria-label="電路畫布">
+      <defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="0.9" style="fill:var(--gridc)"/></pattern>
+      <pattern id="grid5" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.5" style="fill:var(--gridc)"/></pattern></defs>
+      <g id="world"><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#grid)"/><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#grid5)"/><g id="wiresG"></g><g id="elsG"></g><g id="tempG" style="pointer-events:none"></g><g id="ovG"></g><g id="probeG" style="pointer-events:none"></g></g>
+    </svg>
+    <div class="hud" id="hud"></div>
+    <div class="zoom"><button class="btn" id="zout" aria-label="縮小">−</button><button class="btn" id="fit">全部</button><button class="btn" id="zin" aria-label="放大">＋</button></div>
+  </main>
+  <aside class="panel" id="panel" aria-label="屬性"></aside>
+  <nav class="mbar" aria-label="手機工具列"><button id="mbPal" aria-pressed="false">＋ 加器具</button><button id="mbSide" aria-pressed="false">屬性・電表</button></nav>
+</div>
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-label="匯入匯出">
+    <h2 style="margin:0;font-size:17px">匯入／匯出電路</h2>
+    <p class="desc" style="margin:0;color:var(--muted);font-size:13px">下面是目前電路的資料。複製起來保存；要還原時，把資料貼進來再按「套用」。</p>
+    <textarea id="ioText" spellcheck="false"></textarea>
+    <p id="ioErr" class="warn" style="margin:0;font-size:13px" hidden></p>
+    <div class="row"><button class="btn" id="ioCopy">複製</button><button class="btn" id="ioApply">套用</button><button class="btn" id="ioClose">關閉</button></div>
+  </div>
+</div>
+

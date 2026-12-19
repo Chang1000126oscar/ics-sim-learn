@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){var d=document.documentElement;function ap(v){if(v==='light'||v==='dark')d.setAttribute('data-theme',v);else d.removeAttribute('data-theme');}
+try{ap(localStorage.getItem('icsuite-theme'));}catch(e){}
+window.addEventListener('message',function(e){var m=e.data;if(m&&m.type==='theme')ap(m.value);});})();</script><style>[hidden]{display:none!important}body{margin:0;font-size:14px}img{max-width:100%}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+</style>
+<title>工控電路模擬器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@include draw/styles/main.css
+</style>
+@include draw/ui/body.html
+<script>
+@include shared/storage/file-manager.js
+</script>
+<style>
+@include shared/storage/file-manager.css
+</style>
+
+<script>
+@include draw/main.js
+</script>
+
+<style>.app{padding:8px!important}</style>
+
+<script>
+@include draw/ui/mobile.js
+</script>
+</body></html>

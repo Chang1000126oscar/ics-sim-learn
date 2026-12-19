@@ -1,0 +1,53 @@
+
+<div id="app">
+  <header>
+    
+    <div class="seg" role="group" aria-label="模式">
+      <button id="mEdit" aria-pressed="true">配線</button>
+      <button id="mRun" aria-pressed="false">送電</button>
+    </div>
+    <div class="tools">
+      <div class="fm"><button class="btn" id="fileBtn" aria-haspopup="true" aria-expanded="false">檔案 ▾</button><div class="fmenu" id="fileMenu" hidden></div></div>
+      <button class="btn" id="undo" title="復原 (Ctrl+Z)">復原</button>
+      <button class="btn" id="redo" title="重做 (Ctrl+Y)">重做</button>
+      
+    </div>
+    <span class="svst" id="savedAt" aria-live="polite"></span>
+    <div class="tools" id="rtools"><button class="btn" id="meterBtn" aria-pressed="false" title="三用電表：打開後點兩個螺絲量測（配線時量電阻、送電時量電壓）">三用電表</button><button class="btn" id="stepTg" aria-pressed="false" title="逐步執行：送電時電路每動作一步就暫停，按「繼續」或空白鍵往下">逐步執行</button><button class="btn" id="goBtn" disabled hidden title="繼續下一步（空白鍵）">繼續 ▶</button></div>
+  </header>
+
+  <aside id="pal" aria-label="器具"><div class="sheetx"><span>加器具</span><button data-closesheet>關閉</button></div><div id="palList"></div></aside>
+  <main id="stage">
+    <svg id="svg" aria-label="器具板">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r=".9" fill="var(--gridc)"/></pattern>
+      </defs>
+      <g id="world">
+        <rect x="-4000" y="-4000" width="10000" height="10000" fill="url(#grid)"/>
+        <g id="gDev"></g><g id="gWire"></g><g id="gScr" pointer-events="none"></g><g id="gLug" pointer-events="none"></g><g id="gWire2" pointer-events="none"></g><g id="gScr2" pointer-events="none"></g><g id="gTop"></g><g id="gHit"></g><g id="gOver"></g><g id="gDrag" pointer-events="none"></g>
+      </g>
+    </svg>
+    <div class="hud" id="hud"></div>
+    <div class="seg viewsw" role="group" aria-label="導線顯示">
+      <button id="vSkin" aria-pressed="true" title="顯示導線外皮顏色">外皮色</button>
+      <button id="vPhase" aria-pressed="false" title="送電時用相位 R S T 上色">相位 RST</button>
+    </div>
+    <button type="button" class="trash" id="trash" aria-label="垃圾桶：把器具拖到這裡刪除，或點一下刪除選取的東西" title="把器具拖到這裡刪除"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="zoom"><button class="btn" id="zOut" aria-label="縮小">−</button><button class="btn" id="zFit">全部</button><button class="btn" id="zIn" aria-label="放大">＋</button></div>
+  </main>
+  <aside id="side"><div class="sheetx"><span>屬性・電表</span><button data-closesheet>關閉</button></div>
+    <div class="sec" id="insp"></div>
+    <div class="sec" id="meterSec"></div>
+    <div class="sec" id="statSec"></div>
+  </aside>
+  <nav class="mbar" aria-label="手機工具列"><button id="mbPal" aria-pressed="false">＋ 加器具</button><button id="mbSide" aria-pressed="false">屬性・電表</button></nav>
+</div>
+<div id="ov" hidden>
+  <div class="box">
+    <div class="big">匯出／匯入</div>
+    <p class="sub">把下面的文字複製起來就是存檔。要載入時，貼上存檔文字再按「匯入」。</p>
+    <textarea id="ioText" aria-label="存檔文字"></textarea>
+    <div class="row"><button class="btn" id="ioCopy">複製</button><button class="btn" id="ioLoad">匯入</button><span class="sub" id="ioMsg"></span><button class="btn" id="ioClose" style="margin-left:auto">關閉</button></div>
+  </div>
+</div>
+

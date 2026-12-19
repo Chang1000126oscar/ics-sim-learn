@@ -1,0 +1,24 @@
+{
+  "name": "ics-sim",
+  "version": "0.0.0",
+  "private": true,
+  "description": "工控模擬器：工業配線／工業控制的畫圖與配線模擬",
+  "type": "module",
+  "scripts": {
+    "baseline": "node scripts/assemble.mjs && node tests/baseline/run.mjs",
+    "baseline:update": "node scripts/assemble.mjs && node tests/baseline/run.mjs --update",
+    "bundle": "node scripts/assemble.mjs && python docs/bundle.py",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "assemble": "node scripts/assemble.mjs",
+    "assemble:check": "node scripts/assemble.mjs --check"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright": "1.63.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

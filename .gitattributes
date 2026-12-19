@@ -1,0 +1,2 @@
+# 基準測試逐位元組比對，golden 檔在每台電腦都要是 LF（Windows 的 autocrlf 會改成 CRLF，13 個全部變不一致）
+tests/baseline/golden/*.json text eol=lf

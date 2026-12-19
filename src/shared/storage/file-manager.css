@@ -1,0 +1,38 @@
+.fm{position:relative}
+.fm #fileBtn b{font-weight:700;color:var(--steel);max-width:12em;display:inline-block;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;white-space:nowrap}
+.fmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(320px,calc(100vw - 24px));max-height:min(78vh,640px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.35);display:block}
+.fmenu[hidden]{display:none}
+.fmenu .fh{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:var(--muted);padding:8px 10px 4px}
+.fmenu .sep{height:1px;background:var(--line);margin:6px 4px}
+.fmenu .fs{margin:0;padding:6px 10px 8px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.fmenu .fi{display:flex;align-items:center;border-radius:8px;position:relative}
+.fmenu .fi:hover{background:var(--bg)}
+.fmenu .fi.cur{background:var(--bg)}
+.fmenu .fi.cur::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--steel)}
+.fmenu .nm{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;border:0;background:none;color:var(--ink);padding:9px 6px 9px 12px;cursor:pointer;font:inherit;font-size:14px;text-align:left}
+.fmenu .nm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmenu .fi.cur .nm span{color:var(--steel);font-weight:700}
+.fmenu .nm small{flex:none;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fmenu .ic{flex:none;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer;padding:0}
+.fmenu .ic:hover{background:var(--panel);color:var(--ink)}
+.fmenu .ic.del:hover,.fmenu .ic.warn{color:var(--red)}
+.fmenu .ic.warn{width:auto;padding:0 8px;font:inherit;font-size:12px;font-weight:700;border:1px solid var(--red)}
+.fmenu svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fmenu .mi{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px;text-align:left}
+.fmenu .mi:hover{background:var(--bg)}
+.fmenu .mi svg{color:var(--muted)}
+.fmenu .mi em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--muted);font-family:var(--font-mono);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmenu .mi.rec svg,.fmenu .row2.rec>svg{color:#e5483d}.fmenu .mi.rec.on{color:#e5483d;font-weight:700}
+.fmenu .row2{display:flex;align-items:center;gap:10px;padding:5px 6px 5px 10px}
+.fmenu .row2>svg{color:var(--muted)}
+.fmenu .row2 b{font-weight:400;font-size:14px;flex:1}
+.fmenu .pill{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.fmenu .pill button{border:0;background:none;color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;padding:6px 0;min-width:50px;cursor:pointer}
+.fmenu .pill button+button{border-left:1px solid var(--line)}
+.fmenu .pill button:hover{background:var(--bg);color:var(--steel)}
+.fmenu .inl{display:flex;gap:6px;padding:4px 6px 6px}
+.fmenu input{flex:1;min-width:0;min-height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.fmenu input:focus{outline:none;border-color:var(--steel)}
+.fmenu .ok{border:0;border-radius:7px;background:var(--steel);color:var(--panel);font:inherit;font-size:13px;font-weight:700;padding:0 12px;cursor:pointer}
+.fmenu .tpl{color:var(--ink)}
+@media (pointer:fine){.fmenu .fi:not(:hover):not(.cur) .ic:not(.warn){opacity:0}}

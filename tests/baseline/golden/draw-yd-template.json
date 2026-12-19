@@ -1,0 +1,528 @@
+{
+ "layout": [
+  [
+   "src3",
+   120,
+   40,
+   ""
+  ],
+  [
+   "nfb3",
+   120,
+   130,
+   "NFB1"
+  ],
+  [
+   "node",
+   100,
+   172,
+   ""
+  ],
+  [
+   "node",
+   140,
+   192,
+   ""
+  ],
+  [
+   "mc3",
+   120,
+   250,
+   "MCM"
+  ],
+  [
+   "thr",
+   120,
+   340,
+   "TH1"
+  ],
+  [
+   "node",
+   100,
+   390,
+   ""
+  ],
+  [
+   "node",
+   120,
+   402,
+   ""
+  ],
+  [
+   "node",
+   140,
+   414,
+   ""
+  ],
+  [
+   "m6",
+   120,
+   480,
+   "M1"
+  ],
+  [
+   "mc3",
+   260,
+   470,
+   "MCD"
+  ],
+  [
+   "node",
+   100,
+   550,
+   ""
+  ],
+  [
+   "node",
+   120,
+   562,
+   ""
+  ],
+  [
+   "node",
+   140,
+   574,
+   ""
+  ],
+  [
+   "mc3",
+   60,
+   650,
+   "MCY"
+  ],
+  [
+   "fuse",
+   330,
+   172,
+   "F1"
+  ],
+  [
+   "fuse",
+   330,
+   192,
+   "F2"
+  ],
+  [
+   "node",
+   400,
+   110,
+   ""
+  ],
+  [
+   "node",
+   380,
+   760,
+   ""
+  ],
+  [
+   "thb",
+   470,
+   110,
+   "TH1"
+  ],
+  [
+   "node",
+   510,
+   110,
+   ""
+  ],
+  [
+   "pbb",
+   550,
+   110,
+   "PB1"
+  ],
+  [
+   "node",
+   590,
+   110,
+   ""
+  ],
+  [
+   "node",
+   640,
+   110,
+   ""
+  ],
+  [
+   "node",
+   640,
+   130,
+   ""
+  ],
+  [
+   "node",
+   640,
+   210,
+   ""
+  ],
+  [
+   "pba",
+   640,
+   170,
+   "PB2"
+  ],
+  [
+   "node",
+   710,
+   130,
+   ""
+  ],
+  [
+   "node",
+   710,
+   210,
+   ""
+  ],
+  [
+   "ca",
+   710,
+   170,
+   "MCM"
+  ],
+  [
+   "mc",
+   640,
+   720,
+   "MCM"
+  ],
+  [
+   "node",
+   640,
+   760,
+   ""
+  ],
+  [
+   "node",
+   800,
+   110,
+   ""
+  ],
+  [
+   "ca",
+   800,
+   150,
+   "MCM"
+  ],
+  [
+   "cb",
+   800,
+   220,
+   "MCD"
+  ],
+  [
+   "tr",
+   800,
+   720,
+   "TR1"
+  ],
+  [
+   "node",
+   800,
+   760,
+   ""
+  ],
+  [
+   "node",
+   880,
+   110,
+   ""
+  ],
+  [
+   "ca",
+   880,
+   150,
+   "MCM"
+  ],
+  [
+   "tb",
+   880,
+   220,
+   "TR1"
+  ],
+  [
+   "cb",
+   880,
+   290,
+   "MCD"
+  ],
+  [
+   "mc",
+   880,
+   720,
+   "MCY"
+  ],
+  [
+   "node",
+   880,
+   760,
+   ""
+  ],
+  [
+   "node",
+   960,
+   110,
+   ""
+  ],
+  [
+   "ca",
+   960,
+   150,
+   "MCM"
+  ],
+  [
+   "node",
+   960,
+   200,
+   ""
+  ],
+  [
+   "node",
+   960,
+   280,
+   ""
+  ],
+  [
+   "ta",
+   960,
+   240,
+   "TR1"
+  ],
+  [
+   "node",
+   1030,
+   200,
+   ""
+  ],
+  [
+   "node",
+   1030,
+   280,
+   ""
+  ],
+  [
+   "ca",
+   1030,
+   240,
+   "MCD"
+  ],
+  [
+   "cb",
+   960,
+   320,
+   "MCY"
+  ],
+  [
+   "mc",
+   960,
+   720,
+   "MCD"
+  ],
+  [
+   "node",
+   960,
+   760,
+   ""
+  ]
+ ],
+ "idle": {
+  "dev": {
+   "TR1": {
+    "on": false,
+    "rst": false,
+    "el": 0,
+    "offEl": 1000000000.5000001,
+    "wasOn": false,
+    "count": 0,
+    "out": false
+   },
+   "MCM": {
+    "on": false,
+    "rst": false,
+    "el": 0,
+    "offEl": 1000000000,
+    "wasOn": false,
+    "count": 0,
+    "out": false
+   },
+   "MCD": {
+    "on": false,
+    "rst": false,
+    "el": 0,
+    "offEl": 1000000000,
+    "wasOn": false,
+    "count": 0,
+    "out": false
+   },
+   "MCY": {
+    "on": false,
+    "rst": false,
+    "el": 0,
+    "offEl": 1000000000,
+    "wasOn": false,
+    "count": 0,
+    "out": false
+   }
+  },
+  "trip": {},
+  "killed": false
+ },
+ "presses": {
+  "PB1": {
+   "down": {
+    "TR1": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000.8000002,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCM": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCD": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCY": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    }
+   },
+   "up": {
+    "TR1": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000001.1000003,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCM": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCD": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCY": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    }
+   }
+  },
+  "PB2": {
+   "down": {
+    "TR1": {
+     "on": true,
+     "rst": false,
+     "el": 0.2,
+     "offEl": 1000000001.2000003,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCM": {
+     "on": true,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCD": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCY": {
+     "on": true,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    }
+   },
+   "up": {
+    "TR1": {
+     "on": true,
+     "rst": false,
+     "el": 0.5,
+     "offEl": 1000000001.2000003,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCM": {
+     "on": true,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCD": {
+     "on": false,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    },
+    "MCY": {
+     "on": true,
+     "rst": false,
+     "el": 0,
+     "offEl": 1000000000,
+     "wasOn": false,
+     "count": 0,
+     "out": false
+    }
+   }
+  }
+ }
+}

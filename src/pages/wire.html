@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){var d=document.documentElement;function ap(v){if(v==='light'||v==='dark')d.setAttribute('data-theme',v);else d.removeAttribute('data-theme');}
+try{ap(localStorage.getItem('icsuite-theme'));}catch(e){}
+window.addEventListener('message',function(e){var m=e.data;if(m&&m.type==='theme')ap(m.value);});})();</script><style>[hidden]{display:none!important}body{margin:0;font-size:14px}img{max-width:100%}</style>
+<title>器具配線模擬器</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@include wire/styles/main.css
+</style>
+@include wire/ui/body.html
+<script>
+@include shared/storage/file-manager.js
+</script>
+<style>
+@include shared/storage/file-manager.css
+</style>
+
+<script>
+@include wire/core/pins.js
+@include wire/core/geometry.js
+@include wire/devices/defs.js
+@include wire/devices/draw-helpers.js
+@include wire/devices/catalog.js
+@include wire/devices/board-rail-duct.js
+@include wire/devices/brands-mc-thr.js
+@include wire/devices/brands-common.js
+@include wire/engines/scenario.js
+@include wire/devices/pb-brands.js
+@include wire/devices/mc-drawings.js
+@include wire/devices/mounts.js
+@include wire/core/model.js
+@include wire/wiring/lugs-rules.js
+@include wire/engines/nets.js
+@include wire/engines/solver.js
+@include wire/engines/meter.js
+@include wire/render/render.js
+@include wire/ui/panel.js
+@include wire/storage/history.js
+@include wire/modes/edits.js
+@include wire/modes/interaction.js
+@include wire/ui/panel-events.js
+@include wire/ui/boot.js
+@include wire/learn/course.js
+@include wire/learn/ladder.js
+@include wire/learn/course2.js
+@include wire/learn/check.js
+@include wire/learn/learn.js
+</script>
+<style>
+@include wire/learn/learn.css
+</style>
+
+<style>#app{padding-left:8px!important;padding-right:8px!important;padding-block:8px!important}</style>
+
+<script>
+@include wire/ui/mobile.js
+</script>
+</body></html>

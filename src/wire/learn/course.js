@@ -1,0 +1,127 @@
+/* ---------- 配線教學：課程內容（草稿，Chang 要改說明文字就改這個檔） ----------
+   結構：LCOURSE = [章 { id, title, secs:[節 { id, title, pages:[頁], prac:練習 }] }]
+   頁 { title, html, syms:[[符號種類, 標籤], ...] }   符號種類見 LSYM
+   練習 { board:()=>電路資料, qs:[題目] }
+     choice：{ type:'choice', sym:[種類,標籤], q, opts:[...], ans:正確選項編號, why }
+     pick  ：{ type:'pick', sym:[種類,標籤], q, ans:[{type:器具類型, tag?:只接受這個名稱, t:[端子,端子]}], why, hint }
+*/
+
+/* 符號：跟畫圖模式同一套畫法（座標 -30～30，接點左右兩端在 ±30）
+   LSYMG 回傳線條群組（給電路圖用），LSYM 包成一個小圖 */
+function LSYMG(kind){
+  const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w||1.6}"/>`;
+  const P=(d,w,dash,fill)=>`<path d="${d}" stroke-width="${w||1.4}"${dash?` stroke-dasharray="${dash}"`:''} fill="${fill||'none'}"/>`;
+  const D=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.2" class="lsd"/>`;
+  const leads=(g)=>L(-30,0,-g,0)+L(g,0,30,0);
+  let s='';const k=kind.split('-'),base=k[k.length-1],deco=k.length>1?k[0]:'';
+  if(base==='a'||base==='b'){
+    s+=leads(12)+D(-12,0)+D(12,0);
+    if(base==='a')s+=L(-12,0,9,-13,2.6);else s+=L(12,0,12,-9,1.6)+L(-12,0,15,-10,2.6);
+    const st='M0 -6V';
+    if(deco==='pb')s+=P(st+'-19',1.3,'2 2')+P('M-7 -19H7',1.6);
+    else if(deco==='th')s+=P(st+'-15',1.3,'2 2')+P('M-8 -15H-3V-21H3V-15H8',1.4);
+    else if(deco==='tm')s+=P(st+'-15',1.3)+P('M-7 -15A7 7 0 0 1 7 -15',1.4);
+    else if(deco==='to')s+=P(st+'-15',1.3)+P('M-7 -22A7 7 0 0 0 7 -22',1.4);
+    else if(deco==='fr')s+=P(st+'-12',1.3)+P('M0 -12L5 -17L0 -22L-5 -17Z',1.4);
+  }else if(base==='coil'){s+=leads(17)+`<rect x="-17" y="-10" width="34" height="20" rx="2" stroke-width="1.6" class="lsf"/>`;}
+  else if(base==='heat'){s+=leads(15)+`<rect x="-15" y="-7" width="30" height="14" rx="1" stroke-width="1.5" class="lsf"/>`+P('M-12 0l3 -4l4 8l4 -8l4 8l4 -8l3 4',1.2);}
+  else if(base==='lamp'){s+=leads(11)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf"/>`+L(-7.5,-7.5,7.5,7.5,1.3)+L(7.5,-7.5,-7.5,7.5,1.3);}
+  else if(base==='bz'){s+=L(-30,0,-9,0)+L(1,0,30,0)+P('M-9 -10V10A10 10 0 0 0 -9 -10Z',1.6,'','var(--panel)');}
+  return `<g stroke="currentColor" stroke-linecap="round" fill="none">${s}</g>`;
+}
+function LSYM(kind,tag){
+  const t=tag?`<text x="0" y="24" text-anchor="middle" class="lst">${tag}</text>`:'';
+  return `<svg class="lsym" viewBox="-36 -30 72 60" aria-hidden="true">${LSYMG(kind)}${t}</svg>`;
+}
+
+/* 底座腳位圖：照模擬器裡器具端子的實際位置畫，線圈、共點、a、b 用不同顏色 */
+function LPIN(o){const ty=(typeof PLUG!=='undefined'&&PLUG[o.type])||o.type,d=DEF[ty];if(!d)return '';const el={id:0,type:ty,props:defaultProps(ty)};
+  const ts=d.terms(el),z=d.size(el),role={};(o.coil||[]).forEach(t=>role[t]='c');(o.g||[]).forEach(([c,a,b])=>{role[c]='m';if(a)role[a]='a';if(b)role[b]='b';});
+  let h=`<rect x="2" y="2" width="${z.w-4}" height="${z.h-4}" rx="10" class="lpbase"/><circle cx="${z.w/2}" cy="${z.h/2}" r="${Math.min(z.w,z.h)*.16}" class="lpk"/>`;
+  ts.forEach(t=>{const r=role[t.id]||'n';h+=`<circle cx="${t.x}" cy="${t.y}" r="12" class="lp${r}"/><text x="${t.x}" y="${t.y}" class="lpt">${t.id}</text>`;});
+  const lg=[(o.coil?`<span class="lgc">線圈 ${o.coil.join('-')}</span>`:'')].concat((o.g||[]).map(([c,a,b])=>`<span><i class="lgm">${c} 共點</i>${a?` <i class="lga">${c}-${a} ${o.an||'a'}</i>`:''}${b?` <i class="lgb">${c}-${b} ${o.bn||'b'}</i>`:''}</span>`)).join('');
+  return `<div class="lpin"><svg viewBox="-12 -12 ${z.w+24} ${z.h+24}" aria-hidden="true">${h}</svg><div class="lpl"><b>${o.name||''}</b>${lg}</div></div>`;}
+
+const LCOURSE=[
+ {id:'1',title:'符號',secs:[
+  {id:'1-1',title:'1-1 認識符號',pages:[
+   {title:'a 接點、b 接點',syms:[['a','a 接點'],['b','b 接點']],
+    html:`<p><b>a 接點（常開，NO）</b>：平常是<b>斷開</b>的，動作的時候才接通。</p>
+<p><b>b 接點（常閉，NC）</b>：平常是<b>接通</b>的，動作的時候才斷開。</p>
+<p class="ln">線路圖上畫的都是「還沒動作」的樣子。看到 b 接點畫成接通，是因為它平常就是通的。</p>`},
+   {title:'按鈕開關 PB',syms:[['pb-a','ON'],['pb-b','OFF']],
+    html:`<p>接點上面多一條<b>虛線＋T 字</b>，代表用手按。</p>
+<p>按下去：a 接點接通、b 接點斷開；手放開就彈回來。</p>
+<p>實物上通常 <b>1-2 是 b 接點、3-4 是 a 接點</b>（不同廠牌請看本體上的標示）。</p>
+<p class="ln">常見用法：綠色 ON 用 a 接點啟動，紅色 OFF 用 b 接點停止。</p>`},
+   {title:'電磁接觸器 MC',syms:[['coil','MC'],['a','MC'],['b','MC']],
+    html:`<p><b>線圈</b>畫成方框，實物端子是 <b>A1、A2</b>。線圈通電，MC 就吸合，所有接點一起動作。</p>
+<p><b>主接點</b>：三極 a 接點（L1-T1、L2-T2、L3-T3），接在主電路、給馬達用。</p>
+<p><b>輔助接點</b>：接在控制電路，常見 <b>13-14 是 a 接點、21-22 是 b 接點</b>。</p>
+<p class="ln">重點：同一顆 MC 的線圈跟接點在圖上是<b>分開畫</b>的，靠同一個名稱（例如都叫 MC）對起來。</p>`},
+   {title:'積熱電驛 TH-RY',syms:[['heat','TH-RY'],['th-b','TH-RY'],['th-a','TH-RY']],
+    html:`<p><b>熱元件</b>串在主電路，馬達電流太大、太久就會發熱跳脫。</p>
+<p>跳脫時接點動作：<b>95-96（b 接點）斷開</b>、<b>97-98（a 接點）接通</b>。</p>
+<p>接點上面的方波形記號代表「熱動作」。</p>
+<p class="ln">常見用法：95-96 串在控制電路讓它停機，97-98 接過載警報（燈或蜂鳴器）。</p>`},
+   {title:'電驛 R、計時器 T',syms:[['coil','R'],['coil','T'],['tm-a','T'],['tm-b','T']],
+    html:`<p>電驛、計時器的<b>線圈</b>一樣畫成方框。</p>
+<p>計時器的接點上面多一個<b>半圓</b>，代表<b>限時</b>：線圈通電後，要等設定的時間到了才動作。</p>
+<p>計時器另外還有<b>瞬時接點</b>，畫法跟一般接點一樣，線圈一通電就馬上動作。</p>`},
+   {title:'指示燈、蜂鳴器',syms:[['lamp','PL'],['bz','BZ']],
+    html:`<p><b>指示燈</b>畫成圓圈裡一個 ×，實物端子是 <b>X1、X2</b>。</p>
+<p><b>蜂鳴器</b>畫成半圓。</p>
+<p class="ln">常見顏色用法：紅燈運轉、綠燈停止、黃燈過載。以題目圖面為準。</p>`}],
+   prac:{
+    board:()=>tplPack(build((T,W)=>{T('mc','MC',0,0);T('thr','TH-RY',0,0);
+      T('pb','OFF',0,0,{color:'R'});T('pb','ON',0,0,{color:'G'});T('pl','RL',0,0,{color:'R'});T('bz','BZ',0,0);}),[['MC','TH-RY'],['OFF','ON','RL','BZ']]),
+    qs:[
+     {type:'choice',sym:['b',''],q:'這是什麼接點？',opts:['a 接點（常開）','b 接點（常閉）','線圈','指示燈'],ans:1,why:'畫成接通、旁邊有一條擋住的短線，是 b 接點：平常就接通，動作時斷開。'},
+     {type:'pick',sym:['pb-a','ON'],q:'在器具板上，點出這個接點的兩個端子。',ans:[{type:'pb',t:['3','4']}],why:'按鈕的 a 接點是 3-4。',hint:'虛線＋T 字是按鈕，斜線沒接通是 a 接點。'},
+     {type:'pick',sym:['pb-b','OFF'],q:'點出這個接點的兩個端子。',ans:[{type:'pb',t:['1','2']}],why:'按鈕的 b 接點是 1-2。',hint:'這是按鈕的 b 接點。'},
+     {type:'pick',sym:['coil','MC'],q:'點出這個線圈的兩個端子。',ans:[{type:'mc',t:['A1','A2']}],why:'MC 的線圈是 A1-A2。',hint:'方框是線圈，找 MC 上寫 A1、A2 的地方。'},
+     {type:'pick',sym:['th-b','TH-RY'],q:'點出這個接點的兩個端子。',ans:[{type:'thr',t:['95','96']}],why:'積熱電驛的 b 接點是 95-96，過載時斷開。',hint:'方波形記號是積熱電驛，這是它的 b 接點。'},
+     {type:'pick',sym:['th-a','TH-RY'],q:'點出這個接點的兩個端子。',ans:[{type:'thr',t:['97','98']}],why:'積熱電驛的 a 接點是 97-98，過載時接通。',hint:'積熱電驛的 a 接點。'},
+     {type:'pick',sym:['a','MC'],q:'點出 MC 上這個輔助接點的兩個端子。',ans:[{type:'mc',t:['13','14']}],why:'MC 的輔助 a 接點是 13-14。',hint:'不是主接點（L、T 開頭），是控制電路用的輔助接點。'},
+     {type:'pick',sym:['b','MC'],q:'點出 MC 上這個輔助接點的兩個端子。',ans:[{type:'mc',t:['21','22']}],why:'MC 的輔助 b 接點是 21-22。',hint:'MC 的輔助 b 接點。'},
+     {type:'pick',sym:['lamp','RL'],q:'點出這個指示燈的兩個端子。',ans:[{type:'pl',t:['X1','X2']}],why:'指示燈的端子是 X1-X2。',hint:'圓圈裡一個 × 是指示燈。'},
+     {type:'choice',sym:['tm-a','T'],q:'這是什麼接點？',opts:['一般的 a 接點','限時動作的 a 接點','按鈕的 a 接點','積熱電驛的 a 接點'],ans:1,why:'上面有半圓是限時：計時器線圈通電後，要等時間到才接通。'},
+     {type:'choice',sym:['heat','TH-RY'],q:'這個符號要接在哪裡？',opts:['控制電路','主電路，串在 MC 和馬達之間','指示燈電路','跟按鈕並聯'],ans:1,why:'這是積熱電驛的熱元件，要讓馬達電流流過它，所以串在主電路。'}]}},
+  {id:'1-2',title:'1-2 8P、11P 底座腳位',pages:[
+   {title:'8P 底座怎麼數',pins:[{type:'ry8',name:'8P 底座（正面看）'}],
+    html:`<p>8P 底座上排是 <b>6 5 4 3</b>、下排是 <b>7 8 1 2</b>，中間有一個定位缺口，插的時候對準。</p>
+<p>電驛、計時器、閃爍電驛都可以插 8P 底座，但<b>每種器具每隻腳的用途不一樣</b>，接之前一定要知道插的是什麼。</p>`},
+   {title:'8P 電驛（輔助電驛 X）',pins:[{type:'ry8',name:'8P 電驛',coil:['2','7'],g:[['8','6','5'],['1','3','4']]}],
+    html:`<p><b>線圈 2-7</b>。有兩組接點，每組一個共點：</p>
+<p>8 共點：<b>8-6 a 接點</b>、<b>8-5 b 接點</b><br>1 共點：<b>1-3 a 接點</b>、<b>1-4 b 接點</b></p>
+<p class="ln">線圈通電，兩組一起動作：a 接通、b 斷開。</p>`},
+   {title:'限時電驛 T（ON DELAY）',pins:[{type:'tmr',name:'限時電驛（ON DELAY）',coil:['2','7'],g:[['8','6','5']],an:'限時 a',bn:'限時 b'}],
+    html:`<p><b>線圈 2-7</b>。線圈通電後開始計時，<b>時間到了接點才動作</b>；線圈斷電，接點馬上復歸。</p>
+<p>8 共點：<b>8-6 限時 a 接點</b>、<b>8-5 限時 b 接點</b></p>`},
+   {title:'斷電延時電驛（OFF DELAY）',pins:[{type:'tmrf',name:'斷電延時電驛（OFF DELAY）',coil:['2','7'],g:[['8','6','5']],an:'延時 a',bn:'延時 b'}],
+    html:`<p><b>線圈 2-7</b>，接點一樣是 <b>8-6 a、8-5 b</b>。</p>
+<p>跟 ON DELAY 相反：<b>線圈一通電，接點馬上動作</b>；線圈斷電後才開始計時，<b>時間到了接點才復歸</b>。</p>
+<p class="ln">常用在「停機後要延遲一段時間再停下一台」。</p>`},
+   {title:'閃爍電驛 FR',pins:[{type:'fr',name:'閃爍電驛 FR（FOTEK H3-FK-M3）',coil:['2','7'],g:[['8','6','5']],an:'',bn:''}],
+    html:`<p><b>線圈 2-7</b>，<b>8 是共點</b>。</p>
+<p>線圈通電後，<b>8-6 和 8-5 輪流接通</b>：一個通的時候另一個斷，照設定的時間一直交替。</p>
+<p class="ln">常用在閃燈、交通號誌、兩台輪流運轉。</p>`},
+   {title:'11P 電驛',pins:[{type:'ry11',name:'11P 電驛',coil:['2','10'],g:[['1','4','5'],['3','6','7'],['11','9','8']]}],
+    html:`<p><b>線圈 2-10</b>。有三組接點：</p>
+<p>1 共點：<b>1-4 a</b>、<b>1-5 b</b><br>3 共點：<b>3-6 a</b>、<b>3-7 b</b><br>11 共點：<b>11-9 a</b>、<b>11-8 b</b></p>
+<p class="ln">以上是學校用的器具腳位。有的廠牌、型號會不同，詳見元器件之接線圖。</p>`}],
+   prac:{
+    board:()=>build((T,W)=>{[['ry8','X'],['tmr','T'],['fr','FR']].forEach(([t,g],i)=>T('sk8',g,i*200,0,{lrnAs:t}));}),
+    qs:[
+     {type:'choice',sym:['coil','X'],q:'8P 電驛的線圈是哪兩隻腳？',opts:['1-8','2-7','3-6','4-5'],ans:1,why:'8P 電驛、計時器、閃爍電驛的線圈都是 2-7。'},
+     {type:'pick',sym:['coil','X'],q:'器具板上是三個 8P 底座，上面標了要插什麼。點出電驛 X 線圈的兩隻腳。',ans:[{type:'ry8',t:['2','7']}],why:'8P 電驛線圈是 2-7。',hint:'線圈在下排，最右邊那隻和最左邊那隻。'},
+     {type:'pick',sym:['a','X'],q:'點出電驛 X 的一組 a 接點（兩組都可以）。',ans:[{type:'ry8',t:['8','6']},{type:'ry8',t:['1','3']}],why:'8P 電驛的 a 接點是 8-6 和 1-3。',hint:'先找共點 8 或 1。'},
+     {type:'pick',sym:['b','X'],q:'點出電驛 X 的一組 b 接點（兩組都可以）。',ans:[{type:'ry8',t:['8','5']},{type:'ry8',t:['1','4']}],why:'8P 電驛的 b 接點是 8-5 和 1-4。',hint:'先找共點 8 或 1。'},
+     {type:'pick',sym:['tm-a','T'],q:'點出計時器 T 的限時 a 接點。',ans:[{type:'tmr',t:['8','6']},{type:'tmr',t:['1','3']}],why:'學校的計時器限時 a 接點是 8-6。',hint:'共點是 8。'},
+     {type:'pick',sym:['tm-b','T'],q:'點出計時器 T 的限時 b 接點。',ans:[{type:'tmr',t:['8','5']},{type:'tmr',t:['1','4']}],why:'學校的計時器限時 b 接點是 8-5。',hint:'共點是 8。'},
+     {type:'pick',sym:['coil','FR'],q:'點出閃爍電驛 FR 線圈的兩隻腳。',ans:[{type:'fr',t:['2','7']}],why:'閃爍電驛的線圈也是 2-7。',hint:'跟 8P 電驛一樣。'},
+     {type:'choice',sym:['',''],q:'閃爍電驛通電後，8-6 和 8-5 怎麼動作？',opts:['一起通、一起斷','輪流通：一個通的時候另一個斷','只有通電那一下動一次','一直都是通的'],ans:1,why:'8-6、8-5 照設定時間輪流接通，所以接兩組燈會一亮一暗交替。'},
+     {type:'choice',sym:['',''],q:'斷電延時電驛（OFF DELAY）的接點怎麼動作？',opts:['通電後等時間到才動作','通電馬上動作，斷電後等時間到才復歸','跟一般電驛一樣，沒有延時','通電後一直閃'],ans:1,why:'OFF DELAY 是「斷電」才開始計時，所以接點會延後復歸。'},
+     {type:'choice',sym:['',''],q:'學校的 11P 電驛，線圈是哪兩隻腳？',opts:['2-7','2-10','1-11','5-6'],ans:1,why:'11P 電驛線圈是 2-10。'},
+     {type:'choice',sym:['',''],q:'拿到一顆沒用過的 8P 器具，要怎麼知道每隻腳是什麼？',opts:['8P 都一樣，直接照電驛接','看器具本體或型錄上的接線圖','照 11P 的腳位接','先送電試試看'],ans:1,why:'8P 只是底座形狀一樣，不同器具、不同廠牌的腳位可能不同，要看該器具的接線圖。'}]}}]}
+];
