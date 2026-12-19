@@ -86,7 +86,7 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(bd&&bd.key!==LRN.bkey){const kept=LRN.keep[bd.key];lrnEnterBoard(kept?()=>JSON.parse(kept):bd.fn,bd.kind);LRN.bkey=bd.key;}
   if(!bd)lrnLeaveBoard();
   if(bd&&bd.kind==='anim'){const p=c.page;LRN.an={all:JSON.parse(JSON.stringify(p.anim.model().wires)),i:0,play:false,t:null,cap:p.anim.cap||{},spd:1};}
-  try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
+  if(!LRN_ONLY)try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
   lrnMark();lrnRender();}
 function lrnNextQ(){const c=lrnCur(),n=c.x.s.prac.qs.length;LRN.picks=[];LRN.hint=0;LRN.msg=null;if(LRN.qi<n-1)LRN.qi++;else LRN.done=true;lrnMark();lrnRender();}
 
@@ -107,6 +107,7 @@ function lrnDia(sp){return sp?`<div class="ldwrap" title="點一下放大">${LDI
 function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
 function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
   document.getElementById('lrnSec').value=String(LRN.sec);
+  {const L=lrnSecs(),t=document.getElementById('lrnTit');if(t)t.innerHTML=`第 ${x.c.id} 章 ${lrnEsc(x.c.title)}<span>${lrnEsc(x.s.title)}　（${LRN.sec+1} / ${L.length}）</span>`;}
   let h='';
   if(p){h=`<h3>${lrnEsc(p.title)}</h3>${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;
     if(p.anim&&LRN.an){const A=LRN.an;h+=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
@@ -131,7 +132,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   document.getElementById('lrnPrac').checked=LRN.prac;}
 
 function lrnOpen(v){const w=document.getElementById('lrn');LRN.open=v;w.hidden=!v;document.getElementById('lrnBtn').setAttribute('aria-pressed',String(v));
-  if(v){let pos=null;try{pos=JSON.parse(localStorage.getItem('lrn-pos'));}catch(e){}if(Array.isArray(pos))lrnGo(pos[0]|0,pos[1]|0);else lrnGo(0,0);}
+  if(v){let pos=null;if(!LRN_ONLY)try{pos=JSON.parse(localStorage.getItem('lrn-pos'));}catch(e){}if(Array.isArray(pos))lrnGo(pos[0]|0,pos[1]|0);else lrnGo(0,0);}
   else{if(LRN.sbx&&LRN.bkey&&LRN.bkey[0]==='b')LRN.keep[LRN.bkey]=snap();lrnLeaveBoard();}}
 
 /* 電路圖放大 */
@@ -144,7 +145,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   const tools=document.querySelector('header .tools');const b=document.createElement('button');b.className='btn';b.id='lrnBtn';b.setAttribute('aria-pressed','false');b.title='配線教學：符號、電路組合、接線技巧';b.textContent='教學';tools.appendChild(b);
   const w=document.createElement('section');w.id='lrn';w.hidden=true;w.setAttribute('aria-label','配線教學');
   w.innerHTML=`<div class="lrnHd" id="lrnHd"><b>配線教學</b><select id="lrnSec" aria-label="章節">${lrnSecs().map(({c,s},i)=>`<option value="${i}">第 ${c.id} 章 ${lrnEsc(c.title)}・${lrnEsc(s.title)}</option>`).join('')}</select>
-<button class="lx" id="lrnMin" aria-label="縮小" title="縮小">–</button><button class="lx" id="lrnX" aria-label="關閉" title="關閉">×</button></div>
+<div class="ltit" id="lrnTit"></div><button class="lx" id="lrnMin" aria-label="縮小" title="縮小">–</button><button class="lx" id="lrnX" aria-label="關閉" title="關閉">×</button></div>
 <div class="lrnBody" id="lrnBody"></div>
 <div class="lrnFt"><label class="lsw"><input type="checkbox" id="lrnPrac"><span>做練習</span></label><span class="lpos" id="lrnPos"></span>
 <button class="btn" id="lrnPrev">‹ 上一步</button><button class="btn pri" id="lrnNext">下一步 ›</button></div>`;
