@@ -1,6 +1,8 @@
 /* ---------- 配線教學：小窗、翻頁、練習、動畫、自己接 ----------
    只讀電路資料 M、端子位置，不改引擎。需要器具板的步驟（練習、動畫、自己接）會暫時換成教學用的器具板：
    不存檔、不動到使用者的復原紀錄；離開就換回原本的電路。 */
+/* LRN_ONLY：這個倉庫（ics-sim-learn）只做教學：一進去就是教學，盤面是空的，不讀也不寫使用者的存檔 */
+const LRN_ONLY=true;
 const LRN={open:false,sec:0,step:0,prac:true,sbx:null,bkey:null,qi:0,picks:[],hint:0,res:[],done:false,msg:null,keep:{},an:null,bres:null};
 (function(){try{LRN.prac=localStorage.getItem('lrn-prac')!=='0';}catch(e){}})();
 
@@ -16,7 +18,9 @@ const lrnEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 function lrnEnterBoard(fn,kind){if(!LRN.sbx){LRN.sbx={j:snap(),hist,hi};if(rt.mode!=='edit')setMode('edit');setMeter(false);}
   const m=fn();loadModel(JSON.parse(JSON.stringify(m)));hist=[snap()];hi=0;updBtns();
   document.body.classList.toggle('lrn-lock',kind!=='build');document.body.classList.toggle('lrn-build',kind==='build');}
-function lrnLeaveBoard(){if(!LRN.sbx)return;lrnAnimStop();const b=LRN.sbx;if(rt.mode!=='edit')setMode('edit');setMeter(false);loadModel(JSON.parse(b.j));
+function lrnLeaveBoard(){if(!LRN.sbx)return;
+  if(LRN_ONLY){lrnAnimStop();if(rt.mode!=='edit')setMode('edit');setMeter(false);loadModel({els:[],wires:[]});hist=[snap()];hi=0;updBtns();LRN.bkey=null;
+    document.body.classList.add('lrn-lock');document.body.classList.remove('lrn-build');lrnMark();dirty=true;refreshPanels();return;}lrnAnimStop();const b=LRN.sbx;if(rt.mode!=='edit')setMode('edit');setMeter(false);loadModel(JSON.parse(b.j));
   hist=b.hist;hi=b.hi;LRN.sbx=null;LRN.bkey=null;updBtns();document.body.classList.remove('lrn-lock','lrn-build');lrnMark();dirty=true;refreshPanels();}
 
 /* ---- 器具板上的標記 ---- */
@@ -167,7 +171,12 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
     if(a==='reb'){const c=lrnCur();delete LRN.keep[LRN.bkey];if(rt.mode!=='edit')setMode('edit');lrnEnterBoard(c.page.build.board,'build');LRN.bres=null;lrnRender();}});
   /* 拖標題列移動小窗 */
   const hd=document.getElementById('lrnHd');let dg=null;
-  hd.addEventListener('pointerdown',e=>{if(e.target.closest('button,select'))return;const r=w.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};hd.setPointerCapture(e.pointerId);});
+  hd.addEventListener('pointerdown',e=>{if(LRN_ONLY||e.target.closest('button,select'))return;const r=w.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};hd.setPointerCapture(e.pointerId);});
   hd.addEventListener('pointermove',e=>{if(!dg)return;const x=Math.max(0,Math.min(innerWidth-80,e.clientX-dg.dx)),y=Math.max(0,Math.min(innerHeight-40,e.clientY-dg.dy));w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';});
   hd.addEventListener('pointerup',()=>{dg=null;});
+  /* 只有教學：小窗固定在右邊、盤面清空、直接打開 */
+  if(LRN_ONLY){document.body.classList.add('lrn-only');document.title='配線教學';
+    const app=document.getElementById('app');app.appendChild(w);
+    LRN.sbx={j:JSON.stringify({els:[],wires:[]}),hist:[],hi:0};loadModel({els:[],wires:[]});hist=[snap()];hi=0;updBtns();document.body.classList.add('lrn-lock');
+    hd.style.cursor='default';lrnOpen(true);}
 })();

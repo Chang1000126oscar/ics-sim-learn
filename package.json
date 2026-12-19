@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "assemble": "node scripts/assemble.mjs",
-    "assemble:check": "node scripts/assemble.mjs --check"
+    "assemble:check": "node scripts/assemble.mjs --check",
+    "bundle:learn": "node scripts/assemble.mjs && python docs/bundle-learn.py"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

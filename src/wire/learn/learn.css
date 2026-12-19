@@ -83,3 +83,11 @@
 body.lrn-lock #pal,body.lrn-lock #mRun,body.lrn-lock #meterBtn,body.lrn-lock #stepTg,body.lrn-lock #undo,body.lrn-lock #redo,body.lrn-lock #fileBtn,body.lrn-lock #trash,body.lrn-lock #side{pointer-events:none;opacity:.4}
 body.lrn-build #pal,body.lrn-build #fileBtn{pointer-events:none;opacity:.4}
 @media (max-width:820px){#lrn{left:8px!important;right:8px;top:auto!important;bottom:56px;width:auto;max-height:55vh}.lrnHd{cursor:default}}
+
+/* 只有教學（ics-sim-learn）：右邊固定是教學，器具清單、屬性欄、檔案都拿掉 */
+body.lrn-only #pal,body.lrn-only #side,body.lrn-only .fm,body.lrn-only #savedAt,body.lrn-only #lrnBtn,body.lrn-only #lrnX,body.lrn-only #lrnMin{display:none!important}
+body.lrn-only #app{grid-template-columns:minmax(0,1fr) 400px}
+body.lrn-only #lrn{position:static;grid-column:2;grid-row:2;width:auto;height:100%;max-height:none;min-height:0;box-shadow:none;z-index:auto}
+body.lrn-only #stage{grid-column:1;grid-row:2}
+body.lrn-only.lrn-lock header .seg,body.lrn-only.lrn-lock #rtools,body.lrn-only.lrn-lock #undo,body.lrn-only.lrn-lock #redo,body.lrn-only.lrn-lock #trash{visibility:hidden}
+@media (max-width:820px){body.lrn-only #app{grid-template-columns:minmax(0,1fr)}body.lrn-only #lrn{position:fixed;left:8px;right:8px;bottom:8px;max-height:58vh}}
