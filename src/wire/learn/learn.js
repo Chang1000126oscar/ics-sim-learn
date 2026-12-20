@@ -199,14 +199,16 @@ function lrnSimBox(p){if(!LRN.sm||LRN.sm.key!==lrnSimKey()){if(LRN.sm&&LRN.sm.iv
 function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelector('#lrnBody .lsim');if(!b)return;const S=sm.S;
   /* 圖只畫一次，之後只換 class：接點用 CSS 動起來、有電的線變紅（F1 那邊）、回線變藍 */const D=b.querySelector('.lsimd');if(!D.firstChild){LD.hl=null;LD.hlN=null;D.innerHTML=LDIA(sm.spec);}
   const T=ldsReach(S,0),B=ldsReach(S,1),any=Object.values(S.on).some(Boolean),ne=S.E.filter(e=>e.n);
-  D.querySelectorAll('g.ldn').forEach(g=>{const e=ne[+g.dataset.i];if(!e)return;const n=e.n,ld=ldLoad(n);g.classList.toggle('ldon',ld&&!!S.on[n.t]);g.classList.toggle('ldcl',!ld&&ldsClosed(S,n));g.classList.toggle('ldact',!ld&&ldsAct(S,n));});
+  D.querySelectorAll('g.ldn').forEach(g=>{const e=ne[+g.dataset.i];if(!e)return;const n=e.n,ld=ldLoad(n);g.classList.toggle('ldon',!!(ld&&S.on[n.t]));g.classList.toggle('ldcl',!!(!ld&&ldsClosed(S,n)));g.classList.toggle('ldact',!!(!ld&&ldsAct(S,n)));});
   D.querySelectorAll('line[data-n]').forEach(l=>{const n=+l.dataset.n;l.classList.toggle('hot',T.has(n));l.classList.toggle('ret',!T.has(n)&&any&&B.has(n));});
   const tb=b.querySelector('[data-trip]');if(tb)tb.textContent=S.trip?'TH-RY 復歸':'TH-RY 過載';
   b.querySelectorAll('[data-pb]').forEach(x=>x.classList.toggle('dn',S.pr.has(x.dataset.pb)));
-  const tm=ldsTimers(S);b.querySelector('.lsimt').innerHTML=tm.length?`<p class="ln">⏱ ${tm.map(lrnEsc).join('　')}</p>`:'';
-  b.querySelector('.lsiml').innerHTML=`<div class="lsimh">動作過程（新的在上面）</div>`+S.log.map(g=>`<div class="lsg"><b>${g.t.toFixed(1)} 秒${g.h?'　'+lrnEsc(g.h):''}</b>${g.items.length?`<ul>${g.items.map(x=>`<li>${lrnEsc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');}
+  /* 計時和動作過程：內容有變才換（以前每 0.1 秒整塊重寫，動作過程捲不動、選不起來） */
+  const tm=ldsTimers(S),th=tm.length?`<p class="ln">⏱ ${tm.map(lrnEsc).join('　')}</p>`:'',te=b.querySelector('.lsimt');if(te._h!==th){te.innerHTML=th;te._h=th;}
+  const le=b.querySelector('.lsiml');if(le._n!==S.log.length||le._g!==S.log[0]){le._n=S.log.length;le._g=S.log[0];
+    le.innerHTML=`<div class="lsimh">動作過程（新的在上面）</div>`+S.log.map(g=>`<div class="lsg"><b>${g.t.toFixed(1)} 秒${g.h?'　'+lrnEsc(g.h):''}</b>${g.items.length?`<ul>${g.items.map(x=>`<li>${lrnEsc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');}}
 function lrnSimMount(){const sm=LRN.sm,b=document.querySelector('#lrnBody .lsim');if(sm&&sm.iv){clearInterval(sm.iv);sm.iv=null;}if(!sm||!b)return;
-  lrnSimDraw();sm.iv=setInterval(()=>{if(!document.querySelector('#lrnBody .lsim')){clearInterval(sm.iv);sm.iv=null;return;}ldsStep(sm.S,.1);lrnSimDraw();},100);
+  lrnSimDraw();sm.iv=setInterval(()=>{if(!document.querySelector('#lrnBody .lsim')){clearInterval(sm.iv);sm.iv=null;return;}/* 沒變化、也沒有計時器在跑就不重畫（省電，手機比較不會燙） */if(ldsStep(sm.S,.1)||ldsTimers(sm.S).length)lrnSimDraw();},100);
   const up=x=>{if(!x||!sm.S.pr.has(x.dataset.pb))return;const t0=x._t0||0,go=()=>{sm.S.pr.delete(x.dataset.pb);ldsStep(sm.S,0,`放開 ${x.dataset.pb}`);lrnSimDraw();};const w=250-(performance.now()-t0);w>0?setTimeout(go,w):go();};
   b.querySelectorAll('[data-pb]').forEach(x=>{x.addEventListener('pointerdown',e=>{e.preventDefault();x._t0=performance.now();try{x.setPointerCapture(e.pointerId);}catch(_){}sm.S.pr.add(x.dataset.pb);ldsStep(sm.S,0,`按下 ${x.dataset.pb}`);lrnSimDraw();});
     ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>x.addEventListener(ev,()=>up(x)));});

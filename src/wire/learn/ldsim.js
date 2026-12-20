@@ -12,7 +12,8 @@ function ldsAct(S,n){const t=n.t,d=ldsDeco(n.k);
   if(d==='pb')return S.pr.has(t);
   if(d==='th')return S.trip;
   if(d==='tm')return !!S.on[t]&&S.ton[t]>=ldsSec(S,t)-1e-9;
-  if(d==='to')return !!S.on[t]||(S.ever[t]&&S.toff[t]<ldsSec(S,t)-1e-9);
+  /* 一定要回傳 true/false：沒通過電時 S.ever[t] 是 undefined，classList.toggle(x,undefined) 會每次切換，T2 接點就一直抖（Chang 2026-12-20 修） */
+  if(d==='to')return !!S.on[t]||(!!S.ever[t]&&S.toff[t]<ldsSec(S,t)-1e-9);
   if(d==='fr')return !!S.on[t]&&Math.floor(S.ton[t]/ldsSec(S,t,1)+1e-9)%2===0;
   return !!S.on[t];}
 function ldsClosed(S,n){if(ldLoad(n))return false;const a=ldsAct(S,n);return ldsBase(n.k)==='b'?!a:a;}
@@ -32,7 +33,9 @@ function ldsStep(S,dt,cause){const before=ldsSnap(S);if(dt){S.t+=dt;Object.keys(
     ev.push(after.l[t]?`${t} ${lamp?'亮':bz?'響':'線圈通電'}${S.why[t]&&S.why[t].p.length?`：經過 ${S.why[t].p.map(ldsNm).join(' → ')}`:''}`:`${t} ${lamp?'滅':bz?'停':'線圈斷電（復歸）'}`);}});
   const cc=[];S.E.forEach(e=>{if(!e.n||ldLoad(e.n))return;const k=S.E.indexOf(e);if(before.c[k]!==after.c[k]&&!/^pb|^th/.test(e.n.k))cc.push(`${ldsNm(e.n)} ${after.c[k]?'接通':'打開'}`);});
   const uniq=[...new Set(cc)];
-  if(cause||ev.length||uniq.length)S.log.unshift({t:S.t,h:cause||'',items:ev.concat(uniq)});S.log=S.log.slice(0,12);}
+  const ch=!!(cause||ev.length||uniq.length);
+  if(ch){S.log.unshift({t:S.t,h:cause||'',items:ev.concat(uniq)});S.log=S.log.slice(0,12);}
+  return ch;}
 function ldsSnap(S){const l={},c={};S.E.forEach((e,k)=>{if(!e.n)return;if(ldLoad(e.n))l[e.n.t]=!!S.on[e.n.t];else c[k]=ldsClosed(S,e.n);});return {l,c};}
 /* 圖上上色：負載通電 on、接點接通 cl */
 function ldsHl(S){return (i,n)=>{if(!n)return '';if(ldLoad(n))return S.on[n.t]?'on':'';return ldsClosed(S,n)?'cl':'';};}
