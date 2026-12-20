@@ -94,7 +94,11 @@ function lrnScore(ok){const i=LRN.qi;if(LRN.res[i]==null)LRN.res[i]=ok&&LRN.hint
 
 /* ---- 目前在哪一步 ---- */
 function lrnCur(){const L=lrnSecs(),x=L[LRN.sec];if(!x)return null;const st=lrnSteps(x.s);const cur=st[Math.min(LRN.step,st.length-1)];return {x,st,cur,page:cur.k==='page'?x.s.pages[cur.i]:null};}
-function lrnQ(){const c=lrnCur();if(!c||c.cur.k!=='prac')return null;return c.x.s.prac.qs[LRN.qi]||null;}
+/* 題目順序、選項順序每次進練習都打亂（Chang 2026-12-20） */
+function lrnShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function lrnMkQs(P){return lrnShuf(P.qs).map(q=>{if(q.type!=='choice'||q.fix)return q;const o=lrnShuf(q.opts.map((t,i)=>({t,i})));return Object.assign({},q,{opts:o.map(x=>x.t),ans:o.findIndex(x=>x.i===q.ans)});});}
+function lrnQs(c){c=c||lrnCur();if(!c||!c.x.s.prac)return [];if(!LRN.qs||LRN.qsKey!==LRN.sec){LRN.qs=lrnMkQs(c.x.s.prac);LRN.qsKey=LRN.sec;}return LRN.qs;}
+function lrnQ(){const c=lrnCur();if(!c||c.cur.k!=='prac')return null;return lrnQs(c)[LRN.qi]||null;}
 function lrnBoardOf(c){if(c.cur.k==='prac')return c.x.s.prac.board?{key:'p'+LRN.sec,fn:c.x.s.prac.board,kind:'prac'}:null;const p=c.page;
   if(p&&p.anim)return {key:'a'+LRN.sec+'.'+c.cur.i,fn:()=>Object.assign(p.anim.model(),{wires:[]}),kind:'anim'};
   if(p&&p.build)return {key:'b'+LRN.sec+'.'+c.cur.i,fn:p.build.board,kind:'build'};return null;}
@@ -104,7 +108,7 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(LRN.sbx&&LRN.bkey&&LRN.bkey[0]==='b')LRN.keep[LRN.bkey]=snap();
   LRN.sec=sec;LRN.step=step;const c=lrnCur(),bd=lrnBoardOf(c);
   lrnAnimStop();LRN.an=null;LRN.bres=null;
-  if(c.cur.k==='prac'&&LRN.bkey!=='p'+sec){LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;}
+  if(c.cur.k==='prac'&&LRN.bkey!=='p'+sec){LRN.qs=null;LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;}
   if(bd&&bd.key!==LRN.bkey){const kept=LRN.keep[bd.key];lrnEnterBoard(kept?()=>JSON.parse(kept):bd.fn,bd.kind);LRN.bkey=bd.key;}
   if(!bd)lrnLeaveBoard();
   if(bd&&bd.kind==='anim'){const p=c.page;LRN.an={all:JSON.parse(JSON.stringify(p.anim.model().wires)),i:0,play:false,t:null,cap:p.anim.cap||{},spd:1};}
@@ -118,7 +122,7 @@ function lrnStepDone(c){const k=lrnKey(c);if(LRN.pass[k])return true;const p=c.p
   if(p&&p.build)return !!(LRN.bres&&LRN.bres.ok);
   return true;}
 function lrnNeed(c){if(c.cur.k==='prac')return '練習全部答對才能往下';const p=c.page;if(p&&p.anim)return '動畫看完才能往下';if(p&&p.build)return '按「檢查」全部通過才能往下';return '';}
-function lrnNextQ(){const c=lrnCur(),n=c.x.s.prac.qs.length;LRN.picks=[];LRN.hint=0;LRN.msg=null;if(LRN.qi<n-1)LRN.qi++;else LRN.done=true;lrnMark();lrnRender();}
+function lrnNextQ(){const c=lrnCur(),n=lrnQs(c).length;LRN.picks=[];LRN.hint=0;LRN.msg=null;if(LRN.qi<n-1)LRN.qi++;else LRN.done=true;lrnMark();lrnRender();}
 
 /* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
 function lrnAnimSet(i){const A=LRN.an;if(!A)return;A.i=Math.max(0,Math.min(A.all.length,i));
@@ -153,9 +157,9 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
 <div class="ln">第 ${A.i} / ${A.all.length} 條線</div></div>`;}
     if(p.build){h+=`${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
-  else{const P=x.s.prac,n=P.qs.length;
+  else{const QS=lrnQs(c),n=QS.length;
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
-    else{const q=P.qs[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div><div class="lqj" role="group" aria-label="選題">${P.qs.map((_,i)=>`<button class="${i===LRN.qi?'cur':''}${LRN.res[i]===1||LRN.res[i]===2?' ok':''}" data-qj="${i}">${i+1}</button>`).join('')}</div>${lrnSyms([q.sym],1)}${lrnDia(q.dia)}<p class="lq">${lrnEsc(q.q)}</p>`;
+    else{const q=QS[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div><div class="lqj" role="group" aria-label="選題">${QS.map((_,i)=>`<button class="${i===LRN.qi?'cur':''}${LRN.res[i]===1||LRN.res[i]===2?' ok':''}" data-qj="${i}">${i+1}</button>`).join('')}</div>${q.sym&&q.sym[0]?`<div class="lqc">${lrnSyms([q.sym],1)}<p class="lq">${lrnEsc(q.q)}</p></div>`:`<p class="lq">${lrnEsc(q.q)}</p>`}${lrnDia(q.dia)}`;
       if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
       else h+=`<p class="ln">已點 ${LRN.picks.length} / ${lrnNeedN(q)} 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}${LRN.picks.length&&!LRN.msg?'（點錯了再點一次就取消）':''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
@@ -165,7 +169,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
   const lock=false;/* Chang 2026-12-20：可以跳過、自己選要看哪一頁 */document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
-  const q0=cur.k==='prac'?x.s.prac.qs[LRN.qi]:null,hasBoard=!!LRN.bkey&&!(cur.k==='prac'&&(LRN.done||!q0||q0.type!=='pick'));
+  const q0=cur.k==='prac'?lrnQs(c)[LRN.qi]:null,hasBoard=!!LRN.bkey&&!(cur.k==='prac'&&(LRN.done||!q0||q0.type!=='pick'));
   const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);
   if(LRN_ONLY&&hasBoard&&wasRead)requestAnimationFrame(()=>{try{fit();}catch(e){}dirty=true;});
   document.getElementById('lrnPos').textContent=cur.k==='prac'?'練習':`${cur.i+1} / ${x.s.pages.length}`;
@@ -211,7 +215,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
     if(a==='nq')lrnNextQ();if(a==='skip'){if(LRN.res[LRN.qi]==null)LRN.res[LRN.qi]=0;lrnNextQ();}
     if(a==='clr'){LRN.picks=[];LRN.msg=null;lrnMark();lrnRender();}
     if(a==='hint'){LRN.hint=Math.min(3,LRN.hint+1);lrnMark();lrnRender();}
-    if(a==='redo'){LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;lrnMark();lrnRender();}
+    if(a==='redo'){LRN.qs=null;LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;lrnMark();lrnRender();}
     if(A&&a==='aplay')lrnAnimPlay();if(A&&a==='a0'){lrnAnimStop();lrnAnimSet(0);}if(A&&a==='ap'){lrnAnimStop();lrnAnimSet(A.i-1);}if(A&&a==='an'){lrnAnimStop();lrnAnimSet(A.i+1);}if(A&&a==='aend'){lrnAnimStop();lrnAnimSet(A.all.length);}
     if(a==='chk')lrnBuildCheck();
     if(a==='reb'){const c=lrnCur();delete LRN.keep[LRN.bkey];if(rt.mode!=='edit')setMode('edit');lrnEnterBoard(c.page.build.board,'build');LRN.bres=null;lrnRender();}});

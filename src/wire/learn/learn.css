@@ -150,3 +150,5 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lsyms.two .lsrow.lsj:first-child{border-top:0;padding-top:0}
 .lpin .lpj{fill:#c0392b}
 .lpin .lplk.y{stroke:#e0b400}.lpin .lpj.y{fill:#e0b400}
+.lqc{display:flex;align-items:center;gap:12px;margin:4px 0 8px}.lqc .lsyms{flex:0 0 auto;margin:0;padding:4px 8px}.lqc .lsym{width:120px!important;height:auto!important;aspect-ratio:72/62}.lqc .lq{margin:0;flex:1}
+.lqj{gap:3px;margin:2px 0 6px}.lqj button{min-width:26px;height:24px;font-size:12px;padding:0 4px}
