@@ -4607,6 +4607,9 @@ function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)re
   const cap=list.some(x=>x[2])?`<div class="lsrow lscap">${LRN_IEC?'<span class="lstd"></span>':''}${list.map(x=>`<figure>${lrnEsc(x[2]||'')}</figure>`).join('')}</div>`:'';
   return `<div class="lsyms two">${sd.map(d=>`<div class="lsrow${d==='jis'?' lsj':''}">${LRN_IEC?`<span class="lstd">${nm[d]}</span>`:''}${list.map(([k,t,c])=>`<figure>${LSYM(k,c&&!(d==='jis'&&LJIN(k))?'':t,d)}</figure>`).join('')}</div>${cap}`).join('')}</div>`;}
 /* ---- 第 2 章動作模擬：按按鈕看電路圖怎麼動（ldsim.js） ---- */
+/* 手機：電路圖放大成可以左右滑，自動捲到正在接（橘色）的地方 */
+function lrnDiaScroll(){if(innerWidth>820)return;const w=document.querySelector('#lrnBody .lanim~.ldwrap,#lrnBody .ldwrap');if(!w)return;const t=w.querySelector('.ldcur,.ldlcur');if(!t)return;
+  const r=t.getBoundingClientRect(),R=w.getBoundingClientRect();w.scrollLeft+=r.left+r.width/2-(R.left+R.width/2);w.scrollTop+=r.top+r.height/2-(R.top+R.height/2);}
 function lrnSimKey(){return LRN.sec+'.'+(lrnCur()&&lrnCur().cur.i);}
 function lrnSimBox(p){if(!LRN.sm||LRN.sm.key!==lrnSimKey()){if(LRN.sm&&LRN.sm.iv)clearInterval(LRN.sm.iv);const S=ldsNew(p.dia);ldsStep(S,0,'送電');LRN.sm={key:lrnSimKey(),S,spec:p.dia};}
   const S=LRN.sm.S,ns=S.E.filter(e=>e.n).map(e=>e.n),pbs=[...new Map(ns.filter(n=>ldsDeco(n.k)==='pb').map(n=>[n.t,n])).values()].sort((a,b)=>a.t.localeCompare(b.t,'zh',{numeric:true})),th=ns.some(n=>ldsDeco(n.k)==='th');
@@ -4641,7 +4644,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
 <div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了</div>`:''}</div>`;
     if(A.nt)lrnAnimHl(A);}
     /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(p):lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;LD.hlN=null;
-    if(p.build){h+=`${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
+    if(p.build){h+=`<p class="ln lphn">學校盤面很大，手機接線建議橫放、兩指放大；用電腦或平板會比較好接。</p>${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
@@ -4651,12 +4654,12 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
       if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
       h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`${LRN.picks.length&&!LRN.msg?'<button class="btn" data-l="clr">重選</button>':''}<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}${LRN.msg&&LRN.msg.ok?'':'<button class="btn" data-l="skip">跳過這題</button>'}</div>`;}}
-  document.getElementById('lrnBody').innerHTML=h;lrnSimMount();
+  document.getElementById('lrnBody').innerHTML=h;lrnSimMount();lrnDiaScroll();
   const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
   const lock=false;/* Chang 2026-12-20：可以跳過、自己選要看哪一頁 */document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
   const q0=cur.k==='prac'?lrnQs(c)[LRN.qi]:null,hasBoard=!!LRN.bkey&&!(cur.k==='prac'&&(LRN.done||!q0||q0.type!=='pick'));
-  const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);document.body.classList.toggle('lrn-pick',LRN_ONLY&&hasBoard&&cur.k==='prac');
+  const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);document.body.classList.toggle('lrn-pick',LRN_ONLY&&hasBoard&&cur.k==='prac');document.body.classList.toggle('lrn-bld',LRN_ONLY&&cur.k!=='prac'&&!!(x.s.pages[cur.i]&&x.s.pages[cur.i].build));document.body.classList.toggle('lrn-anim',LRN_ONLY&&cur.k!=='prac'&&!!(x.s.pages[cur.i]&&x.s.pages[cur.i].anim));
   if(LRN_ONLY&&hasBoard&&wasRead)requestAnimationFrame(()=>{try{lrnFit();}catch(e){}dirty=true;});
   document.getElementById('lrnPos').textContent=cur.k==='prac'?'練習':`${cur.i+1} / ${x.s.pages.length}`;
   document.getElementById('lrnPrev').disabled=LRN.sec===0&&LRN.step===0;document.getElementById('lrnNext').disabled=last||lock;
@@ -4928,6 +4931,24 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 .lsimd .ldn.k-lamp.ldon .ldf{fill:#ffd43b;filter:drop-shadow(0 0 5px #fab005)}.lsimd .ldn.k-lamp.ldon{color:#e67700}
 .lsimd .ldn.k-bz.ldon{animation:lbz .15s linear infinite}@keyframes lbz{50%{transform:translate(0.6px,0)}}
 .lsimd .ldn .ldf,.lsimd .ldn .lcf{transition:fill .2s}
+@media (min-width:821px){.lphn{display:none}}
+@media (max-width:820px){
+ body.lrn-only.lrn-anim #app{grid-template-rows:auto minmax(0,1fr) minmax(0,50%)!important}
+ body.lrn-only.lrn-anim.lrn-lock #app{grid-template-rows:minmax(0,1fr) minmax(0,50%)!important}
+ body.lrn-anim .lrnHd{padding:4px 8px}body.lrn-anim .ltit{font-size:13px}body.lrn-anim .ltit span{display:none}
+ body.lrn-anim .lrnBody{padding:6px 10px}body.lrn-anim .lrnBody>h3{display:none}
+ body.lrn-anim .lanim{padding:6px 8px;margin:0 0 6px}body.lrn-anim .lanim .lcap{font-size:13px;line-height:1.35;margin:0 0 4px}
+ body.lrn-anim .lanim .btn{min-height:32px;padding:2px 8px}body.lrn-anim .lanim .ln{font-size:12px;margin:2px 0}
+ body.lrn-anim .lanim .ldesc{font-size:12px;margin:2px 0}body.lrn-anim .lanim .lleg{display:none}
+ body.lrn-anim .ldwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}body.lrn-anim .ldwrap .ldia{width:640px!important;max-width:none!important}
+ body.lrn-bld .lrnHd .ltit span{display:none}
+}
+@media (max-width:820px){
+ body.lrn-anim .lrnBody{display:flex;flex-direction:column;overflow:hidden}
+ body.lrn-anim .lanim{position:static;flex:0 0 auto}
+ body.lrn-anim .lrnBody .ldwrap{flex:1 1 auto;min-height:0;overflow:auto;margin:0}
+ body.lrn-anim .lrnBody .ltx{display:none}
+}
 </style>
 
 <style>#app{padding-left:8px!important;padding-right:8px!important;padding-block:8px!important}</style>
