@@ -4285,7 +4285,7 @@ function lrnSchoolB(plug){const m=JSON.parse(JSON.stringify(LSCH_BASE));let nid=
 function lrnDoorMap(tags){const T=M.els.find(e=>e.type==='tbd'&&e.props.tag==='TB3');if(!T||!tags||!tags.length)return '';
   const rows=tags.map(tg=>{const e=M.els.find(x=>x.props&&x.props.tag===tg);if(!e)return '';const L=[];M.wires.forEach(w=>{const o=w.a[0]===e.id&&w.b[0]===T.id?[w.a[1],w.b[1]]:w.b[0]===e.id&&w.a[0]===T.id?[w.b[1],w.a[1]]:null;if(o)L.push(o);});
     if(!L.length)return '';L.sort((p,q)=>parseInt(p[1])-parseInt(q[1]));return `<li><b>${lrnEsc(tg)}</b>　${L.map(([t,k])=>`${lrnEsc(t)} → TB3-${parseInt(k)}`).join('、')}</li>`;}).join('');
-  return rows?`<details class="ldoor" open><summary>門上器具接到 TB3 的哪一格</summary><ul class="lul">${rows}</ul></details>`:'';}
+  return rows?`<details class="ldoor"${LRN.doorOpen?' open':''}><summary>門上器具接到 TB3 的哪一格（點一下展開／收起）</summary><ul class="lul">${rows}</ul></details>`:'';}
 
 LCOURSE.push(
  {id:'2',title:'電路組合',secs:[
@@ -4778,7 +4778,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
 <div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>${A.why&&A.why[A.i-1]?`<div class="lwhy">${lrnEsc(A.why[A.i-1])}</div>`:''}`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了（接好一頭＝只亮那一半）</div>`:''}</div>`;
     if(A.nt)lrnAnimHl(A);}
     /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(M?Object.assign({},p,{dia:lrnMapSpec(p.dia,M)}):p):lrnDia(lrnMapSpec(p.dia,M))}<div class="ltx">${lrnMapTxt(p.html||'',M)}</div>`;LD.hl=null;LD.hlN=null;
-    if(p.free){h+=`<div class="lfree"><div class="ln">按一下就多一顆，放在盤面下方，拖到底座上插好就能用：</div>${[['ry8','電力電驛 X'],['tmr-on','通電延時 T'],['tmr-off','斷電延時 T'],['fr','閃爍電驛 FR']].map(([k,n])=>`<button class="btn" data-l="fadd" data-t="${k}">＋ ${n}</button>`).join('')}</div>${lrnDoorMap(lrnDoorTags())}`;}
+    if(p.free){h+=`<div class="lfree"><div class="ln">按一下就多一顆，放在盤面下方，拖到底座上插好就能用：</div>${[['ry8','電力電驛 X'],['tmr-on','通電延時 T'],['tmr-off','斷電延時 T'],['fr','閃爍電驛 FR']].map(([k,n])=>`<button class="btn" data-l="fadd" data-t="${k}">＋ ${n}</button>`).join('')}</div>`;}
     if(p.build){h+=`<p class="ln lphn">學校盤面很大，手機接線建議橫放、兩指放大；用電腦或平板會比較好接。</p>${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
@@ -4831,6 +4831,7 @@ function lrnZoom(svg,sim){/* sim：模擬的電路圖——放大後套同樣的
   document.getElementById('lrnPrac').onchange=e=>{LRN.prac=e.target.checked;try{localStorage.setItem('lrn-prac',LRN.prac?'1':'0');}catch(err){}
     const c=lrnCur();if(c&&c.cur.k==='prac'&&!LRN.prac){lrnGo(LRN.sec+1,0);}else lrnRender();};
   const body=document.getElementById('lrnBody');
+  body.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('ldoor'))LRN.doorOpen=e.target.open;},true);/* 門上對照表：預設收起，展開／收起會記住（Chang 2026-12-20） */
   body.addEventListener('change',e=>{if(e.target.dataset.l==='afol'&&LRN.an){LRN.an.follow=e.target.checked;lrnAnimFocus();return;}if(e.target.dataset.l==='aspd'&&LRN.an){LRN.an.spd=+e.target.value;if(LRN.an.play){lrnAnimStop();lrnAnimPlay();}}});
   body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML,z.classList.contains('lsimd'));return;}
     const t=e.target.closest('button');if(!t)return;const q=lrnQ();
