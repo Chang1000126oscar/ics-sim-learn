@@ -33,7 +33,7 @@ if(LRN_ONLY){
     const ok=build&&(k==='Escape'||k==='Delete'||k==='Backspace'||/^[1-6]$/.test(k)&&!mod||mod&&/^[zy]$/i.test(k));
     if(!ok){e.stopImmediatePropagation();if(mod||k===' '||k.startsWith('Arrow'))e.preventDefault();}},true);
   /* 教學板上的器具不能刪、不能多加：commit 後少了或多了器具就退回上一步 */
-  const c0=commit;commit=function(){if(LRN.sbx&&LRN.bids){const now=new Set(M.els.map(e=>e.id));const bad=M.els.length!==LRN.bids.size||[...LRN.bids].some(id=>!now.has(id));
+  const c0=commit;commit=function(){if(LRN.sbx&&LRN.bids){const now=new Set(M.els.map(e=>e.id));const F=LRN.fids||new Set(),bad=M.els.some(e=>!LRN.bids.has(e.id))||[...LRN.bids].some(id=>!F.has(id)&&!now.has(id));/* 3-5 自由練習用按鈕加的那幾顆（fids）可以加、可以刪 */
       if(bad&&hist[hi]){restore(hist[hi]);try{toast('教學板上的器具不能刪除或新增，只能接線');}catch(e){}dirty=true;return;}}return c0();};
 }
 
@@ -105,7 +105,8 @@ function lrnQs(c){c=c||lrnCur();if(!c||!c.x.s.prac)return [];if(!LRN.qs||LRN.qsK
 function lrnQ(){const c=lrnCur();if(!c||c.cur.k!=='prac')return null;return lrnQs(c)[LRN.qi]||null;}
 function lrnBoardOf(c){if(c.cur.k==='prac')return c.x.s.prac.board?{key:'p'+LRN.sec,fn:c.x.s.prac.board,kind:'prac'}:null;const p=c.page;
   if(p&&p.anim)return {key:'a'+LRN.sec+'.'+c.cur.i,fn:()=>{const m=p.anim.model();return Object.assign(m,{els:m.els.filter(e=>!(e.props&&e.props.plug)),wires:m.wires.slice(0,m.base||0)});},kind:'anim'};/* 插件（X、T、FR）先不插，底座標名稱，線全部接完才插上去（Chang 2026-12-20） *//* base：盤面原本就接好的線（門上、電源），一開始就在 */
-  if(p&&p.build)return {key:'b'+LRN.sec+'.'+c.cur.i,fn:p.build.board,kind:'build'};return null;}
+  if(p&&p.build)return {key:'b'+LRN.sec+'.'+c.cur.i,fn:p.build.board,kind:'build'};
+  if(p&&p.free)return {key:'f'+LRN.sec+'.'+c.cur.i,fn:p.free.board,kind:'build'};/* 3-5 自由練習：跟實作一樣可以接線，另外可以送電 */return null;}
 function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,sec));const st=lrnSteps(L[sec].s);
   if(step<0&&sec>0){sec--;step=lrnSteps(L[sec].s).length-1;}else if(step>=st.length){if(sec<L.length-1){sec++;step=0;}else step=st.length-1;}
   step=Math.max(0,step);
@@ -124,7 +125,7 @@ function lrnKey(c){return LRN.sec+':'+(c.cur.k==='prac'?'p':c.cur.i);}
 function lrnStepDone(c){const k=lrnKey(c);if(LRN.pass[k])return true;const p=c.page;
   if(c.cur.k==='prac')return LRN.done;
   if(p&&p.anim)return !!(LRN.an&&LRN.an.i>=LRN.an.all.length);
-  if(p&&p.build)return !!(LRN.bres&&LRN.bres.ok);
+  if(p&&p.build)return !!(LRN.bres&&LRN.bres.ok);if(p&&p.free)return true;
   return true;}
 function lrnNeed(c){if(c.cur.k==='prac')return '練習全部答對才能往下';const p=c.page;if(p&&p.anim)return '動畫看完才能往下';if(p&&p.build)return '按「檢查」全部通過才能往下';return '';}
 /* 鍵盤：← → 上一步／下一步，選擇題按 1～4 作答，答對後 Enter 下一題，Esc 關掉放大的電路圖（自己接線的頁面不搶方向鍵、數字鍵） */
@@ -211,6 +212,8 @@ function lrnCtxMap(c){if(!LRN_IEC||LD.std!=='iec'||!c)return null;const P=c.x.s.
 function lrnQDia(c,q){if(!q||q.dia||(q.sym&&q.sym[0])||q.type!=='choice')return null;const P=(c&&c.x.s.pages)||[];const ds=[...new Set(P.filter(p=>p.dia&&!p.anim&&!p.build).map(p=>p.dia))];if(ds.length!==1)return null;const d=ds[0];/* 只有一個電路的節才帶（2-1 每頁是不同的小電路，帶錯圖會誤導） */
   const tags=Object.keys(lrnIecMap(d));const txt=[q.q].concat(q.opts||[]).join(' ');
   return tags.some(t=>new RegExp('(?<![A-Za-z0-9-])'+t.replace(/[.*+?^${}()|[\]\\-]/g,'\\$&')+'(?![A-Za-z0-9])').test(txt))?d:null;}
+/* 盤面上所有門上器具的名稱（3-5 自由練習列出全部）；這裡的 M 是盤面資料 */
+function lrnDoorTags(){const O=['PB','PL','BZ','CS','EMS'],k=t=>{const m=/^([A-Z]+)(\d*)/.exec(t)||[];const i=O.indexOf(m[1]);return (i<0?9:i)*1000+(+m[2]||0);};return M.els.filter(e=>e.props&&e.props.panel!=null).map(e=>e.props.tag).sort((a,b)=>k(a)-k(b));}
 function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)return '';
   const sd=LRN_IEC?['iec','jis']:['jis'],nm={iec:'歐規',jis:'日規'};
   if(one)return `<div class="lsyms">${list.map(([k,t,d])=>`<figure>${LSYM(k,t,d||'jis')/* 練習題、單一符號維持日規（說明文字是照日規寫的） */}</figure>`).join('')}</div>`;
@@ -275,6 +278,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
 <div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>${A.why&&A.why[A.i-1]?`<div class="lwhy">${lrnEsc(A.why[A.i-1])}</div>`:''}`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了（接好一頭＝只亮那一半）</div>`:''}</div>`;
     if(A.nt)lrnAnimHl(A);}
     /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(M?Object.assign({},p,{dia:lrnMapSpec(p.dia,M)}):p):lrnDia(lrnMapSpec(p.dia,M))}<div class="ltx">${lrnMapTxt(p.html||'',M)}</div>`;LD.hl=null;LD.hlN=null;
+    if(p.free){h+=`<div class="lfree"><div class="ln">按一下就多一顆，放在盤面下方，拖到底座上插好就能用：</div>${[['ry8','電力電驛 X'],['tmr-on','通電延時 T'],['tmr-off','斷電延時 T'],['fr','閃爍電驛 FR']].map(([k,n])=>`<button class="btn" data-l="fadd" data-t="${k}">＋ ${n}</button>`).join('')}</div>${lrnDoorMap(lrnDoorTags())}`;}
     if(p.build){h+=`<p class="ln lphn">學校盤面很大，手機接線建議橫放、兩指放大；用電腦或平板會比較好接。</p>${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
@@ -290,7 +294,8 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
   const lock=false;/* Chang 2026-12-20：可以跳過、自己選要看哪一頁 */document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
   const q0=cur.k==='prac'?lrnQs(c)[LRN.qi]:null,hasBoard=!!LRN.bkey&&!(cur.k==='prac'&&(LRN.done||!q0||q0.type!=='pick'));
-  const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);document.body.classList.toggle('lrn-pick',LRN_ONLY&&hasBoard&&cur.k==='prac');document.body.classList.toggle('lrn-bld',LRN_ONLY&&cur.k!=='prac'&&!!(x.s.pages[cur.i]&&x.s.pages[cur.i].build));document.body.classList.toggle('lrn-anim',LRN_ONLY&&cur.k!=='prac'&&!!(x.s.pages[cur.i]&&x.s.pages[cur.i].anim));
+  const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);document.body.classList.toggle('lrn-pick',LRN_ONLY&&hasBoard&&cur.k==='prac');document.body.classList.toggle('lrn-bld',LRN_ONLY&&cur.k!=='prac'&&!!(x.s.pages[cur.i]&&(x.s.pages[cur.i].build||x.s.pages[cur.i].free)));document.body.classList.toggle('lrn-free',LRN_ONLY&&cur.k!=='prac'&&!!(x.s.pages[cur.i]&&x.s.pages[cur.i].free));
+  if(LRN_ONLY&&cur.k!=='prac'&&x.s.pages[cur.i]&&x.s.pages[cur.i].build&&rt.mode!=='edit')setMode('edit');/* 3-4 沒有送電，切過來一律回配線 */document.body.classList.toggle('lrn-anim',LRN_ONLY&&cur.k!=='prac'&&!!(x.s.pages[cur.i]&&x.s.pages[cur.i].anim));
   if(LRN_ONLY&&hasBoard&&wasRead)requestAnimationFrame(()=>{try{lrnFit();}catch(e){}dirty=true;});
   document.getElementById('lrnPos').textContent=cur.k==='prac'?'練習':`${cur.i+1} / ${x.s.pages.length}`;
   document.getElementById('lrnPrev').disabled=LRN.sec===0&&LRN.step===0;document.getElementById('lrnNext').disabled=last||lock;
@@ -340,6 +345,10 @@ function lrnZoom(svg,sim){/* sim：模擬的電路圖——放大後套同樣的
     if(a==='redo'){LRN.qs=null;LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;lrnMark();lrnRender();}
     if(A&&a==='aplay')lrnAnimPlay();if(A&&a==='a0'){lrnAnimStop();lrnAnimSet(0);}if(A&&a==='ap'){lrnAnimStop();lrnAnimSet(A.i-1);}if(A&&a==='an'){lrnAnimStop();lrnAnimSet(A.i+1);}if(A&&a==='aend'){lrnAnimStop();lrnAnimSet(A.all.length);}
     if(a==='chk')lrnBuildCheck();
+    if(a==='fadd'){/* 3-5：多一顆插件（電力電驛、通電延時、斷電延時、閃爍），放在盤面下方，標籤自動編號 */const k=t.dataset.t,type=k.replace(/-.*$/,''),md=k.split('-')[1],pre={ry8:'X',tmr:'T',fr:'FR'}[type];
+      let n=1;while(M.els.some(e=>e.props&&e.props.tag===pre+n))n++;const bd=M.els.find(e=>e.type==='board'),cnt=M.els.filter(e=>e.props&&e.props.lrnFree).length;
+      const id=Math.max(0,...M.els.map(e=>e.id),...M.wires.map(w=>w.id))+1,pr=Object.assign(defaultProps(type),{tag:pre+n,host:null,lrnFree:1},md?{mode:md,sec:3}:{});
+      (LRN.fids=LRN.fids||new Set()).add(id);LRN.bids&&LRN.bids.add(id);M.els.push({id,type,x:(bd?bd.x+40:0)+(cnt%8)*150,y:(bd?bd.y+bd.props.h+40:0)+Math.floor(cnt/8)*200,props:pr});try{reindex();syncMounts&&syncMounts();}catch(e){}commit();dirty=true;refreshPanels&&refreshPanels();lrnRender();}
     if(a==='reb'){const c=lrnCur();delete LRN.keep[LRN.bkey];if(rt.mode!=='edit')setMode('edit');lrnEnterBoard(c.page.build.board,'build');LRN.bres=null;lrnRender();}});
   /* 拖標題列移動小窗 */
   const hd=document.getElementById('lrnHd');let dg=null;

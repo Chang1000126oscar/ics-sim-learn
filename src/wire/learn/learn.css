@@ -297,3 +297,7 @@ body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
 .lsimd .ldn.ldact .mvip{transform:translate(3.5px,0)}
 /* 沒有盤面的頁面：電路圖不要被限制在原本的小尺寸（Chang 2026-12-20：演示動畫太小） */
 body.lrn-read .ldwrap .ldia{max-width:none!important;max-height:min(56vh,460px)}
+
+/* 3-4 自己接接看：按「檢查」就知道對不對，不用送電（Chang 2026-12-20）；3-5 自由練習才有送電 */
+body.lrn-only.lrn-bld:not(.lrn-free) #mRun{display:none!important}
+.lfree{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lfree .ln{flex-basis:100%;margin:0}
