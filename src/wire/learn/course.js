@@ -79,7 +79,7 @@ function LPIN(o){const ty=(typeof PLUG!=='undefined'&&PLUG[o.type])||o.type,d=DE
   let h=`<rect x="2" y="2" width="${z.w-4}" height="${z.h-4}" rx="10" class="lpbase"/><circle cx="${z.w/2}" cy="${z.h/2}" r="${Math.min(z.w,z.h)*.16}" class="lpk"/>`;
   if(o.links){/* 記法：共點連到正上面的 b（實線），再彎到旁邊的 a（虛線） */const P2={};ts.forEach(t=>P2[t.id]=t);(o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;
     if(b2&&P2[b2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b"/>`;
-    if(a2&&P2[a2]){const A=P2[a2],my=(C.y+A.y)/2;h+=`<path d="M${C.x} ${C.y}C${C.x} ${my} ${A.x} ${my} ${A.x} ${A.y}" class="lplk a"/>`;}});}
+    if(a2&&P2[a2]){const A=P2[a2],my=(C.y+A.y)/2;h+=o.links===2?`<line x1="${C.x}" y1="${C.y}" x2="${A.x}" y2="${A.y}" class="lplk a"/>`:`<path d="M${C.x} ${C.y}C${C.x} ${my} ${A.x} ${my} ${A.x} ${A.y}" class="lplk a"/>`;}});}
   ts.forEach(t=>{const r=role[t.id]||'n';h+=`<circle cx="${t.x}" cy="${t.y}" r="12" class="lp${r}"/><text x="${t.x}" y="${t.y}" class="lpt">${t.id}</text>`;});
   const lg=[(o.coil?`<span class="lgc">線圈 ${o.coil.join('-')}</span>`:'')].concat((o.g||[]).map(([c,a,b])=>`<span><i class="lgm">${c} 共點</i>${a?` <i class="lga">${c}-${a} ${o.an||'a'}</i>`:''}${b?` <i class="lgb">${c}-${b} ${o.bn||'b'}</i>`:''}</span>`)).join('');
   return `<div class="lpin${o.links?' big':''}"><svg viewBox="-12 -12 ${z.w+24} ${z.h+24}" aria-hidden="true">${h}</svg><div class="lpl"><b>${o.name||''}</b>${lg}</div></div>`;}
@@ -163,7 +163,12 @@ const LCOURSE=[
    {title:'11P 電驛',pins:[{type:'ry11',name:'11P 電驛',coil:['2','10'],g:[['1','4','5'],['3','6','7'],['11','9','8']]}],
     html:`<p><b>線圈 2-10</b>。有三組接點：</p>
 <p>1 共點：<b>1-4 a</b>、<b>1-5 b</b><br>3 共點：<b>3-6 a</b>、<b>3-7 b</b><br>11 共點：<b>11-9 a</b>、<b>11-8 b</b></p>
-<p class="ln">以上是學校用的器具腳位。有的廠牌、型號會不同，詳見元器件之接線圖。</p>`}],
+<p class="ln">以上是學校用的器具腳位。有的廠牌、型號會不同，詳見元器件之接線圖。</p>`},
+   {title:'11P 的記法',pins:[{type:'ry11',name:'11P 記法',coil:['2','10'],g:[['11','9','8'],['1','4','5'],['3','6','7']],links:2}],
+    html:`<p>跟 8P 差不多：</p>
+<ol class="lsteps"><li>下面<b>左右兩隻（10、2）</b>是<b>線圈</b>。</li><li>下面<b>中間兩隻（11、1）</b>和右邊的 <b>3</b> 是<b>共點</b>，一共三組。</li>
+<li><b>11、1</b>：<b>往上直直</b>那隻是 <b>b</b>（11→8、1→5，實線）；<b>旁邊</b>那隻是 <b>a</b>（11→9、1→4，虛線）。</li>
+<li><b>3</b>：斜穿過中間到對角的 <b>7 是 b</b>，<b>6 是 a</b>。</li></ol>`}],
    prac:{
     board:()=>build((T,W)=>{[['ry8','X'],['tmr','T'],['fr','FR']].forEach(([t,g],i)=>T('sk8',g,i*200,0,{lrnAs:t}));}),
     qs:[
