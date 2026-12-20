@@ -3793,6 +3793,7 @@ function LPIN(o){const ty=(typeof PLUG!=='undefined'&&PLUG[o.type])||o.type,d=DE
       if(b2&&P2[b2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b" ${st}/>`;
       if(a2&&P2[a2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[a2].x}" y2="${P2[a2].y}" class="lplk a" ${st}/>`;
       h+=`<circle cx="${J.x}" cy="${J.y}" r="3.5" style="fill:${col}"/>`;});}
+  if(o.links&&(o.g||[]).length===2)h+=`<line x1="${z.w/2}" y1="10" x2="${z.w/2}" y2="${z.h-10}" style="stroke:#8a96a3;stroke-width:1.6;stroke-dasharray:5 5"/>`;/* 中間一條虛線，左右兩組分開（Chang 2026-12-20） */
   ts.forEach(t=>{const r=role[t.id]||'n';h+=`<circle cx="${t.x}" cy="${t.y}" r="12" class="lp${r}"/><text x="${t.x}" y="${t.y}" class="lpt">${t.id}</text>`;});
   const lg=[(o.coil?`<span class="lgc">線圈 ${o.coil.join('-')}</span>`:'')].concat((o.g||[]).map(([c,a,b],gi)=>`<span${o.links?` style="border-left:4px solid ${['#d0453a','#e0b400','#4f8fd6'][gi%3]};padding-left:5px"`:''}><i class="lgm">${c} 共點</i>${a?` <i class="lga">${c}-${a} ${o.an||'a'}</i>`:''}${b?` <i class="lgb">${c}-${b} ${o.bn||'b'}</i>`:''}</span>`)).join('');
   return `<div class="lpin${o.links?' big':''}"><svg viewBox="-12 -12 ${z.w+24} ${z.h+24}" aria-hidden="true">${h}</svg><div class="lpl"><b>${o.name||''}</b>${lg}</div></div>`;}
