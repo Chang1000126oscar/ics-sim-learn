@@ -43,6 +43,9 @@ function LSYMG(kind,std,flat){/* flat：第 1 章符號頁（橫放），文字�
   else if(base==='heat'){s+=`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`+P('M0 -30V-3.5H7V3.5H0V30',1.6);}
   else if(base==='lamp'){s+=L(0,-30,0,-10)+L(0,10,0,30)+`<circle cx="0" cy="0" r="10" stroke-width="1.6" class="lsf"/>`+L(-7.07,-7.07,7.07,7.07,1.3)+L(7.07,-7.07,-7.07,7.07,1.3);}
   else if(base==='bz'){const y1=f(-6+Math.sqrt(81-16));/* 腳在 x=±4 碰到圓弧的高度 */
+    /* 符號頁：只畫 IEC 原本的樣子（半圓、平的那邊朝上、兩隻腳從圓弧往下），不畫繞線；LSYM 會整組轉 180 度，這裡先轉回來 */
+    if(flat){const yb=f(-8+Math.sqrt(100-25));return `<g transform="rotate(180)"><g stroke="currentColor" stroke-linecap="round" fill="none">${P('M-10 -8H10A10 10 0 0 1 -10 -8Z',1.6,'','var(--panel)')}${L(-5,yb,-5,14)}${L(5,yb,5,14)}</g></g>`;}
+    /* 電路圖：兩隻腳在同一邊，要串進電路只能讓上面的線繞到左腳 */
     s+=P('M-9 -6H9A9 9 0 0 1 -9 -6Z',1.6,'','var(--panel)')+P(`M0 -30V-13H-14V14H-4V${y1}`,1.6)+P(`M4 ${y1}V14H0V30`,1.6);}
   return `<g stroke="currentColor" stroke-linecap="round" fill="none"><g transform="rotate(-90)">${s}</g></g>`;
 }
