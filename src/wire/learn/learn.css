@@ -165,3 +165,9 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
  body.lrn-pick .lqc{margin:2px 0 4px}body.lrn-pick .lqc .lsyms{padding:2px 4px}body.lrn-pick .lqc .lsym{width:70px!important}
  body.lrn-pick .lrnBody .ln{margin:2px 0}body.lrn-pick .lrnBody .lrow{margin-top:4px}
 }
+.ldia .ldn.lddone{color:#2e9d57}.ldia .ldn.ldcur{color:#e8590c}.ldia .ldn.ldcur line,.ldia .ldn.ldcur path,.ldia .ldn.ldcur circle{stroke-width:2.6}
+.ldia .ldn.ldcur text{font-weight:800}
+.lanim .ldesc{font-size:13px;margin:2px 0 6px;color:var(--ink)}.lanim .ldesc b{color:#e8590c}
+.lanim .lleg{font-size:12px;color:var(--muted);margin-top:4px}.lanim .lleg i{font-style:normal;font-weight:700}
+#lrnG .lrnnew{fill:rgba(232,89,12,.25);stroke:#e8590c;stroke-width:5;animation:lrnPulse 1s ease-in-out infinite}
+@keyframes lrnPulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}

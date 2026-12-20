@@ -22,7 +22,9 @@ function ldSize(n){
     return {w:zs.reduce((a,z)=>a+z.w,0),pre:mp+(term?LD.J:2*LD.J),post:Math.max(...zs.map(z=>z.post)),term};}
   return {w:1,pre:ldLoad(n)?0:1,post:0,term:ldLoad(n)};
 }
-function ldSym(n,x,y){/* 中心 (x,y)，直的 */
+/* 每個符號照畫的順序編號（LD.nodes），動畫時 LD.hl(第幾個) 回傳 'cur'（正在接）或 'done'（接好了）來上色 */
+function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i):'';return `<g class="ldn${c?' ld'+c:''}">${ldSym0(n,x,y)}</g>`;}
+function ldSym0(n,x,y){/* 中心 (x,y)，直的 */
   const {RH}=LD;
   if(ldLoad(n)&&LD.std==='iec'){return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,'iec')}</g>`+(/coil$/.test(n.k)?`<text x="${x+16}" y="${y+4}" class="ldt">${n.t||''}</text>`:`<text x="${x+15}" y="${y+4}" class="ldt">${n.t||''}</text>`)+(n.p?`<text x="${x+15}" y="${y+16}" class="ldp">${n.p}</text>`:'');}
   if(ldLoad(n)){const r=15;
@@ -33,7 +35,7 @@ function ldSym(n,x,y){/* 中心 (x,y)，直的 */
   return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,LD.std)}</g>`+
     `<text x="${x+(/^pb/.test(n.k)?21:15)}" y="${y-3}" class="ldt">${n.t||''}</text>`+(n.p?`<text x="${x+15}" y="${y+11}" class="ldp">${n.p}</text>`:'');
 }
-function LDIA(spec){
+function LDIA(spec){LD.nodes=[];
   const {CW,RH}=LD,J=LD.J*RH,rungs=spec.rungs,zs=rungs.map(ldSize),via=spec.via||[];
   const preMax=Math.max(1,...zs.map(z=>z.pre)),postMax=Math.max(0,...zs.map(z=>z.post));
   const top=34,loadY=top+preMax*RH+RH/2,bot=loadY+RH/2+postMax*RH+12,bot2=via.length?bot+RH+8:bot;

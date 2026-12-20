@@ -114,7 +114,8 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(c.cur.k==='prac'&&LRN.bkey!=='p'+sec){LRN.qs=null;LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;}
   if(bd&&bd.key!==LRN.bkey){const kept=LRN.keep[bd.key];lrnEnterBoard(kept?()=>JSON.parse(kept):bd.fn,bd.kind);LRN.bkey=bd.key;}
   if(!bd)lrnLeaveBoard();
-  if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1};}}
+  if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1,desc:m.desc||[],follow:true};
+    if(m.key&&p.dia){try{LD.hl=null;LDIA(p.dia);LRN.an.nt=lrnSchNodeTerms(m.key,m,LD.nodes.slice());}catch(e){}}}}
   if(!LRN_ONLY)try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
   lrnMark();lrnRender();if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}
 /* 這一步做完了沒（教學版：做完才能往下） */
@@ -129,7 +130,16 @@ function lrnNextQ(){const c=lrnCur(),n=lrnQs(c).length;LRN.picks=[];LRN.hint=0;L
 
 /* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
 function lrnAnimSet(i){const A=LRN.an;if(!A)return;A.i=Math.max(0,Math.min(A.all.length,i));
-  M.wires=(A.pre||[]).concat(A.all.slice(0,A.i)).map(w=>JSON.parse(JSON.stringify(w)));M.wires.forEach(w=>{try{lugAuto(w);}catch(e){}});dirty=true;lrnMark();lrnRender();}
+  M.wires=(A.pre||[]).concat(A.all.slice(0,A.i)).map(w=>JSON.parse(JSON.stringify(w)));M.wires.forEach(w=>{try{lugAuto(w);}catch(e){}});dirty=true;lrnMark();lrnRender();lrnAnimFocus();}
+/* 動畫跟著放大到正在接的那條線的兩頭（Chang 2026-12-20：接線的點要放大） */
+function lrnAnimFocus(){const A=LRN.an;if(!A)return;if(!A.follow||A.i===0||A.i>=A.all.length){if(A.i===0||A.i>=A.all.length)lrnViewTo(null);return;}
+  const w=A.all[A.i-1],P=[w.a,w.b].map(([id,t])=>{const e=byId[id];return e?termPos(e,t):null;}).filter(Boolean);if(!P.length)return;
+  const xs=P.map(q=>q.x),ys=P.map(q=>q.y),mg=140;lrnViewTo([Math.min(...xs)-mg,Math.min(...ys)-mg,Math.max(...xs)+mg,Math.max(...ys)+mg]);}
+function lrnViewTo(bb){const r=svg.getBoundingClientRect();if(!r.width)return;const v0={x:view.x,y:view.y,z:view.z};let v1;
+  if(!bb){const k={x:view.x,y:view.y,z:view.z};lrnFit();v1={x:view.x,y:view.y,z:view.z};Object.assign(view,k);}
+  else{const [x0,y0,x1,y1]=bb,z=Math.min(1.6,Math.max(.15,Math.min((r.width-40)/(x1-x0),(r.height-120)/(y1-y0))));v1={z,x:(r.width-(x1+x0)*z)/2,y:50+(r.height-110-(y1+y0)*z)/2};}
+  if(LRN.vt)cancelAnimationFrame(LRN.vt);const t0=performance.now(),D=350;
+  const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;view.x=v0.x+(v1.x-v0.x)*e;view.y=v0.y+(v1.y-v0.y)*e;view.z=v0.z+(v1.z-v0.z)*e;applyView();dirty=true;if(k<1)LRN.vt=requestAnimationFrame(step);};LRN.vt=requestAnimationFrame(step);}
 function lrnAnimStop(){const A=LRN.an;if(A&&A.t){clearInterval(A.t);A.t=null;}if(A)A.play=false;}
 function lrnAnimPlay(){const A=LRN.an;if(!A)return;if(A.play){lrnAnimStop();lrnRender();return;}if(A.i>=A.all.length)lrnAnimSet(0);
   A.play=true;A.t=setInterval(()=>{if(A.i>=A.all.length){lrnAnimStop();lrnRender();return;}lrnAnimSet(A.i+1);},1400/A.spd);lrnRender();}
@@ -157,8 +167,10 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
     if(p.anim&&LRN.an){const A=LRN.an;ah=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
 <div class="lrow"><button class="btn" data-l="a0" title="從頭">⏮</button><button class="btn" data-l="ap" title="上一條">◀</button><button class="btn pri" data-l="aplay">${A.play?'暫停':'播放'}</button><button class="btn" data-l="an" title="下一條">▶</button><button class="btn" data-l="aend" title="全部">⏭</button>
 <select data-l="aspd" aria-label="速度"><option value="0.5"${A.spd===0.5?' selected':''}>慢</option><option value="1"${A.spd===1?' selected':''}>一般</option><option value="2"${A.spd===2?' selected':''}>快</option></select></div>
-<div class="ln">第 ${A.i} / ${A.all.length} 條線</div></div>`;}
-    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;
+<div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了</div>`:''}</div>`;
+    if(A.nt){const W=new Set(),cur=new Set();A.all.slice(0,A.i).forEach(w=>{W.add(w.a.join(':'));W.add(w.b.join(':'));});const lw=A.i?A.all[A.i-1]:null;if(lw){cur.add(lw.a.join(':'));cur.add(lw.b.join(':'));}
+      LD.hl=i=>{const T=A.nt[i]||[];if(!T.length)return '';if(T.some(t=>cur.has(t)))return 'cur';return T.every(t=>W.has(t))?'done':'';};}}
+    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;
     if(p.build){h+=`${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
@@ -209,7 +221,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   document.getElementById('lrnPrac').onchange=e=>{LRN.prac=e.target.checked;try{localStorage.setItem('lrn-prac',LRN.prac?'1':'0');}catch(err){}
     const c=lrnCur();if(c&&c.cur.k==='prac'&&!LRN.prac){lrnGo(LRN.sec+1,0);}else lrnRender();};
   const body=document.getElementById('lrnBody');
-  body.addEventListener('change',e=>{if(e.target.dataset.l==='aspd'&&LRN.an){LRN.an.spd=+e.target.value;if(LRN.an.play){lrnAnimStop();lrnAnimPlay();}}});
+  body.addEventListener('change',e=>{if(e.target.dataset.l==='afol'&&LRN.an){LRN.an.follow=e.target.checked;lrnAnimFocus();return;}if(e.target.dataset.l==='aspd'&&LRN.an){LRN.an.spd=+e.target.value;if(LRN.an.play){lrnAnimStop();lrnAnimPlay();}}});
   body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML);return;}
     const t=e.target.closest('button');if(!t)return;const q=lrnQ();
     if(t.dataset.std){LD.std=t.dataset.std;lrnRender();return;}
