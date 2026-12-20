@@ -1,4 +1,5 @@
 /* ---------- device definitions ---------- */
+const thP12=el=>el.type==='thr'&&thBrand(el)==='shihlin'&&thModel(el)==='TH-P12';
 const DEF={
 src3:{name:'三相電源',g:0,tag:'電源',size:()=>({w:170,h:84}),
   terms:()=>[{id:'R',x:45,y:68,dir:1},{id:'S',x:85,y:68,dir:1},{id:'T',x:125,y:68,dir:1}],
@@ -20,12 +21,12 @@ fuse:{name:'保險絲',g:0,tag:'F',prot:0,size:el=>{const k=el&&el.props&&el.pro
    return plugFuse(s,el.props.tag,el.props.amp||2,0);}},
 thr:{name:'積熱電驛 TH-RY（直插式）',g:0,tag:'TH-RY',size:el=>thSt(el)==='iec'?{w:thIecGeo(el).W,h:134}:thSt(el)==='teco'?{w:146,h:134}:{w:160,h:142},
   terms:el=>thOver(thSt(el)==='iec'?thTermsIEC(el):thSt(el)==='teco'?thTermsTECO(el):(P=>[{id:'L1',x:P[0],y:-2,dir:-1,lbl:'',pin:1},{id:'L2',x:P[1],y:-2,dir:-1,lbl:'',pin:1},{id:'L3',x:P[2],y:-2,dir:-1,lbl:'',pin:1},
-    {id:'95',x:24,y:92,dir:1},{id:'96',x:56,y:92,dir:1},{id:'97',x:104,y:92,dir:1},{id:'98',x:136,y:92,dir:1},
+    /* 士林 TH-P12：上排從左到右是 98 97｜95 96，97 跟 95 中間有隔板（Chang 2026-12-20 照片）；其他照原本 95 96 97 98 */...(thP12(el)?['98','97','95','96']:['95','96','97','98']).map((id,i)=>({id,x:[24,56,104,136][i],y:92,dir:1})),
     {id:'T1',x:32,y:128,dir:1,lbl:'2/T1'},{id:'T2',x:68,y:128,dir:1,lbl:'4/T2'},{id:'T3',x:104,y:128,dir:1,lbl:'6/T3'}])(thPins(el,[32,68,104]))),
   sw:(el,s)=>[['L1','T1',1],['L2','T2',1],['L3','T3',1],['95','96',!s.tripped],['97','98',!!s.tripped]],
   draw(el,s){if(thSt(el)==='iec')return thDrawIEC(el,s);if(thSt(el)==='teco')return thDrawTECO(el,s);const set=+el.props.set||5,tr=!!s.tripped,h=hostOf(el);let pins='',ribs='',gear='';
    thPins(el,[32,68,104]).forEach(x=>{pins+=`<rect x="${x-6}" y="-10" width="12" height="36" rx="1.5" fill="#c9ced2" stroke="#7d868e" stroke-width=".8"/><circle cx="${x}" cy="-2" r="2.6" fill="#8a9196"/>`;});
-   [6,43,81,119,154].forEach(x=>{ribs+=`<rect x="${x-3}" y="106" width="6" height="34" rx="1" fill="var(--thRib,#0d0f11)"/>`;});
+   if(thP12(el))ribs+=`<rect x="77" y="72" width="6" height="36" rx="1" fill="var(--thRib,#0d0f11)"/>`;[6,43,81,119,154].forEach(x=>{ribs+=`<rect x="${x-3}" y="106" width="6" height="34" rx="1" fill="var(--thRib,#0d0f11)"/>`;});
    gear=knurl(100,48,19.3,18,48);
    return pins+`<path fill="var(--thBody,#1a1d20)" stroke="var(--caseEdge,#000)" stroke-width="1" d="M18 20H122V26H154Q158 26 158 30V138Q158 141 154 141H6Q2 141 2 138V30Q2 26 6 26H18Z"/>`
     +`<path d="M2 74H158M2 106H158" stroke="var(--thLine,#2c3135)" stroke-width="1.2"/>`+ribs
@@ -36,9 +37,9 @@ thr:{name:'積熱電驛 TH-RY（直插式）',g:0,tag:'TH-RY',size:el=>thSt(el)=
     +`<rect x="${tr?130:126}" y="30" width="26" height="16" rx="2" fill="#f1f2ef" stroke="#a9aea9" stroke-width=".8"/><path d="M${tr?136:132} 34V42M${tr?140:136} 34V42M${tr?144:140} 34V42" stroke="#c8ccc7" stroke-width="1"/>`
     +`<path d="M128 54H148M142 50L148 54L142 58" fill="none" stroke="#6c747a" stroke-width="1.4"/><text x="139" y="68" text-anchor="middle" style="font:600 7px var(--font-body);fill:${tr?'#ff6b5e':'#6c747a'}">TRIP</text>`;}},
 thr2:{name:'積熱電驛 TH-RY（分離式）',g:0,tag:'TH-RY',size:()=>({w:180,h:150}),
-  terms:()=>[{id:'L1',x:24,y:14,dir:-1,lbl:'1/L1'},{id:'L2',x:58,y:14,dir:-1,lbl:'3/L2'},{id:'L3',x:92,y:14,dir:-1,lbl:'5/L3'},
+  terms:el=>[{id:'L1',x:24,y:14,dir:-1,lbl:'1/L1'},{id:'L2',x:58,y:14,dir:-1,lbl:'3/L2'},{id:'L3',x:92,y:14,dir:-1,lbl:'5/L3'},
     {id:'T1',x:24,y:68,dir:1,lbl:'2/T1'},{id:'T2',x:58,y:68,dir:1,lbl:'4/T2'},{id:'T3',x:92,y:68,dir:1,lbl:'6/T3'},
-    {id:'95',x:130,y:86,dir:1,only:1,over:'97'},{id:'96',x:162,y:86,dir:1,only:1,over:'98'},{id:'97',x:130,y:136,dir:1,only:1,low:1},{id:'98',x:162,y:136,dir:1,only:1,low:1}],
+    /* 士林分離式 TH-P20：上階 96 95（NC）、下階 98 97（NO），跟 P12／P18 左右相反（Chang 2026-12-20 照片） */...(th2Std(el)&&el.props.model==='TH-P20'?[{id:'96',x:130,y:86,dir:1,only:1,over:'98'},{id:'95',x:162,y:86,dir:1,only:1,over:'97'},{id:'98',x:130,y:136,dir:1,only:1,low:1},{id:'97',x:162,y:136,dir:1,only:1,low:1}]:[{id:'95',x:130,y:86,dir:1,only:1,over:'97'},{id:'96',x:162,y:86,dir:1,only:1,over:'98'},{id:'97',x:130,y:136,dir:1,only:1,low:1},{id:'98',x:162,y:136,dir:1,only:1,low:1}])],
   sw:(el,s)=>[['L1','T1',1],['L2','T2',1],['L3','T3',1],['95','96',!s.tripped],['97','98',!!s.tripped]],
   draw(el,s){const set=+el.props.set||5;
    return R(2,2,108,80,3,'cs')+R(112,2,66,146,3,'cs')+[6,40,74,108].map(x=>R(x-4,0,7,84,1,'cs')).join('')
@@ -77,12 +78,12 @@ pb:{name:'按鈕開關（可設附燈）',g:2,tag:'PB',size:()=>({w:80,h:108}),
 ems:{name:'緊急停止開關（可設附燈）',g:2,tag:'EMS',size:()=>({w:80,h:108}),terms:el=>{const r=SWT();if(el.props.lamp)r.push({id:'X1',x:7,y:14,vx:-1,lb:1},{id:'X2',x:73,y:14,vx:1,lb:1});return r;},
   sw:(el,s)=>[['1','2',!s.pressed],['3','4',!!s.pressed]],
   loads:el=>el.props.lamp?[['X1','X2',2200,'lamp']]:[],
-  draw(el,s){return opBase(80)+`<circle cx="40" cy="30" r="27" fill="#f0b429" stroke="#8a6a10"/>${s.lit?'<circle cx="40" cy="30" r="27" fill="#ff5a4a" opacity=".35"/>':''}<circle cx="40" cy="30" r="${s.pressed?17:21}" fill="${s.lit?'#ff4b3a':'#d93a30'}" stroke="#7a1a14" stroke-width="1.4"/><circle cx="34" cy="24" r="5" fill="#fff" opacity=".3"/>`+TX(40,34,s.pressed?'已按下':esc(el.props.tag),'tg',' font-size="8" style="fill:#fff"')+abMarks(1)+tlabels(el);}},
+  draw(el,s){return opBase(80)+`<circle cx="40" cy="30" r="27" fill="#f0b429" stroke="#8a6a10"/>${s.lit?'<circle cx="40" cy="30" r="27" fill="#ff5a4a" opacity=".35"/>':''}<circle cx="40" cy="30" r="${s.pressed?17:21}" fill="${s.lit?'#ff4b3a':'#d93a30'}" stroke="#7a1a14" stroke-width="1.4"/><circle cx="34" cy="24" r="5" fill="#fff" opacity=".3"/>`+TX(40,34,s.pressed?'已按下':esc(el.props.tag),'tg',' font-size="8" style="fill:#fff"')+(emsB(el)?TX(21.5,69,'b','nt'):abMarks(1))+tlabels(el);}},
 cs:{name:'切換開關',g:2,tag:'CS',size:()=>({w:80,h:108}),terms:SWT,
   sw:(el,s)=>el.props.p3?[['1','2',s.pos===0],['3','4',s.pos===2]]:[['1','2',!s.pos],['3','4',!!s.pos]],
-  draw(el,s){const p3=el.props.p3,right=p3?s.pos===2:!!s.pos,mid=p3&&s.pos===1;const a=mid?0:right?35:-35;return opBase(80)+`<circle class="bl" cx="40" cy="32" r="21"/><g transform="rotate(${a} 40 32)">${R(34,13,12,38,4,'bl')}${L('M40 16V26')}</g>`
+  draw(el,s){const p3=el.props.p3,right=p3?s.pos===2:!!s.pos,mid=p3&&s.pos===1;const a=mid?0:right?35:-35;/* 旋鈕是實物（黑色），不跟背景變 */return opBase(80)+`<circle cx="40" cy="32" r="21" fill="#2a2e32" stroke="#9aa1a7" stroke-width="1.6"/><g transform="rotate(${a} 40 32)"><rect x="34" y="13" width="12" height="38" rx="4" fill="#15181b" stroke="#c3c9ce" stroke-width="1.2"/><path d="M40 16V26" stroke="#e8ecef" stroke-width="1.6"/></g>`
    +TX(8,14,esc(csL(el,'l')),!right&&!mid?'nt ont':'nt')+TX(72,14,esc(csL(el,'r')),right?'nt ont':'nt')+(p3?TX(40,7,esc(el.props.m||'停'),mid?'nt ont':'nt'):'')+TX(14,57,esc(el.props.tag),'tg',' font-size="9"')
-   +TX(21.5,69,esc(csL(el,'l')),'nt')+TX(59.5,69,esc(csL(el,'r')),'nt')+tlabels(el);}},
+   /* 下面接點標 a／b，跟按鈕一樣（Chang 2026-12-19）：兩段式、三段式都標 a、a（Chang：兩段式不會彈回來，1-2 是左邊位置的 a、3-4 是右邊位置的 a）；位置名稱（手動／自動）只放旋鈕上方 */+TX(21.5,69,'a','nt')+TX(59.5,69,'a','nt')+tlabels(el);}},
 ls:{name:'限制開關',g:2,tag:'LS',size:()=>({w:112,h:108}),terms:()=>colTerms([],['1','2','3','4'],20,0,94,24),
   sw:(el,s)=>[['1','2',!s.tog],['3','4',!!s.tog]],
   draw(el,s){const a=s.tog?-28:0;return opBase(112)+R(34,30,44,26,3,'bl')+`<g transform="rotate(${a} 56 38)">${L('M56 38V10')}<circle class="${s.tog?'onf':'bl'}" cx="56" cy="9" r="6"/></g>`+TX(94,22,esc(el.props.tag),'tg',' font-size="10"')+abMarks()+tlabels(el);}},
@@ -92,7 +93,28 @@ pl:{name:'指示燈',g:3,tag:'PL',size:()=>({w:80,h:108}),terms:()=>[{id:'X1',x:
    return opBase(80)+`<circle cx="40" cy="28" r="23" fill="#9aa1a7" stroke="#5c646b"/>`+lens(40,28,18,el.props.color,s.on)+TX(40,69,esc(el.props.tag)+'・'+(LAMPN[el.props.color]||''),'nt')+tlabels(el);}},
 bz:{name:'蜂鳴器',g:3,tag:'BZ',size:()=>({w:80,h:108}),terms:()=>[{id:'1',x:26,y:94,dir:1},{id:'2',x:54,y:94,dir:1}],
   loads:()=>[['1','2',5000,'bz']],
-  draw(el,s){const ph=(performance.now()/180)%1;return opBase(80)+(s.on?`<circle class="onl" cx="40" cy="30" r="${24+ph*10}" opacity="${1-ph}"/>`:'')+`<path class="${s.on?'onf':'bl'}" d="M22 40A18 18 0 0 1 58 40Z"/>`+L('M40 40V50M32 50H48')+TX(40,69,esc(el.props.tag),'nt')+tlabels(el);}},
+  /* 外觀照天得 TBY-302（Chang 2026-12-19 照片）：黑色滾花固定環、亮銀色面環、灰色出音面（放射狀出音孔）、中間灰色圓蓋 */
+  draw(el,s){const ph=(performance.now()/180)%1,cx=40,cy=29,on=!!s.on;let kn='',sl='';
+   for(let i=0;i<60;i++){const a=i/60*2*Math.PI,c=Math.cos(a),n=Math.sin(a);kn+=`M${(cx+21.2*c).toFixed(2)} ${(cy+21.2*n).toFixed(2)}L${(cx+23.4*c).toFixed(2)} ${(cy+23.4*n).toFixed(2)}`;}
+   for(let i=0;i<8;i++){const a=i/8*2*Math.PI-Math.PI/2,c=Math.cos(a),n=Math.sin(a);sl+=`M${(cx+9*c).toFixed(2)} ${(cy+9*n).toFixed(2)}L${(cx+14*c).toFixed(2)} ${(cy+14*n).toFixed(2)}`;}
+   const G=`<defs><linearGradient id="bzF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b4b9bd"/><stop offset="1" stop-color="#7b8186"/></linearGradient>`
+    +`<linearGradient id="bzC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c9ced2"/><stop offset=".55" stop-color="#8d949a"/><stop offset=".8" stop-color="#e8ebed"/><stop offset="1" stop-color="#a3aaaf"/></linearGradient>`
+    +`<radialGradient id="bzD" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#a9afb4"/><stop offset="1" stop-color="#737a80"/></radialGradient>`
+    +`<radialGradient id="bzK" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#c3c8cc"/><stop offset="1" stop-color="#858c92"/></radialGradient></defs>`;
+   return opBase(80)+G
+    /* 方形面框不畫（Chang：不要畫） */
+    +(on?`<circle class="onl" cx="${cx}" cy="${cy}" r="${25+ph*9}" opacity="${(1-ph).toFixed(2)}"/>`:'')
+    /* 黑色滾花固定環 */
+    +`<circle cx="${cx}" cy="${cy}" r="23.6" fill="#1c1f22" stroke="#0d0f10" stroke-width=".6"/><path d="${kn}" stroke="#3d4247" stroke-width=".9"/>`
+    /* 亮銀色面環 */
+    +`<circle cx="${cx}" cy="${cy}" r="20.6" fill="url(#bzC)" stroke="#6f767c" stroke-width=".7"/><circle cx="${cx}" cy="${cy}" r="17.2" fill="none" stroke="#7d848a" stroke-width=".6"/>`
+    +`<path d="M${cx-14.5} ${cy-11}A18.6 18.6 0 0 1 ${cx+6} ${cy-17.6}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".85"/>`
+    /* 出音面（照 TBY-302 照片）：灰色外緣、黑色出音環被灰色放射狀肋條隔開、中間大的灰色圓蓋 */
+    +`<circle cx="${cx}" cy="${cy}" r="16.4" fill="url(#bzD)" stroke="#4d5358" stroke-width=".8"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="13.8" fill="${on?'var(--on)':'#15181b'}" stroke="#2c3135" stroke-width=".6"/>`
+    +`<path d="${sl}" stroke="#7d848a" stroke-width="1.7"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="9.4" fill="url(#bzK)" stroke="#3a3f44" stroke-width=".8"/><circle cx="${cx}" cy="${cy}" r="7.2" fill="none" stroke="#9aa1a6" stroke-width=".5" opacity=".7"/><circle cx="${cx-2.8}" cy="${cy-3}" r="2.4" fill="#fff" opacity=".3"/>`
+    +TX(40,69,esc(el.props.tag),'nt')+tlabels(el);}},
 mtr:{name:'三相感應電動機',g:3,tag:'M',size:()=>({w:170,h:180}),
   terms:()=>[{id:'U',x:49,y:16,dir:-1},{id:'V',x:85,y:16,dir:-1},{id:'W',x:121,y:16,dir:-1}],
   loads:()=>[['U','N',3,'w'],['V','N',3,'w'],['W','N',3,'w']],
@@ -140,7 +162,7 @@ tb:{name:'端子台',g:4,tag:'TB',size:el=>{const g=tbG(el);return {w:Math.round
      m+=`<rect x="${w*0.26*1-sq/2}" y="${y-sq/2}" width="${sq}" height="${sq}" rx="2" class="pk"/><rect x="${w*0.74-sq/2}" y="${y-sq/2}" width="${sq}" height="${sq}" rx="2" class="pk"/>`+TX(w/2,y+4,tbLbl(el,i),'clt',` font-size="${Math.min(11,g.p*K*0.45)}"`);}
    const e=g.e*K*0.62;
    return `<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="2" fill="#151719" stroke="var(--caseEdge)"/><rect x="${w*0.06}" y="${e}" width="${w*0.88}" height="${h-2*e}" class="cs"/>`
-    +`<circle cx="${w/2}" cy="${e/2+1}" r="${Math.min(4,e/3)}" class="pk"/><circle cx="${w/2}" cy="${h-e/2-1}" r="${Math.min(4,e/3)}" class="pk"/>`+m+TX(w/2,-6,esc(el.props.tag)+' <tspan font-size="8">TB-'+g.k+String(g.n).padStart(2,'0')+'</tspan>','tg olbl',' font-size="11"');}},
+    +[e/2+1,h-e/2-1].map(cy=>{const r=Math.min(5.5,e/2.6);/* 兩端固定孔：鎖上螺絲後畫螺絲頭（Chang 2026-12-19：一體式端子台也要有螺絲） */return el.props.locked?`<circle cx="${w/2}" cy="${cy}" r="${r}" fill="#c7ccd0" stroke="#5b6167" stroke-width=".8"/><path d="M${w/2-r*.6} ${cy}H${w/2+r*.6}M${w/2} ${cy-r*.6}V${cy+r*.6}" stroke="#4a5056" stroke-width="1.1"/>`:`<circle cx="${w/2}" cy="${cy}" r="${Math.min(4,e/3)}" class="pk"/>`;}).join('')+m+TX(w/2,-6,esc(el.props.tag)+' <tspan font-size="8">TB-'+g.k+String(g.n).padStart(2,'0')+'</tspan>','tg olbl',' font-size="11"');}},
 /* ===== 新增器具 ===== */
 src1:{name:'單相電源',tag:'單相電源',size:()=>({w:130,h:84}),
   terms:()=>[{id:'L',x:45,y:68,dir:1},{id:'N',x:85,y:68,dir:1}],
@@ -353,7 +375,7 @@ pb2:{name:'雙層按鈕（ON／OFF 附燈）',tag:'PB',size:()=>({w:112,h:132}),
    +`<g data-sub="off" style="cursor:pointer">${R(32,50,48,26,5,s.pOff?'onf':'bl')}${TX(56,67,'OFF','tg',' font-size="9"')}</g>`+R(2,82,108,48,4)+L('M2 98H110','bm')+TX(32,93,'b OFF','nt')+TX(80,93,'a ON','nt')+TX(100,14,esc(el.props.tag),'nt')+tlabels(el);}},
 key:{name:'鑰匙開關',tag:'KEY',size:()=>({w:80,h:108}),terms:SWT,
   sw:(el,s)=>[['1','2',!s.tog],['3','4',!!s.tog]],
-  draw(el,s){return opBase(80)+`<circle class="bl" cx="40" cy="31" r="18"/>`+`<g transform="rotate(${s.tog?45:-45} 40 31)">${R(36.5,17,7,28,2,s.tog?'onf':'bl')}<circle class="bl" cx="40" cy="19" r="4.5"/></g>`+TX(12,12,'OFF',s.tog?'nt':'nt ont',' font-size="7.5"')+TX(69,12,'ON',s.tog?'nt ont':'nt',' font-size="7.5"')+TX(68,52,esc(el.props.tag),'nt',' font-size="7.5"')+abMarks(1)+tlabels(el);}},
+  draw(el,s){return opBase(80)+`<circle cx="40" cy="31" r="18" fill="#c9ced2" stroke="#6b747c" stroke-width="1.4"/>`+`<g transform="rotate(${s.tog?45:-45} 40 31)">${s.tog?R(36.5,17,7,28,2,'onf'):'<rect x="36.5" y="17" width="7" height="28" rx="2" fill="#3a3f44" stroke="#15181b"/>'}<circle cx="40" cy="19" r="4.5" fill="#8a9196" stroke="#3a3f44"/></g>`+TX(12,12,'OFF',s.tog?'nt':'nt ont',' font-size="7.5"')+TX(69,12,'ON',s.tog?'nt ont':'nt',' font-size="7.5"')+TX(68,52,esc(el.props.tag),'nt',' font-size="7.5"')+abMarks(1)+tlabels(el);}},
 cam:{name:'凸輪開關（正反轉）',tag:'CAM',size:()=>({w:110,h:170}),
   terms:()=>colTerms(['L1','L2','L3'],['T1','T2','T3'],31,14,156,24),
   sw:(el,s)=>{const p=s.pos||0;return [['L1','T1',p>0],['L2','T2',p===1],['L3','T3',p===1],['L2','T3',p===2],['L3','T2',p===2]];},

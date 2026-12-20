@@ -10,7 +10,7 @@ const lugHas=(sh,sz,m)=>((LUGOK[sh]||LUGOK.Y)[jpN(sz)]||[]).includes(m);
 const MAIN_ALL=new Set(['src1','src3','src4','nfb1','nfb2','nfb3','nfb4','elb','elb2','ks','fuse3','mtr','mtr6','mtr1','mtr2','iso','dt','mpcb','cap','heater','pe']);
 const MAIN_LT=new Set(['mc','ms','thr2','cam']);
 function scrKind(el,t){if(!el)return 'c';if(MAIN_ALL.has(el.type))return 'm';if(MAIN_LT.has(el.type)&&/^([0-9]\/)?[LTUVW][0-9]?$/.test(t))return 'm';return 'c';}
-function scrM(el,t){if(!el)return '3.5';if(el.type==='tb')return TBS[tbK(el)].m;if(el.type==='tbr')return '3';if(el.type==='tbd')return TBD[tbdK(el)].m;const k=scrKind(el,t),p=el.props||{};return k==='m'?(p.ms||(/^src/.test(el.type)?'5':'4')):(p.cs||'3.5');}
+function scrM(el,t){if(!el)return '3.5';if(el.type==='tb')return TBS[tbK(el)].m;if(el.type==='tbr')return '3';if(el.type==='tbd')return tbdT(el)[tbdK(el)].m;const k=scrKind(el,t),p=el.props||{};return k==='m'?(p.ms||(/^src/.test(el.type)?'5':'4')):(p.cs||'3.5');}
 const lugN=sz=>{const v=parseFloat(sz)||1.25;return v<=.5?'0.5':v<=.75?'0.75':v<=1.25?'1.25':v<=2?'2':v<=3.5?'3.5':v<=5.5?'5.5':v<=8?'8':v<=14?'14':'22';};
 const COVC={clear:['rgba(232,238,244,.45)','rgba(110,120,130,.8)','透明'],red:['#d8433a','rgba(0,0,0,.45)','紅'],blue:['#2f6fd6','rgba(0,0,0,.45)','藍'],yellow:['#e4b52a','rgba(0,0,0,.45)','黃'],black:['#2b2f33','rgba(255,255,255,.35)','黑'],white:['#eef0f2','rgba(0,0,0,.35)','白'],green:['#2e9d57','rgba(0,0,0,.45)','綠']};
 /* 線越粗，端子的壓接管越長 */
@@ -34,7 +34,7 @@ function termCov(E){const k=E&&BRK(E.type);return k==='mpcb';}
 /* 壓板式端子（歐規 MC／積熱）：螺絲跟壓板是一體的、轉鬆也拿不出來，線或端子從壓板下面插進去；Y 型、管型可以，O 型套不進去。
    施耐德型錄：LC1D 標準款是 screw clamp，要用 O 型（ring tongue）得另外訂型號第 6 碼是 6 的款（LC1D096…），現場也沒有改裝套件。其他 IEC 品牌（ABB、西門子、富士、歐姆龍）同樣當壓板式＝推的 */
 /* 軌道式（DIN 模組：小型斷路器 BHA、iC60、DS202C…）：箱型端子在殼裡面，線從孔插進去夾緊；只能裸線或管型端子，O 型、Y 型都塞不進去（推的：一般 MCB 都是這樣，士林 BHA 型錄沒寫） */
-function termBox(E){const k=E&&BRK(E.type);if(!k||k==='mpcb')return false;const R0=brModel(E);return !!(R0&&R0.g&&R0.g.din);}
+function termBox(E){if(E&&E.type==='tbd'&&tbdUK(E))return true;/* 歐規 UK 型端子台也是箱型端子 */const k=E&&BRK(E.type);if(!k||k==='mpcb')return false;const R0=brModel(E);return !!(R0&&R0.g&&R0.g.din);}
 function termClamp(E){if(!E)return false;if(E.type==='mc')return mcModel(E).st==='iec';if(E.type==='thr')return thSt(E)==='iec';return false;}
 function lugSt(w,e){const L=lugE(w,e),q=w[e],E=byId[q[0]],sm=scrM(E,q[1]);if(!L)return {st:'bare',sm};if(termCov(E)&&(L.std==='eu'||L.sh==='O'))return {st:'cover',sm,L};if(termBox(E)&&L.std!=='eu')return {st:'box',sm,L};if(termClamp(E)&&L.std!=='eu'&&L.sh==='O')return {st:'clamp',sm,L};if(L.std==='eu')return {st:'ok',sm,L};if(!lugHas(L.sh,w.sz,L.m))return {st:'nospec',sm,L};const d=parseFloat(L.m)-parseFloat(sm);return {st:d<0?'small':d>0?'big':'ok',sm,L};}
 /* 同一顆螺絲不能歐規管型、日規 Y/O 混著壓（夾緊力不均、一邊會鬆） */
@@ -74,6 +74,8 @@ function wireFault(w,pts){const keep=w.pts;if(arguments.length>1){if(pts)w.pts=p
 /* 線從器具本體上面經過（實際上線不能壓在器具上面走）：頭尾兩段在自己器具範圍內的部分不算 */
 /* 器具本體不是方的（例如分離式 TH-RY 是 L 形，主接點下面是空的）：列出實際的本體範圍 */
 const BODYR={mc:E=>{const M2=mcModel(E),k=scOf(E),G=mcTab(E);if(G)return [[0,G.cbH,G.W,G.H-G.cbH],[G.cb0,0,G.cb1-G.cb0,G.cbH]].map(r=>r.map(v=>v*k));if(M2.st!=='jp'){const z=mcSize(E);return [[0,0,z.w,z.h].map(v=>v*k)];}const o=mcOff(E),[kx,ky]=scXY(E);/* 三菱型：A1/A2 那塊凸起，兩側（L 排、輔助接點排）比較低 */return [[0,34,160+o,178],[45+o,0,72,34]].map(r=>r.map((v,i)=>v*(i%2?ky:kx)));},thr2:E=>{const k=scOf(E);return [[0,0,111,84],[112,0,66,72]].map(r=>r.map(v=>v*k));}};
+/* 積熱電驛：上面那段是插進 MC 的銅插腳（在 MC 跟積熱電驛中間的空隙），線可以從上面經過；本體只算插腳下面的外殼（Chang 2026-12-19） */
+BODYR.thr=E=>{const b=baseSize(E),top=Math.round(b.h*0.15);return [[0,top,b.w,b.h-top]];};
 function bodyRects(E){const z=sizeOf(E);const f=BODYR[E.type];if(!f)return [[E.x+3,E.y+3,E.x+z.w-3,E.y+z.h-3]];const b=baseSize(E),r=E.rot||0;
   const T=(x,y)=>r===90?[b.h-y,x]:r===180?[b.w-x,b.h-y]:r===270?[y,b.w-x]:[x,y];
   return f(E).map(([x,y,w,h])=>{const p1=T(x,y),p2=T(x+w,y+h);return [E.x+Math.min(p1[0],p2[0])+3,E.y+Math.min(p1[1],p2[1])+3,E.x+Math.max(p1[0],p2[0])-3,E.y+Math.max(p1[1],p2[1])-3];});}
@@ -163,7 +165,7 @@ function routeAround(w,a,b,noHi){
   ROUTE_C.set(ck,{k:key,P});return P&&P.map(q=>({...q}));}
 function bodyCross(w,P0,early){const P=P0||wirePts(w);if(!P||P.length<2)return 0;let n=0;const ea=w.a[0],eb=w.b[0],ha=byId[ea]&&byId[ea].props.host,hb=byId[eb]&&byId[eb].props.host;
   M.els.forEach(E=>{if(STRUCT.has(E.type)||E.type==='duct')return;if(E.id===ha||E.id===hb||(E.props&&E.props.host!=null&&(E.props.host===ea||E.props.host===eb)))return;const RS=bodyRects(E);
-    const hiA=E.id===ea&&termHi(E,w.a[1]),hiB=E.id===eb&&termHi(E,w.b[1]);
+    /* 積熱電驛 95～98 整排都在上面那階（98 下面雖然沒有端子，線一樣是從上階往下經過下階的面板；Chang 2026-12-20） */const thHi=(E,t)=>E.type==='thr'&&/^9[5-8]$/.test(t);const hiA=E.id===ea&&(termHi(E,w.a[1])||thHi(E,w.a[1])),hiB=E.id===eb&&(termHi(E,w.b[1])||thHi(E,w.b[1]));
     hit:for(let i=0;i<P.length-1;i++){if((i===0&&E.id===ea)||(i===P.length-2&&E.id===eb))continue;if((hiA&&i===1)||(hiB&&i===P.length-3))continue;const A=P[i],B=P[i+1];for(const [x1,y1,x2,y2] of RS){
       const lx=Math.max(Math.min(A.x,B.x),x1),hx=Math.min(Math.max(A.x,B.x),x2),ly=Math.max(Math.min(A.y,B.y),y1),hy=Math.min(Math.max(A.y,B.y),y2);
       if(lx<=hx&&ly<=hy){n++;break hit;}}}});
@@ -172,7 +174,7 @@ function bodyCross(w,P0,early){const P=P0||wirePts(w);if(!P||P.length<2)return 0
   if(P.length>2){const C=P.slice(1,-1);M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if(termLowAux(E,t.id))return;const q=termPos(E,t.id);if(!q)return;if(C.some(c=>Math.abs(c.x-q.x)<11&&Math.abs(c.y-q.y)<11))n++;});});}
   /* 壓過別條線的壓接端子也算（墊高端子往下壓過它正下方那顆除外） */
   M.wires.forEach(x=>{if(x===w||(early&&!wireBefore(x,w)))return;['a','b'].forEach(e=>{const q=x[e];if((q[0]===w.a[0]&&q[1]===w.a[1])||(q[0]===w.b[0]&&q[1]===w.b[1]))return;const E=byId[q[0]];if(!E)return;
-    if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===w[f][1])||{}).over===q[1]))return;if(termLowAux(E,q[1]))return;if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===q[1])||{}).over===w[f][1]))return;const t=termPos(E,q[1]);if(!t||!(t.dx||t.dy))return;const L=lugLen(x,e),h=4,ex=t.x+(t.dx||0)*L,ey=t.y+(t.dy||0)*L;
+    if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===w[f][1])||{}).over===q[1]))return;if(termLowAux(E,q[1]))return;/* 輔助接點疊在 MC 前面：它的線經過底下那顆 MC 的端子（A2 之類）是從前面過去，不算壓到（Chang 2026-12-20） */if(E.id===ha||E.id===hb)return;if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===q[1])||{}).over===w[f][1]))return;const t=termPos(E,q[1]);if(!t||!(t.dx||t.dy))return;const L=lugLen(x,e),h=4,ex=t.x+(t.dx||0)*L,ey=t.y+(t.dy||0)*L;
     const r=[Math.min(t.x,ex)-((t.dy||0)?h:0),Math.min(t.y,ey)-((t.dx||0)?h:0),Math.max(t.x,ex)+((t.dy||0)?h:0),Math.max(t.y,ey)+((t.dx||0)?h:0)];
     for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1];if(Math.min(A.x,B.x)<r[2]&&Math.max(A.x,B.x)>r[0]&&Math.min(A.y,B.y)<r[3]&&Math.max(A.y,B.y)>r[1]){n++;break;}}});});
   return n;}
@@ -184,7 +186,7 @@ function lugAuto(w,std){['a','b'].forEach(e=>{if(lugE(w,e))return;const q=w[e],E
 /* 管型端子不能壓在螺絲正中間（中間是螺絲桿），要放在螺絲旁邊：
    照鎖緊方向（順時針）會把端子往裡帶的那一側先放，例如線從上面進來就放右邊；同一顆螺絲第二支放另一側 */
 let FER_RAW=false;
-function ferOff(w,e){if(FER_RAW)return 0;const L=lugE(w,e);if(!L||L.std!=='eu')return 0;const q=w[e],E=byId[q[0]],D=4.4;
+function ferOff(w,e){if(FER_RAW)return 0;const L=lugE(w,e);if(!L||L.std!=='eu')return 0;const q=w[e],E=byId[q[0]],D=4.4;/* 箱型端子：管型端子從正中間插進殼裡（Chang 2026-12-19） */if(termBox(E))return 0;
   const same=[];M.wires.forEach(x=>['a','b'].forEach(f=>{if(x[f][0]===q[0]&&x[f][1]===q[1]&&(lugE(x,f)||{}).std==='eu')same.push([x,f]);}));same.sort((x,y)=>x[0].id-y[0].id);
   if(same.length<2)return D;
   /* 兩支：看各自的線往哪邊走（離開螺絲後往左還往右轉），往哪邊就放哪邊；同一邊的話，先轉彎的（裡面）放那一邊、晚轉的（外面）放另一邊 */
@@ -202,8 +204,9 @@ const MAINT=/^(\d\/)?(L|T|R|S|U|V|W)\d?$/;
 function wireMain(w){const ok=q=>{const E=byId[q[0]];return !!E&&MAINT.test(String(q[1]));};return ok(w.a)&&ok(w.b);}
 function lugOrder(){return M.wires.map((w,i)=>[w,i]).sort((A,B)=>(wireMain(B[0])-wireMain(A[0]))||(SZL.findIndex(v=>+v===+B[0].sz)-SZL.findIndex(v=>+v===+A[0].sz))||(A[1]-B[1])).map(x=>x[0]);}
 /* 壓接端子：圓環／叉口整個壓在螺絲壓片底下，只露出根部；O 型根部是圓弧收進去，Y 型是直的斜肩 */
-function lugSvg(w){if(!w.lug)return '';const P=wirePts(w);if(!P||P.length<2)return '';const sw=SZW[w.sz]||2,N=lugN(w.sz);let h='';
-  [['a',P],['b',P.slice().reverse()]].forEach(([e,Q])=>{const L=lugE(w,e);if(!L)return;const q0=w[e],E=byId[q0[0]];if(!E)return;/* 有蓋板、而且是 Y 型（合規）：端子整個在蓋板裡，只看得到線 */if(termCov(E)&&lugSt(w,e).st!=='cover'&&!lugMix(w,e))return;const k=1,o=Q[0];let q=null;for(let i=1;i<Q.length;i++){if(Math.hypot(Q[i].x-o.x,Q[i].y-o.y)>3){q=Q[i];break;}}if(!q)return;
+/* 重畫中同一條線的壓接端子只畫一次 */function lugSvg(w){if(RCACHE){RCACHE.l=RCACHE.l||new Map();let c=RCACHE.l.get(w);if(c==null){c=lugSvg0(w);RCACHE.l.set(w,c);}return c;}return lugSvg0(w);}
+function lugSvg0(w){if(!w.lug)return '';const P=wirePts(w);if(!P||P.length<2)return '';const sw=SZW[w.sz]||2,N=lugN(w.sz);let h='';
+  [['a',P],['b',P.slice().reverse()]].forEach(([e,Q])=>{const L=lugE(w,e);if(!L)return;const q0=w[e],E=byId[q0[0]];if(!E)return;/* 有蓋板、而且是 Y 型（合規）：端子整個在蓋板裡，只看得到線 */if(termCov(E)&&lugSt(w,e).st!=='cover'&&!lugMix(w,e))return;/* 箱型端子插管型端子（合規）：插在殼裡面，看不太到，只看得到線從插線口進去 */if(termBox(E)&&lugSt(w,e).st==='ok')return;const k=1,o=Q[0];let q=null;for(let i=1;i<Q.length;i++){if(Math.hypot(Q[i].x-o.x,Q[i].y-o.y)>3){q=Q[i];break;}}if(!q)return;
     const ang=Math.atan2(q.y-o.y,q.x-o.x)*180/Math.PI,st=lugSt(w,e).st,bad=st==='small'||st==='nospec'||st==='big'||st==='cover'||st==='clamp'||st==='box'||lugMix(w,e),warn=false,mf=bad?'#f1c4bf':warn?'#f6dfae':'#dfe3e6',ms=bad?'#d63b30':warn?'#d08a12':'#7c858c',sw2=bad||warn?1.1:.6,bw=(sw+2.4)/k;
     let g=L.std==='eu'?'':L.sh==='O'?`<path d="M12.6 -2.8C10.6 -2.8 9.4 -3.9 5.55 -4.9A7.4 7.4 0 1 0 5.55 4.9C9.4 3.9 10.6 2.8 12.6 2.8Z" fill="${mf}" stroke="${ms}" stroke-width="${sw2}"/>`
       :`<path d="M15.4 -2.8L11 -2.8L4.5 -6.8L-4.8 -6.8A1.85 1.85 0 0 0 -4.8 -3.1L.8 -3.1A3.1 3.1 0 0 1 .8 3.1L-4.8 3.1A1.85 1.85 0 0 0 -4.8 6.8L4.5 6.8L11 2.8L15.4 2.8Z" fill="${mf}" stroke="${ms}" stroke-width="${sw2}"/>`;const sh0=L.std==='eu'||L.sh==='O'?0:4;
@@ -215,8 +218,8 @@ function lugSvg(w){if(!w.lug)return '';const P=wirePts(w);if(!P||P.length<2)retu
       /* 絕緣護套：兩段圓筒，靠端子那段粗（包住壓接管），後面一段細（束在線上），中間是圓角台階 */
       g+=`<path d="M7 ${-W+1}Q7 ${-W} 8 ${-W}L16.5 ${-W}Q18.5 ${-W} 19 ${-N-.6}Q19.3 ${-N} 20.3 ${-N}L26 ${-N}Q26.6 ${-N} 26.6 ${-N+.6}L26.6 ${N-.6}Q26.6 ${N} 26 ${N}L20.3 ${N}Q19.3 ${N} 19 ${N+.6}Q18.5 ${W} 16.5 ${W}L8 ${W}Q7 ${W} 7 ${W-1}Z" fill="${c[0]}" stroke="${c[1]}" stroke-width=".6"/><path d="M8.5 ${-W*.55}H16.5M20.5 ${-N*.5}H25.6" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-linecap="round"/>`;}
     g+='</g>';
-    const isSel=sel&&sel.wire===w.id,halo=isSel?g.replace(/<path d="M[0-9.]+ [-0-9.]+H[^"]*" stroke="rgba\(255,255,255[^"]*"[^>]*>/g,'').replace(/<path d="M1[0-9.]+ [-0-9.]+V[^>]*>/g,'').replace(/fill="[^"]*"/g,'fill="var(--steel)"').replace(/stroke="[^"]*"/g,'stroke="var(--steel)"').replace(/stroke-width="[^"]*"/g,`stroke-width="${(2.8/k).toFixed(2)}"`):'';
-    const sc=termPos(E,q0[1])||o;h+=`<g transform="translate(${o.x} ${o.y}) rotate(${ang.toFixed(1)}) scale(${k})">${halo}${g}</g><g transform="translate(${sc.x} ${sc.y}) scale(${k})"><rect x="-8" y="-8" width="16" height="16" rx="2.5" fill="#c3c8cc" stroke="#7d868e" stroke-width=".8"/><circle class="tp" cx="0" cy="0" r="6"/><path class="tpx" d="M-3 0H3M0 -3V3"/></g>`;});
+    const isSel=wSel(w.id),halo=isSel?g.replace(/<path d="M[0-9.]+ [-0-9.]+H[^"]*" stroke="rgba\(255,255,255[^"]*"[^>]*>/g,'').replace(/<path d="M1[0-9.]+ [-0-9.]+V[^>]*>/g,'').replace(/fill="[^"]*"/g,'fill="var(--steel)"').replace(/stroke="[^"]*"/g,'stroke="var(--steel)"').replace(/stroke-width="[^"]*"/g,`stroke-width="${(2.8/k).toFixed(2)}"`):'';
+    const sc=termPos(E,q0[1])||o;h+=`<g transform="translate(${o.x} ${o.y}) rotate(${ang.toFixed(1)}) scale(${k})">${halo}${g}</g><g transform="translate(${sc.x} ${sc.y}) scale(${k})">${(T0=>screw({x:0,y:0,ss:T0&&T0.ss,slot:T0&&T0.slot}))(termsOf(E).find(z=>z.id===q0[1]))}</g>`;});/* 螺絲大小、一字十字照那顆端子 */
   return h;}
 const WAMP={'0.5':4,'0.75':7,'1.25':11,'2.0':15,'3.5':19,'5.5':28,'8':35,'14':51,'22':65};
 const WC={k:['黑','#25292d'],r:['紅','#d0362e'],y:['黃','#e2b31b'],b:['藍','#2f62c9'],g:['綠','#2e8b4f'],w:['白','#eeeeea']};

@@ -4,10 +4,11 @@ const DEFPIN={tc:{A1:'2',A2:'10',C:'1',NO:'3',NC:'4',A:'9',B:'8',B2:'7'},cnt:{A1
   ar:{A1:'2',A2:'7',C:'1','1':'3','2':'4'},fls:{A1:'5',A2:'6',E1:'8',E2:'7',E3:'9',C:'1',a:'3',b:'4'}};
 /* 底座外形照安良型錄 ACCESSORY_JA：PF083A 40×51、PF113A 43×52（以前都畫 42.9×57.1）。端子位置照原本排法等比例縮，間距約 9.3～10 mm＝推的。
    插上去的本體：電力電驛照歐姆龍 MK2P／MK3P 型錄 34.5×34.5（MK datasheet p4）；計時器等維持 37.9×47.9（安良 AH3 型錄 40×50 左右，差不多） */
-const SKMM={sk8:[40,51],sk11:[43,52]},SKK=t=>[SKMM[t][0]*MMK/120,SKMM[t][1]*MMK/160],SKSZ=t=>({w:Math.round(SKMM[t][0]*MMK),h:Math.round(SKMM[t][1]*MMK)});
+/* P2CF-08 型（歐姆龍 P2CF-08 外形，台灣也有很多同款）：寬 50 × 高 74 mm（經銷商 Zoro 資料，固定孔距 40 mm 跟 Chang 照片底部標的一樣；官方圖沒拿到＝推的） */
+const SKMM={sk8:[40,51],sk11:[43,52],p2cf:[50,74]},skKey=el=>el&&el.type==='sk8'&&el.props&&el.props.m==='p2cf'?'p2cf':el.type,SKK=t=>[SKMM[t][0]*MMK/120,SKMM[t][1]*MMK/160],SKSZ=t=>({w:Math.round(SKMM[t][0]*MMK),h:Math.round(SKMM[t][1]*MMK)});
 const skTerms=(t,f)=>()=>{const [kx,ky]=SKK(t);return f().map(q=>Object.assign({},q,{x:Math.round(q.x*kx),y:Math.round(q.y*ky)}));};
 const PFACE={ry8:[97,97],ry11:[97,97]};
-function pspec(pt,sk){const f=PFACE[pt]||[106,134],z=SKSZ(sk);return {w:f[0],h:f[1],ox:Math.round((z.w-f[0])/2),oy:Math.round((z.h-f[1])/2)};}
+function pspec(pt,sk){const f=PFACE[pt]||[106,134],z=typeof sk==='string'?SKSZ(sk):SKSZ(skKey(sk));return {w:f[0],h:f[1],ox:Math.round((z.w-f[0])/2),oy:Math.round((z.h-f[1])/2)};}
 const PKIND={ry8:'電驛',ry11:'電驛 3c',tmr:'計時器',tmrf:'斷電延時',tmrs:'訊號斷電延時',tmr11:'計時器',fr:'閃爍電驛',twin:'雙設定計時器',ydt:'Y-Δ 計時器',ar:'交替電驛',tc:'溫控器',cnt:'計數器',fls:'液面控制器'};
 const ORIGT={};
 Object.keys(PLUG).forEach(t=>{const o=DEF[t];ORIGT[t]=o.terms;DEF[t]=Object.assign({},o,{
@@ -15,7 +16,7 @@ Object.keys(PLUG).forEach(t=>{const o=DEF[t];ORIGT[t]=o.terms;DEF[t]=Object.assi
   size:el=>{if(el&&el.props&&el.props.plug){const q=pspec(t,PLUG[t]);return {w:q.w,h:q.h};}return o.size(el);},
   terms:el=>el&&el.props&&el.props.plug?[]:o.terms(el),
   draw:(el,s)=>el.props.plug?plugDraw(el,s):o.draw(el,s)});});
-DEF.sk8={name:'8P 底座',tag:'SK',size:()=>SKSZ('sk8'),terms:skTerms('sk8',socketTerms),draw(el,s){const c=mountedOn(el);return sockBody(el,false)+(c?'':sockText(el,'','插上電驛或計時器','nt'))+tlabels(el,'clt');}};
+DEF.sk8={name:'8P 底座',tag:'SK',size:el=>SKSZ(skKey(el||{type:'sk8'})),terms:el=>skTerms(skKey(el||{type:'sk8'}),socketTerms)(),draw(el,s){const c=mountedOn(el);return sockBody(el,false)+(c?'':sockText(el,'','插上電驛或計時器','nt'))+tlabels(el,'clt');}};
 DEF.sk11={name:'11P 底座',tag:'SK',size:()=>SKSZ('sk11'),terms:skTerms('sk11',sk11Terms),draw(el,s){const c=mountedOn(el);return sockBody(el,false)+(c?'':sockText(el,'','插上電驛或計時器','nt'))+tlabels(el,'clt');}};
 const MIGAP=28;
 function pairOf(el){if(!el||el.type!=='mc'||el.props.mi==null)return null;const q=byId[el.props.mi];return q&&q.type==='mc'&&q.props.mi===el.id?q:null;}
@@ -29,7 +30,7 @@ function hostOf(el){const h=el&&el.props&&el.props.host!=null?byId[el.props.host
 function mountedOn(h,slot){return M.els.find(e=>e!==h&&e.props&&e.props.host===h.id&&canMount(e)&&hostOf(e)===h&&(!slot||slotOf(e)===slot));}
 function canMount(el){return el.type==='aux'||el.type==='auxs'||el.type==='thr'||!!(el.props&&el.props.plug&&PLUG[el.type]);}
 function hostTypeOf(el){return el.type==='aux'||el.type==='auxs'||el.type==='thr'?'mc':PLUG[el.type];}
-function mountOff(el,h){if(el.type==='thr'&&h.type==='thb'){const z=baseSize(el),b=baseSize(h);return {ox:Math.round((b.w-z.w)/2),oy:b.h-z.h-2};}if(el.type==='thr'){const kt=scOf(el),hT=DEF.mc.terms(h).find(q=>q.id==='T1'),tL=DEF.thr.terms(el).find(q=>q.id==='L1');return {ox:Math.round(hT.x-tL.x),oy:Math.round(hT.y-tL.y)};}if(el.type==='aux'&&mcTab(h)){const k=scOf(h),G=mcTab(h);return {ox:Math.round(G.cx*k-baseSize(el).w/2),oy:Math.round((G.fy0-4)*k)};}if(el.type==='aux'){const k=scOf(h);if(mcModel(h).st==='iec'){const g=iecGeo(h);return {ox:Math.round(g.cx*k-baseSize(el).w/2),oy:Math.round((g.fy0-4)*k)};}if(mcModel(h).st==='teco')return {ox:Math.round(56*k-baseSize(el).w/2),oy:Math.round(82*k)};const [kx,ky]=scXY(h);return {ox:Math.round((62+mcOff(h))*kx-baseSize(el).w/2),oy:Math.round(84*ky)};}if(el.type==='auxs')return {ox:-baseSize(el).w+2,oy:Math.round(34*scXY(h)[1])};const sp=pspec(el.type,h.type);return {ox:sp.ox,oy:sp.oy};}
+function mountOff(el,h){if(el.type==='thr'&&h.type==='thb'){const z=baseSize(el),b=baseSize(h);return {ox:Math.round((b.w-z.w)/2),oy:b.h-z.h-2};}if(el.type==='thr'){const kt=scOf(el),hT=DEF.mc.terms(h).find(q=>q.id==='T1'),tL=DEF.thr.terms(el).find(q=>q.id==='L1');return {ox:Math.round(hT.x-tL.x),oy:Math.round(hT.y-tL.y)};}if(el.type==='aux'&&mcTab(h)){const k=scOf(h),G=mcTab(h);return {ox:Math.round(G.cx*k-baseSize(el).w/2),oy:Math.round((G.fy0-4)*k)};}if(el.type==='aux'){const k=scOf(h);if(mcModel(h).st==='iec'){const g=iecGeo(h);return {ox:Math.round(g.cx*k-baseSize(el).w/2),oy:Math.round((g.fy0-4)*k)};}if(mcModel(h).st==='teco')return {ox:Math.round(56*k-baseSize(el).w/2),oy:Math.round(82*k)};const [kx,ky]=scXY(h);return {ox:Math.round((62+mcOff(h))*kx-baseSize(el).w/2),oy:Math.round(84*ky)};}if(el.type==='auxs')return {ox:-baseSize(el).w+2,oy:Math.round(34*scXY(h)[1])};const sp=pspec(el.type,h);return {ox:sp.ox,oy:sp.oy};}
 function placeOn(el,h){const o=mountOff(el,h),z=baseSize(el),c=[[o.ox,o.oy],[o.ox+z.w,o.oy],[o.ox,o.oy+z.h],[o.ox+z.w,o.oy+z.h]].map(([x,y])=>rotLocal(h,x,y));
   el.x=h.x+Math.min(...c.map(q=>q.x));el.y=h.y+Math.min(...c.map(q=>q.y));el.rot=h.rot||0;}
 function syncMounts(except){M.els.forEach(e=>{if(e.id===except||!canMount(e))return;const h=hostOf(e);if(h)placeOn(e,h);else if(e.props.host!=null&&!byId[e.props.host])e.props.host=null;});}
@@ -74,7 +75,14 @@ function thDrawIEC(el,s){const tr=!!s.tripped,h=hostOf(el),hh=thHeat(el);const G
    +[[-0.95,hh[1]],[0,hh[0]],[0.95,hh[2]]].map(([a,v])=>`<text x="${(96+7.6*Math.sin(a)).toFixed(1)}" y="${(42-7.6*Math.cos(a)+1.8).toFixed(1)}" text-anchor="middle" style="font:700 4.4px var(--font-body);fill:#30363b">${v}</text>`).join('')
    +`<path d="M96 43V50" stroke="#30363b" stroke-width="1.6" stroke-linecap="round"/>`
    +TX(W-14,62,tr?'TRIP':'',tr?'nt redt':'nt',' font-size="7"');}
-function devStyle(el){const b=el.type==='mc'?mcModel(el).b:(el.type==='thr'||el.type==='thr2')?thBrand(el):null;return b&&BPAL[b]?` style="${BPAL[b]}"`:'';}
+/* 按鈕／指示燈／選擇開關的方框、電源的外框，實物沒有這東西（為了好看才畫的）：顏色跟著底下的操作板／器具板走（Chang 2026-12-20） */
+const BGT=new Set(['pb','ems','pl','bz','cs','key','src3','src4','src1']);
+function bgUnder(el){let B=el.props&&el.props.panel!=null?byId[el.props.panel]:null;if(!B){const z=sizeOf(el),cx=el.x+z.w/2,cy=el.y+z.h/2;B=M.els.find(b=>isBoard(b)&&(()=>{const q=sizeOf(b);return cx>=b.x&&cx<=b.x+q.w&&cy>=b.y&&cy<=b.y+q.h;})());}
+  if(!B){/* 不在板子上：跟畫布底色（淺色／深色模式） */const cs=getComputedStyle(document.documentElement),bg=(cs.getPropertyValue('--board')||'').trim(),ln=(cs.getPropertyValue('--line')||'').trim();return /^#[0-9a-f]{6}$/i.test(bg)?[bg,/^#[0-9a-f]{6}$/i.test(ln)?ln:'#c3cbd0']:null;}const C=BDC[B.props.bc],op=B.type==='opanel';return C&&C[1]?[C[1],C[3]]:op?['#eceff1','#c3c9ce']:['#f1f1ec','#cbcbc3'];}
+function bgStyle(el){if(!BGT.has(el.type))return '';const c=bgUnder(el);if(!c)return '';const h=c[0].replace('#',''),L=(parseInt(h.slice(0,2),16)*299+parseInt(h.slice(2,4),16)*587+parseInt(h.slice(4,6),16)*114)/1000,lt=L>140;
+  return `--case:${c[0]};--case2:${c[0]};--caseEdge:${c[1]};--caseInk:${lt?'#2c3136':'#ece7d8'};--muted:${lt?'#5d6972':'#a3abb2'};`;}
+/* 栓型保險絲座是白色的（Chang 2026-12-20） */const FUSEW='--case:#f2f2ee;--case2:#e3e4df;--caseEdge:#9a9c96;--caseInk:#2a2d30;';
+function devStyle(el){const b=el.type==='mc'?mcModel(el).b:(el.type==='thr'||el.type==='thr2')?thBrand(el):null,g=bgStyle(el),fw=(el.type==='fuse'&&(!el.props.fk||el.props.fk==='plug'))||(el.type==='fuse3'&&el.props.fk==='plug')?FUSEW:'',st=(b&&BPAL[b]?BPAL[b]+';':'')+g+fw;return st?` style="${st}"`:'';}
 function knurl(cx,cy,Ro,Ri,N){const st=2*Math.PI/N,P=(r,t)=>(cx+r*Math.cos(t)).toFixed(2)+' '+(cy+r*Math.sin(t)).toFixed(2);let d='';for(let i=0;i<N;i++){const t=i*st;d+=(i?'L':'M')+P(Ri,t)+'L'+P(Ro,t+st*0.2)+'L'+P(Ro,t+st*0.5)+'L'+P(Ri,t+st*0.7);}return `<path d="${d}Z" fill="#e4e6e1" stroke="#a9aea9" stroke-width=".5" stroke-linejoin="round"/>`;}
 function h3Dial(x,y,r,el,v,mx,prog){const rg=rngOf(el),u=rg.slice(-1),top=+rg.slice(0,-1),a0=135,sw=270;let tk='',nums='';
   for(let i=0;i<=10;i++){const a=(a0+sw*i/10)*Math.PI/180,l=i%5===0?6:3.5;tk+=`M${x+(r-2)*Math.cos(a)} ${y+(r-2)*Math.sin(a)}L${x+(r-2-l)*Math.cos(a)} ${y+(r-2-l)*Math.sin(a)}`;}
@@ -120,8 +128,12 @@ function defaultProps(type){const p={tag:''};if(typeof PLUG!=='undefined'&&PLUG[
   if(type==='pb')p.color='G';if(type==='pl')p.color='R';if(type==='cs'){p.l='';p.r='';p.m='停';p.p3=false;}if(type==='aux'){p.type='2a2b';p.host=null;}if(type==='auxs'){p.type='1a1b';p.host=null;}if(type==='tb'||type==='tbr'||type==='tbd'){p.n=6;p.start=1;p.lab='abc';}if(type==='tbd'){p.sz='2.5';p.col='bk';}
   if(type==='pb'||type==='ems')p.lamp=false;if(type==='src1')p.v=220;if(type==='xf')p.vs=110;if(type==='ydt')p.sec=5;if(type==='cnt')p.n=3;if(type==='fls')p.mode='fill';if(type==='am')p.fs=10;if(type==='ct')p.ratio='50/5A';if(type==='src4')p.v='380/220';if(type==='fr'){p.ton=1;p.toff=1;p.rng='3S';}if(type==='tc'){p.sv=100;p.mode='heat';p.hyst=2;}if(type==='vfd')p.hz=60;if(type==='px3')p.out='pnp';if(type==='tmr11'){p.mode='on';p.sec=5;p.inst=false;}if(type==='twin'){p.ton=2;p.toff=1;}if(type==='pt')p.vs=110;if(type==='pe')p.n=6;if(COILV.includes(type))p.vr='AC220';if(type==='mc'){p.brand='shihlin';p.mdl='S-P21';p.amp=24;p.mi=null;p.cc=null;}if(type==='thr')p.host=null;if(/^mtr[612]?$/.test(type))p.load=100;if(type==='mtr'||type==='mtr6')p.hp=1;if(/^(nfb|elb)/.test(type))p.at=30;if(type==='fuse')p.amp=2;if(type==='fuse3')p.amp=15;if(type==='fuse'||type==='fuse3')p.fk='tube';if(type==='thr'){p.brand='shihlin';p.model='TH-P20';}if(type==='thr2'){p.brand='shihlin';p.model='TH-P18';}if(type==='thr'||type==='thr2')p.ht=3.3;if(type==='ms'||type==='eocr')p.set=5;if(type==='thr'||type==='thr2')p.set=3.6;
   return p;}
-function termsOf(el){return DEF[el.type].terms(el);}
-function baseSize(el){return DEF[el.type].size(el);}
+/* 重畫的時候同一個器具的端子、大小只算一次（以前一次重畫要算好幾千次，拉線、放大會卡；Chang 2026-12-19）。
+   RCACHE 只在 render() 裡面開著，畫完就關掉，所以改東西不會拿到舊的。
+   畫按鈕、指示燈等放大過的器具時 SCOFF>0（暫時用未放大的尺寸），那時候不能用、也不能存快取，不然尺寸會錯、器具被擺歪（2026-12-19 修） */
+let RCACHE=null;
+function termsOf(el){if(RCACHE&&!SCOFF){let c=RCACHE.t.get(el);if(!c){c=DEF[el.type].terms(el);RCACHE.t.set(el,c);}return c;}return DEF[el.type].terms(el);}
+function baseSize(el){if(RCACHE&&!SCOFF){let c=RCACHE.s.get(el);if(!c){c=DEF[el.type].size(el);RCACHE.s.set(el,c);}return c;}return DEF[el.type].size(el);}
 function sizeOf(el){const s=baseSize(el);const r=el.rot||0;return (r===90||r===270)?{w:s.h,h:s.w}:s;}
 function rotLocal(el,x,y){const r=el.rot||0;if(!r)return {x,y};const {w,h}=baseSize(el);return r===90?{x:h-y,y:x}:r===180?{x:w-x,y:h-y}:{x:y,y:w-x};}
 function rotVec(r,dx,dy){return r===90?{x:-dy,y:dx}:r===180?{x:-dx,y:-dy}:r===270?{x:dy,y:-dx}:{x:dx,y:dy};}
@@ -130,3 +142,26 @@ function csL(el,k){const v=el.props[k]||'';return v==='手動'||v==='自動'?'':
 function rotT(el){const r=el.rot||0;if(!r)return '';const {w,h}=baseSize(el);return r===90?`translate(${h} 0) rotate(90)`:r===180?`translate(${w} ${h}) rotate(180)`:`translate(0 ${w}) rotate(270)`;}
 function termPos(el,t){const q=termsOf(el).find(x=>x.id===t);if(!q)return null;const p=rotLocal(el,q.x,q.y),v=q.vx!=null?rotVec(el.rot||0,q.vx,0):rotVec(el.rot||0,0,q.dir);return {x:el.x+p.x,y:el.y+p.y,dx:v.x,dy:v.y};}
 
+/* P2CF-08 外觀照 Chang 的照片：黑色本體、上下兩排端子各 4 顆、端子之間有隔板，中間圓形插座（8 孔＋中心鍵槽），
+   兩側固定孔，黃色卡軌扣片從中間上下伸出來（下面那片比較大、伸出本體外） */
+function p2cfBody(el,on,prog){const z=baseSize(el),W=z.w,H=z.h,cx=W/2,cy=H*.5,r=34,T=termsOf(el);let g='';
+  /* 下方黃色扣片（伸出本體外） */
+  g+=R(1,1,W-2,H-2,4,'cs');
+  /* 上、下端子座：凸起的長條＋每顆螺絲一個凹槽，中間隔板 */
+  [[4,40],[H-44,40]].forEach(([y,h])=>{g+=`<rect x="4" y="${y}" width="${W-8}" height="${h}" rx="2" fill="var(--case2)" stroke="#0b0d0f" stroke-width=".8"/>`;});
+  T.forEach(t=>{const top=t.dir<0,y0=top?4:H-44;g+=`<rect x="${t.x-13}" y="${y0+3}" width="26" height="34" rx="1.5" fill="#15181b" stroke="#3a4046" stroke-width=".6"/>`;});
+  const xs=[...new Set(T.map(t=>t.x))].sort((a,b)=>a-b);for(let i=0;i<xs.length-1;i++){const x=(xs[i]+xs[i+1])/2;[4,H-44].forEach(y=>{g+=`<rect x="${x-1.6}" y="${y}" width="3.2" height="40" fill="#30353a"/>`;});}
+  /* 下方黃色扣片：從插座下面蓋過端子座中間，伸出本體外（照片） */
+  g+=`<path d="M${cx-5} ${cy+r+4}H${cx+5}V${H-6}H${cx+15}V${H+10}H${cx-15}V${H-6}H${cx-5}Z" fill="#f2c318" stroke="#9c7a05" stroke-width=".8"/><path d="M${cx-9} ${H+4}H${cx+9}" stroke="#9c7a05" stroke-width=".8"/>`;
+  /* 上方黃色扣片（中間細長條） */
+  g+=`<rect x="${cx-3}" y="-6" width="6" height="${cy-r-2+6}" rx="1.5" fill="#f2c318" stroke="#9c7a05" stroke-width=".7"/>`;
+  /* 中間圓形插座 */
+  g+=`<circle cx="${cx}" cy="${cy}" r="${r+3}" fill="var(--case2)" stroke="${on?'var(--on)':'#59626a'}" stroke-width="${on?2.6:1.2}"/>`;
+  for(let i=0;i<8;i++){const a=-Math.PI/2+(i+.5)/8*2*Math.PI;g+=`<circle cx="${(cx+r*.68*Math.cos(a)).toFixed(1)}" cy="${(cy+r*.68*Math.sin(a)).toFixed(1)}" r="3.4" class="pk"/>`;}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${r*.3}" class="pk"/><rect x="${cx-3}" y="${cy+r*.22}" width="6" height="6" class="pk"/>`;
+  /* 兩側固定孔（孔距 40 mm） */
+  const hx=20*MMK;g+=`<circle cx="${cx-hx}" cy="${cy}" r="5" class="pk"/><circle cx="${cx+hx}" cy="${cy}" r="5" class="pk"/>`;
+  if(prog>0&&prog<1){const a1=-Math.PI/2,a2=a1+prog*2*Math.PI-1e-4,R2=r+7;g+=`<path class="onl" style="stroke-width:3" d="M${cx+R2*Math.cos(a1)} ${cy+R2*Math.sin(a1)}A${R2} ${R2} 0 ${prog>.5?1:0} 1 ${cx+R2*Math.cos(a2)} ${cy+R2*Math.sin(a2)}"/>`;}
+  return g;}
+{const d0=DEF.sk8.draw;DEF.sk8.draw=function(el,s){if(skKey(el)!=='p2cf')return d0.call(this,el,s);const c=mountedOn(el);return p2cfBody(el,false)+(c?'':`<text x="8" y="56" style="font:600 7px var(--font-body);fill:#8d959c">P2CF-08</text>`+TX(baseSize(el).w-8,56,esc(el.props.tag),'clt',' font-size="9.5" text-anchor="end"'))+tlabels(el,'clt');};}
+DEF.sk8p=Object.assign({},DEF.sk8,{name:'8P 底座（P2CF-08 型）',size:()=>SKSZ('p2cf'),terms:()=>skTerms('p2cf',socketTerms)(),draw(el,s){return p2cfBody(el,false)+tlabels(el,'clt');}});

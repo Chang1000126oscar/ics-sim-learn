@@ -4,11 +4,12 @@ function socketTerms(){return colTerms(['6','5','4','3'],['7','8','1','2'],16,14
 /* 11P 底座（照歐姆龍 PF113A-E 端子圖，轉 180° 放）：3、9、4 在內排、墊高，出線跟外排一樣上下走，線從外排螺絲上面壓過去（同 MC 21/22） */
 function sk11Terms(){return [{id:'8',x:16,y:14,dir:-1},{id:'7',x:45,y:14,dir:-1},{id:'6',x:74,y:14,dir:-1},{id:'5',x:103,y:14,dir:-1},{id:'4',x:103,y:52,dir:-1,over:'5',lx:-1},{id:'3',x:103,y:110,dir:1,over:'2',lx:-1},{id:'9',x:16,y:110,dir:1,over:'10',lx:1},{id:'10',x:16,y:146,dir:1},{id:'11',x:45,y:146,dir:1},{id:'1',x:74,y:146,dir:1},{id:'2',x:103,y:146,dir:1}];}
 function mcCols(el){const t=['A1','L1','L2','L3','13','21'],b=['A2','T1','T2','T3','14','22'];if(el.props.aux){t.push('53','61','71','83');b.push('54','62','72','84');}return {t,b};}
-function screw(t,sv){return `<rect x="${t.x-8}" y="${t.y-8}" width="16" height="16" rx="2.5" fill="#c3c8cc" stroke="#7d868e" stroke-width=".8"/><circle class="${sv?'tps':'tp'}" cx="${t.x}" cy="${t.y}" r="6"/><path class="${sv?'tpsx':'tpx'}" d="M${t.x-3} ${t.y}H${t.x+3}M${t.x} ${t.y-3}V${t.y+3}"/>`;}
+/* t.ss：螺絲畫小一點（很窄的端子，例如歐規 UK 型一片 5.2 mm） */
+function screw(t,sv){const k=t.ss||1,a=8*k,r=6*k,c=3*k;return `<rect x="${t.x-a}" y="${t.y-a}" width="${2*a}" height="${2*a}" rx="${2.5*k}" fill="#c3c8cc" stroke="#7d868e" stroke-width=".8"/><circle class="${sv?'tps':'tp'}" cx="${t.x}" cy="${t.y}" r="${r}"/><path class="${sv?'tpsx':'tpx'}" d="M${t.x-c} ${t.y}H${t.x+c}${t.slot?'':`M${t.x} ${t.y-c}V${t.y+c}`}"/>`;}/* t.slot：一字螺絲 */
 const SILVER=new Set();
 function tLbl(el,t){const c=el.props&&el.props.lbl&&el.props.lbl[t.id];return c!=null&&c!==''?c:(t.lbl!=null&&t.lbl!==''?t.lbl:t.id);}
 function hasCustom(el){const p=el.props||{};return !!((p.pmap&&Object.keys(p.pmap).length)||(p.lbl&&Object.keys(p.lbl).length));}
-const LC={R:'#e0453a',G:'#2fa35a',Y:'#f0b429',W:'#f4f4ef',K:'#1e2124'};
+const LC={R:'#e0453a',G:'#2fa35a',Y:'#f0b429',O:'#f07a1e',W:'#f4f4ef',K:'#1e2124'};
 function lens(cx,cy,r,col,on){const c=LC[col]||LC.R;return (on?`<circle cx="${cx}" cy="${cy}" r="${r+7}" fill="${c}" opacity=".28"/>`:'')+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" fill-opacity="${on?1:.3}" stroke="${c}" stroke-width="2"/>`+`<circle cx="${cx-r*.35}" cy="${cy-r*.35}" r="${r*.28}" fill="#fff" opacity="${on?.55:.18}"/>`;}
 const SKIN_EX=new Set(['mc','thr','thr2','tb','pe']);
 function plate(el){if(SKIN_EX.has(el.type)||STRUCT.has(el.type))return '';const z=baseSize(el);return `<rect class="cs" x="0" y="0" width="${z.w}" height="${z.h}" rx="6"/>`;}

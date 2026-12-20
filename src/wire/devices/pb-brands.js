@@ -15,7 +15,7 @@ function ywTerms(el){const g=ywGeo(el),t=el.type,r=[],P=(id,x,y)=>r.push({id,x:M
   if((t==='pb'||t==='ems')&&el.props.lamp){P('X1',g.x2,g.yT);P('X2',g.x2,g.yB);}return r;}
 function ywDraw(el,s){const g=ywGeo(el),t=el.type,u=g.u,cx=g.cx,cy=g.cy,p=el.props;let b='';
   /* 後面的接點模組（虛線框，從前面看不到，畫淡一點） */
-  const cols=t==='pl'||t==='bz'?[g.x2]:((t==='pb'||t==='ems')&&p.lamp?[g.x1,g.x2,g.x3]:[g.x1,g.x3]);
+  let cols=t==='pl'||t==='bz'?[g.x2]:((t==='pb'||t==='ems')&&p.lamp?[g.x1,g.x2,g.x3]:[g.x1,g.x3]);if(emsB(el))cols=cols.filter(x=>x!==g.x1);
   b+=`<rect x="1" y="1" width="${g.W-2}" height="${g.H-2}" rx="${3*u}" fill="#2a2e32" stroke="#59626a" stroke-width="1"/>`;
   cols.forEach(x=>{b+=`<rect x="${x-5*u+1}" y="2" width="${10*u-2}" height="${g.H-4}" rx="2" fill="none" stroke="#6b747c" stroke-width=".8" stroke-dasharray="3 2"/>`;});
   const ring=(r,f,e)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" stroke="${e}" stroke-width="1"/>`;
@@ -31,6 +31,10 @@ function ywOPR(el){const g=ywGeo(el),r=(el.type==='ems'?14:10)*g.u;return [[g.cx
 const GSC={nfb1:1.2,nfb2:1.2,nfb3:1.2,nfb4:1.2,elb:1.2,elb2:1.2,mpcb:1.15,xf:1.4,pt:1.4,fuse3:1.25,pb:1.4,ems:1.4,cs:1.45,key:1.45,pl:1.4,bz:1.4};let SCOFF=0;
 const GSC0=Object.assign({},GSC);
 PBT.forEach(t=>{const o=DEF[t];DEF[t]=Object.assign({},o,{size:el=>pbBr(el)==='idec'?{w:Math.round(ywGeo(el).W),h:ywGeo(el).H}:o.size(el),terms:el=>pbBr(el)==='idec'?ywTerms(el):o.terms(el),draw:(el,s)=>pbBr(el)==='idec'?ywDraw(el,s||{}):o.draw(el,s)});});
+/* 兩腳的緊急停止開關（只有 b 接點 1-2，Chang 2026-12-19 要加）：ems 加 props.ct='1b'；清單上的 ems2 放下去會變 ems＋ct='1b' */
+function emsB(el){return !!el&&(el.type==='ems2'||(el.type==='ems'&&el.props&&el.props.ct==='1b'));}
+(()=>{const o=DEF.ems;DEF.ems=Object.assign({},o,{terms:el=>{const r=o.terms(el);return emsB(el)?r.filter(q=>q.id!=='3'&&q.id!=='4'):r;},sw:(el,s)=>{const r=o.sw(el,s);return emsB(el)?r.filter(q=>q[0]!=='3'):r;}});
+  DEF.ems2=Object.assign({},DEF.ems,{name:'緊急停止開關（兩腳，只有 b 接點）'});})();
 Object.keys(GSC).forEach(t=>{const o=DEF[t];if(!o)return;DEF[t]=Object.assign({},o,{
   size:el=>{const z=o.size(el),k=SCOFF?1:GSC[t];return {w:Math.round(z.w*k),h:Math.round(z.h*k)};},
   terms:el=>{const k=SCOFF?1:GSC[t];return o.terms(el).map(q=>Object.assign({},q,{x:Math.round(q.x*k),y:Math.round(q.y*k)}));},
@@ -40,7 +44,7 @@ const HL=[[0.13,0.1,0.16],[0.25,0.19,0.31],[0.4,0.3,0.5],[0.6,0.45,0.75],[0.9,0.
 const HEAT={'TH-P12':HL.slice(1,13),'TH-P18':HL.slice(1),'TH-P20':HL.slice(1),'TH-P20TA':[[28,22,34],[33,28,38],[40,32,48]],'TH-P60':[[11,9,13],[15,12,18],[21,17,24],[28,22,34],[33,28,38],[40,32,48],[54,43,65]],'TH-P60TA':[[67,54,80],[80,60,100]]};
 function thNoFit(e,h){return h.type==='thb'?`${e.props.model||'TH-P20'} 裝不上 ${h.props.tag}：安裝底座只配士林 TH-P12`:`${e.props.model||'TH-P20'} 跟 ${h.props.tag}（${mcModel(h).m}）尺寸對不上，裝不上去（要用 ${thForMc(h)}）`;}
 const THDESC={'TH-P12':'配 S-P11／S-P12','TH-P18':'配 S-P11～S-P25（可裝單體安裝座）','TH-P20':'配 S-P16／S-P21／S-P25','TH-P20TA':'配 S-P35T／S-P40T','TH-P60':'配 S-P50T／S-P60T','TH-P60TA':'配 S-P60T（67、80A 加熱子）'};
-THB.shihlin.m={'TH-P12':{k:THK['TH-P12'],fit:['S-P11','S-P12'],h:HEAT['TH-P12']},'TH-P20':{k:1,fit:['S-P16','S-P21','S-P25'],h:HEAT['TH-P20']},'TH-P20TA':{k:1.1,fit:['S-P35T','S-P40T'],h:HEAT['TH-P20TA']},'TH-P60':{k:1.22,fit:['S-P50T','S-P60T'],h:HEAT['TH-P60']},'TH-P60TA':{k:1.22,fit:['S-P60T'],h:HEAT['TH-P60TA']}};
+/* 士林直插式只有 TH-P12，其他（P20、P20TA、P60、P60TA）都是分離式（Chang 2026-12-20） */THB.shihlin.m={'TH-P12':{k:THK['TH-P12'],fit:['S-P11','S-P12'],h:HEAT['TH-P12']}};const THSL_OLD={'TH-P20':{k:1,fit:['S-P16','S-P21','S-P25'],h:HEAT['TH-P20']},'TH-P20TA':{k:1.1,fit:['S-P35T','S-P40T'],h:HEAT['TH-P20TA']},'TH-P60':{k:1.22,fit:['S-P50T','S-P60T'],h:HEAT['TH-P60']},'TH-P60TA':{k:1.22,fit:['S-P60T'],h:HEAT['TH-P60TA']}};
 function thBrand(el){const b=el&&el.props&&el.props.brand;return THB[b]?b:'shihlin';}
 function th2Std(el){return el.type==='thr2'&&thBrand(el)==='shihlin';}
 function thModel(el){const B=THB[thBrand(el)].m,m=el.props.model;return B[m]?m:Object.keys(B)[B['TH-P20']?Object.keys(B).indexOf('TH-P20'):0];}

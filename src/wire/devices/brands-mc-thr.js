@@ -33,7 +33,8 @@ function tbrG(el){const n=+el.props.n||6;return {n,L:TBRL,W:n*TBRP+4};}
 /* 組合式端子台（卡 TS35）：照町洋 Dinkle DK-N 系列型錄。一片一極，上下各一顆螺絲，同一片上下互通，最右邊一片端板。
    每片厚／長（順著軌道量厚、跨過軌道量長）：DK2.5N 5.1×40.7、DK4N 6.1×40.7、DK10N 10×42.9（型錄）；DK6N 8.1×42.9（推的）。
    螺絲離兩端 0.2L（推的）、端板 1.5 mm（推的）、螺絲 2.5／4 用 M3、6／10 用 M4（推的）。 */
-const TBD={'2.5':{n:'2.5 mm²（DK2.5N 型）',p:5.1,L:40.7,m:'3'},'4':{n:'4 mm²（DK4N 型）',p:6.1,L:40.7,m:'3'},'6':{n:'6 mm²（DK6N 型）',p:8.1,L:42.9,m:'4'},'10':{n:'10 mm²（DK10N 型）',p:10,L:42.9,m:'4'}};
+/* 螺絲：Chang 2026-12-19 拍照確認日規黑色組合式是 M4 → 2.5、4 也改 M4 */
+const TBD={'2.5':{n:'2.5 mm²（DK2.5N 型）',p:5.1,L:40.7,m:'4'},'4':{n:'4 mm²（DK4N 型）',p:6.1,L:40.7,m:'4'},'6':{n:'6 mm²（DK6N 型）',p:8.1,L:42.9,m:'4'},'10':{n:'10 mm²（DK10N 型）',p:10,L:42.9,m:'4'}};
 /* 顏色：預設黑色（Chang 2026-12-19「組合式端子台應該是黑色的」），其他顏色還是可以選 */
 const TBDC={bk:{n:'黑色',f:'#2a2d30',e:'#0f1112'},bg:{n:'米色',f:'#cdbf9c',e:'#8f845f'},gy:{n:'灰色',f:'#9ea3a7',e:'#6b7176'},bu:{n:'藍色（N 中性線）',f:'#3f78c4',e:'#264d82'},yg:{n:'黃綠（PE 接地）',f:'#d8c63a',e:'#2f8a3e'}};
 const TBDE=1.5;
@@ -42,27 +43,40 @@ const TBDX=1.8;
 /* 固定座（端子台兩端的擋塊，卡在 TS35 軌道上夾住整排不讓它滑）：獨立一個器具，自己放在端子兩端（Chang 2026-12-19：要分開，不然中間不能插接地端子）。
    厚 9.5 mm（不放大；Chang：不用那麼厚）、固定螺絲在上面（Chang）、高跟端子片一樣 40.7 mm（照常見 E/UK 型，推的；Chang：原本太小顆）；黑色本體，只有中間固定螺絲是灰色（Chang） */
 const TBDS=9.5,TBSX=1.3;/* 固定座畫面放大 1.3 倍（Chang：9.5 不放大太薄、1.8 太厚，再寬一點點） */
-function tbdStop(x,h,K){const W=TBDS*TBSX*K,H=h,cx=x+W/2,cy=H*.22;
-  return `<path d="M${x+1} ${H-1}V${W*.3}L${x+W*.3} 1H${x+W*.7}L${x+W-1} ${W*.3}V${H-1}Z" fill="#2a2d30" stroke="#0f1112" stroke-width=".9"/>`
-   +`<rect x="${x+W*.2}" y="${H*.42}" width="${W*.6}" height="${H*.48}" rx="1" fill="#1c1e20" stroke="#0f1112" stroke-width=".5"/>`
-   +`<circle cx="${cx}" cy="${cy}" r="${W*.28}" fill="#b9bec2" stroke="#3b4045" stroke-width=".8"/><path d="M${cx-W*.17} ${cy}H${cx+W*.17}" stroke="#3b4045" stroke-width="1.2"/>`;}
-DEF.tbs={name:'端子台固定座（卡 TS35）',tag:'',size:()=>({w:Math.round(TBDS*TBSX*MMK),h:Math.round(40.7*MMK)}),terms:()=>[],sw:()=>[],
-  draw(el,s){return tbdStop(0,Math.round(40.7*MMK),MMK);}};
-function tbdK(el){const k=el&&el.props&&el.props.sz;return TBD[k]?k:'2.5';}
-function tbdC(el){const k=el&&el.props&&el.props.col;return TBDC[k]?k:'bk';}
-function tbdG(el){const T=TBD[tbdK(el)],n=+el.props.n||6;return {n,p:T.p*TBDX,L:T.L,W:n*T.p*TBDX+TBDE};}
+/* 歐規固定座（E/UK 型，Chang 2026-12-19 要另外一個）：灰色、厚 9.5 mm 照實際不放大（UK 端子片也不放大）、高跟 UK 端子片一樣 42.5 mm（推的） */
+function tbsUK(el){return !!el&&(el.type==='tbsu'||(el.props&&el.props.kind==='uk'));}
+function tbsSz(el){return tbsUK(el)?{w:Math.round(TBDS*MMK),h:Math.round(42.5*MMK)}:{w:Math.round(TBDS*TBSX*MMK),h:Math.round(40.7*MMK)};}
+function tbdStop(x,h,K,lk,W0,uk){const W=W0||TBDS*TBSX*K,H=h,cx=x+W/2,cy=H*.22,f=uk?['#9ea3a7','#5f666c','#868c91']:['#2a2d30','#0f1112','#1c1e20'];
+  return `<path d="M${x+1} ${H-1}V${W*.3}L${x+W*.3} 1H${x+W*.7}L${x+W-1} ${W*.3}V${H-1}Z" fill="${f[0]}" stroke="${f[1]}" stroke-width=".9"/>`
+   +`<rect x="${x+W*.2}" y="${H*.42}" width="${W*.6}" height="${H*.48}" rx="1" fill="${f[2]}" stroke="${f[1]}" stroke-width=".5"/>`
+   +`<circle cx="${cx}" cy="${cy}" r="${W*.28}" fill="#b9bec2" stroke="#3b4045" stroke-width=".8"/>${lk?`<path d="M${cx} ${cy-W*.17}V${cy+W*.17}"`:`<path d="M${cx-W*.17} ${cy}H${cx+W*.17}"`} stroke="#3b4045" stroke-width="1.2"/>`;}/* 一字螺絲：鬆開時橫的、鎖緊時直的 */
+DEF.tbs={name:'端子台固定座（卡 TS35）',tag:'',size:el=>tbsSz(el),terms:()=>[],sw:()=>[],
+  draw(el,s){const z=tbsSz(el);return tbdStop(0,z.h,MMK,!!el.props.locked,z.w,tbsUK(el));}};
+DEF.tbsu=Object.assign({},DEF.tbs,{name:'歐規端子台固定座（E/UK 型）'});
+/* 歐規端子台（UK 型，箱型端子，卡 TS35）：Chang 2026-12-19 要加。跟組合式端子片同一套（可以貼在一起、共用固定座、同一組），
+   差別：箱型端子（線從側面插進壓板下，只能插管型端子或裸線）、預設灰色。尺寸照 Phoenix UK 系列：每片厚 5.2／6.2／8.2／10.2、長 42.5 mm（記得的型錄數字，推的）；螺絲 M3／M3／M4／M4（推的） */
+/* 螺絲：Chang 2026-12-19「一字的、3.5 的」→ 2.5、4 改 M3.5 一字 */
+const TBU={'2.5':{n:'2.5 mm²（UK 2.5 B 型）',p:5.2,L:42.5,m:'3.5'},'4':{n:'4 mm²（UK 5 N 型）',p:6.2,L:42.5,m:'3.5'},'6':{n:'6 mm²（UK 6 N 型）',p:8.2,L:42.5,m:'4'},'10':{n:'10 mm²（UK 10 N 型）',p:10.2,L:42.5,m:'4'}};
+function tbdUK(el){return !!el&&(el.type==='tbu'||(el.props&&el.props.kind==='uk'));}
+function tbdT(el){return tbdUK(el)?TBU:TBD;}
+function tbdK(el){const k=el&&el.props&&el.props.sz;return tbdT(el)[k]?k:'2.5';}
+function tbdC(el){const k=el&&el.props&&el.props.col;return TBDC[k]?k:tbdUK(el)?'gy':'bk';}
+function tbdG(el){const T=tbdT(el)[tbdK(el)],n=+el.props.n||6,X=tbdUK(el)?1.15:TBDX;/* UK 型：照片上比旁邊 M4 的日規組合式窄很多，照型錄畫又太小 → 放大 1.1 倍（Chang：再寬一點點 → 縮小一點點 → 定 1.15） */return {n,p:T.p*X,L:T.L,W:n*T.p*X+TBDE};}
 DEF.tbd={name:'組合式端子台（卡 TS35）',g:4,tag:'TB',size:el=>{const g=tbdG(el);return {w:Math.round(g.W*MMK),h:Math.round(g.L*MMK)};},
-  terms:el=>{const g=tbdG(el),r=[],h=g.L*MMK,dy=g.L*0.2*MMK;for(let i=1;i<=g.n;i++){const x=Math.round((i-.5)*g.p*MMK);r.push({id:i+'a',x,y:Math.round(dy),dir:-1,lbl:''},{id:i+'b',x,y:Math.round(h-dy),dir:1,lbl:''});}return r;},
+  terms:el=>{const g=tbdG(el),r=[],h=g.L*MMK,dy=g.L*0.2*MMK;for(let i=1;i<=g.n;i++){const x=Math.round((i-.5)*g.p*MMK),uk=tbdUK(el),ss=uk?Math.min(.7,(g.p*MMK-4)/16):Math.min(1,(g.p*MMK-1.5)/16),o=uk?{ss,slot:1}:{ss};/* UK 型：螺絲畫小、一字（Chang） */r.push(Object.assign({id:i+'a',x,y:Math.round(dy),dir:-1,lbl:''},o),Object.assign({id:i+'b',x,y:Math.round(h-dy),dir:1,lbl:''},o));}return r;},
   sw:el=>{const n=+el.props.n||6,r=[];for(let i=1;i<=n;i++)r.push([i+'a',i+'b',1]);return r;},
   draw(el,s){const g=tbdG(el),K=MMK,P=g.p*K,w=g.W*K,h=g.L*K,C=TBDC[tbdC(el)],O=0;let m='';
    for(let i=1;i<=g.n;i++){const x0=O+(i-1)*P;
      m+=`<rect x="${x0+.3}" y="0" width="${P-.6}" height="${h}" rx="1.5" fill="${C.f}" stroke="${C.e}" stroke-width=".9"/>`
       +`<rect x="${x0+P*.18}" y="${h*.36}" width="${P*.64}" height="${h*.28}" rx="1" fill="#f2f2ee" stroke="${C.e}" stroke-width=".5"/>`
       +`<text x="${x0+P/2}" y="${h/2+3}" text-anchor="middle" style="font:700 ${Math.min(8,P*.55)}px var(--font-body);fill:#1d1f21">${esc(tbLbl(el,i))}</text>`
+      +(tbdUK(el)?[h*.2,h*.8].map(cy=>{const q=Math.min(.7,(P-4)/16)*8+1.5;/* 螺絲凹槽：剛好包住小螺絲（Chang：黑框太大） */return `<rect x="${x0+P/2-q}" y="${cy-q}" width="${2*q}" height="${2*q}" rx="1" fill="#1b1d1f" opacity=".45"/>`;}).join('')+`<rect x="${x0+P*.2}" y="1.5" width="${P*.6}" height="${h*.06}" rx=".8" fill="#111"/><rect x="${x0+P*.2}" y="${h-1.5-h*.06}" width="${P*.6}" height="${h*.06}" rx=".8" fill="#111"/>`:'')/* UK：螺絲在凹槽裡、兩端是箱型端子的插線口 */
       +(tbdC(el)==='yg'?`<path d="M${x0+1} ${h*.12}h${P-2}M${x0+1} ${h*.88}h${P-2}" stroke="#2f8a3e" stroke-width="${h*.05}"/>`:'');}
    m+=`<rect x="${O+g.n*P}" y="1" width="${TBDE*K}" height="${h-2}" rx="1" fill="${C.f}" stroke="${C.e}" stroke-width=".6" opacity=".85"/>`;
    const ch=tbdChain(el);if(ch[0]!==el)return m;/* 同一組只在最前面那片標名稱，整組置中 */const cw=ch.reduce((t,e)=>t+tbdG(e).W*K,0);
-   return m+TX(cw/2,-6,esc(el.props.tag)+' <tspan font-size="8">TS35 '+TBD[tbdK(el)].n.replace(/（.*/,'')+'</tspan>','tg olbl',' font-size="11"');}};
+   return m+TX(cw/2,-6,esc(el.props.tag)+' <tspan font-size="8">TS35 '+tbdT(el)[tbdK(el)].n.replace(/（.*/,'')+'</tspan>','tg olbl',' font-size="11"');}};
+/* 加器具清單用：放下去會變成 tbd（props.kind='uk'），這樣才能跟組合式端子片貼在一起、同一組 */
+DEF.tbu=Object.assign({},DEF.tbd,{name:'歐規端子台（UK 型，卡 TS35）'});
 DEF.tbr={name:'軌道式小型端子台（卡 TS15）',g:4,tag:'TB',size:el=>{const g=tbrG(el);return {w:Math.round(g.W*MMK),h:Math.round(g.L*MMK)};},
   terms:el=>{const g=tbrG(el),r=[],h=g.L*MMK,dy=g.L*0.2*MMK;for(let i=1;i<=g.n;i++){const x=Math.round((2+(i-.5)*TBRP)*MMK);r.push({id:i+'a',x,y:Math.round(dy),dir:-1,lbl:''},{id:i+'b',x,y:Math.round(h-dy),dir:1,lbl:''});}return r;},
   sw:el=>{const n=+el.props.n||6,r=[];for(let i=1;i<=n;i++)r.push([i+'a',i+'b',1]);return r;},
@@ -104,5 +118,5 @@ const THB={
  siemens:{st:'iec',m:{'3RU2116':{k:.92,fit:['3RT2015','3RT2016','3RT2017','3RT2018'],h:mkH([[0.11,0.16],[0.14,0.2],[0.18,0.25],[0.22,0.32],[0.28,0.4],[0.35,0.5],[0.45,0.63],[0.55,0.8],[0.7,1],[0.9,1.25],[1.1,1.6],[1.4,2],[1.8,2.5],[2.2,3.2],[2.8,4],[3.5,5],[4.5,6.3],[5.5,8],[7,10],[9,12.5],[11,16]])},'3RU2126':{k:1,fit:['3RT2023','3RT2024','3RT2025','3RT2026','3RT2027','3RT2028'],h:mkH([[1.8,2.5],[2.2,3.2],[2.8,4],[3.5,5],[4.5,6.3],[5.5,8],[7,10],[9,12.5],[11,16],[14,20],[17,22],[20,25],[23,28],[27,32],[30,36],[34,40]])}}},
  omron:{st:'iec',m:{'J7TKN-A':{k:.92,fit:['J7KNA-09','J7KNA-12','J7KNA-18','J7KNA-23'],h:mkH([[0.12,0.18],[0.18,0.27],[0.27,0.4],[0.4,0.6],[0.6,0.9],[0.8,1.2],[1.2,1.8],[1.8,2.7],[2.7,4],[4,6],[5,8],[6,9],[8,11],[10,14],[13,18],[17,23]])}}}};
 
-const THK={'TH-P12':0.92,'TH-P20':1.0,'TH-P20TA':1.1,'TH-P60':1.22,'TH-P60TA':1.22},THK2={'TH-P12':0.86,'TH-P18':0.9};
+const THK={'TH-P12':0.92,'TH-P20':1.0,'TH-P20TA':1.1,'TH-P60':1.22,'TH-P60TA':1.22},THK2={'TH-P12':0.86,'TH-P18':0.9,'TH-P20':1.0,'TH-P20TA':1.1,'TH-P60':1.22,'TH-P60TA':1.22};/* P20 以後的分離式尺寸比例借直插式的（推的） */
 function scOf(el){if(!el||!el.props)return 1;if(el.type==='mc')return mcModel(el).k;if(el.type==='thr')return (THB[thBrand(el)].m[thModel(el)]||{}).k||1;if(el.type==='thr2')return th2Std(el)?(THK2[el.props.model||'TH-P18']||0.9):0.9;return 1;}

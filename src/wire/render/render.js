@@ -67,8 +67,12 @@ function route(a,b,off){return ptsD(autoPts(a,b,off));}
 const AP=new WeakMap();let PROPS_C=null;
 function propsSig(){if(PROPS_C&&PROPS_C.m===M)return PROPS_C.s;const s=JSON.stringify(M.els.map(e=>e.props));PROPS_C={m:M,s};queueMicrotask(()=>{PROPS_C=null;});return s;}
 function wirePts(w){if(w.pts&&w.pts.length)return wirePtsRaw(w);/* 有手動點（含只有一個對折點）就不走快取 */const i=M.wires.indexOf(w);if(i<0)return wirePtsRaw(w);
-  const k=M.els.map(e=>e.id+':'+e.x+','+e.y+','+(e.rot||0)).join(';')+'|'+propsSig()+'|'+JSON.stringify([w.a,w.b,w.sz,w.lug])+'|'+M.wires.slice(0,i).map(x=>x.id+':'+x.a+':'+x.b+(x.pts?JSON.stringify(x.pts):'')).join(',');
-  const c=AP.get(w);if(c&&c.k===k)return c.P&&c.P.map(q=>({...q}));const P=wirePtsRaw(w);AP.set(w,{k,P:P&&P.map(q=>({...q}))});return P;}
+  /* 重畫中：同一條線算過就直接拿；器具位置、前面的線的簽名整次重畫只串一次 */
+  if(RCACHE&&RCACHE.w&&RCACHE.w.has(w)){const P=RCACHE.w.get(w);return P&&P.map(q=>({...q}));}
+  let eS,wS;if(RCACHE){if(RCACHE.eS==null){RCACHE.eS=M.els.map(e=>e.id+':'+e.x+','+e.y+','+(e.rot||0)).join(';')+'|'+propsSig();const pre=[''];M.wires.forEach((x,j)=>pre.push(pre[j]+(j?',':'')+x.id+':'+x.a+':'+x.b+(x.pts?JSON.stringify(x.pts):'')));RCACHE.wS=pre;RCACHE.w=new Map();}eS=RCACHE.eS;wS=RCACHE.wS[i];}
+  else{eS=M.els.map(e=>e.id+':'+e.x+','+e.y+','+(e.rot||0)).join(';')+'|'+propsSig();wS=M.wires.slice(0,i).map(x=>x.id+':'+x.a+':'+x.b+(x.pts?JSON.stringify(x.pts):'')).join(',');}
+  const k=eS+'|'+JSON.stringify([w.a,w.b,w.sz,w.lug])+'|'+wS;
+  const c=AP.get(w);if(c&&c.k===k){if(RCACHE&&RCACHE.w)RCACHE.w.set(w,c.P);return c.P&&c.P.map(q=>({...q}));}const P=wirePtsRaw(w);AP.set(w,{k,P:P&&P.map(q=>({...q}))});if(RCACHE&&RCACHE.w)RCACHE.w.set(w,AP.get(w).P);return P;}
 /* 比自己早接的線走過的段（跟自己同一顆螺絲的那段不算），新線不要疊在上面 */
 function earlierSegs(w){const out=[],i=M.wires.indexOf(w);if(i<=0)return out;M.wires.slice(0,i).forEach(x=>{const P=wirePts(x);if(!P||P.length<2)return;const sh=e=>(x[e][0]===w.a[0]&&x[e][1]===w.a[1])||(x[e][0]===w.b[0]&&x[e][1]===w.b[1]);
   for(let j=0;j<P.length-1;j++){if((j===0&&sh('a'))||(j===P.length-2&&sh('b')))continue;out.push([P[j],P[j+1]]);}});return out;}
@@ -215,12 +219,23 @@ function bundleMap(){if(BUNC)return BUNC;const R=new Map();R.bs=new Map();BUNC=R
 function dispPts(w){return bundleMap().get(w.id)||wirePts(w);}
 function wpath(w){const P=dispPts(w);return P?ptsD(P):'';}
 /* 有端子蓋板的器具：螺絲在蓋板裡面，線從外殼邊緣的縫鑽進去，所以殼裡那段線被蓋板蓋住、畫面上不畫（只看得到螺絲頭）（Chang 2026-12-19「蓋板還是沒有蓋在線上面」） */
-function covTrim(w,P){const cut=(Q,id)=>{const E=byId[id];if(!E||!termCov(E)||Q.length<2)return Q;const z=sizeOf(E),x0=E.x,y0=E.y,x1=E.x+z.w,y1=E.y+z.h,In=q=>q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1;
+function covTrim(w,P){const cut=(Q,id)=>{const E=byId[id];if(!E||!(termCov(E)||termBox(E))||Q.length<2)return Q;const z=sizeOf(E),x0=E.x,y0=E.y,x1=E.x+z.w,y1=E.y+z.h,In=q=>q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1;
   if(!In(Q[0]))return Q;for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1];if(In(b))continue;let t=1;
     if(b.x!==a.x){const tx=((b.x>a.x?x1:x0)-a.x)/(b.x-a.x);if(tx>=0&&tx<t)t=tx;}if(b.y!==a.y){const ty=((b.y>a.y?y1:y0)-a.y)/(b.y-a.y);if(ty>=0&&ty<t)t=ty;}
+    /* 線伸進插線口一點點（Chang：藏到邊緣，但可以延伸進去一點點）：線頭過殼邊緣 4 單位 */const L0=Math.hypot(b.x-a.x,b.y-a.y)||1;t=Math.max(0,t-4/L0);
     return [{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}].concat(Q.slice(i+1));}return Q;};
-  if(w.a[0]===w.b[0])return P;let Q=cut(P,w.a[0]);Q=cut(Q.slice().reverse(),w.b[0]).reverse();return Q;}
-function render(){
+  /* 同一個器具自己兩個端子之間的跨接線也要藏（Chang 2026-12-19）；整條都在殼裡的才不動 */let Q=cut(P,w.a[0]);if(Q.length<2)return P;Q=cut(Q.slice().reverse(),w.b[0]).reverse();return Q;}
+/* 線有沒有出線方向錯、彎在螺絲上、穿過器具：器具和線都沒變就用上次的結果（送電模式每一格都重畫，不用每次重算；Chang 2026-12-19） */
+/* 那一層的內容跟上次一樣就不要重塞（瀏覽器重建幾千個元素很慢） */
+/* 壓接端子層一次重畫只塞一次（以前塞兩次、內容不同，每次都要重建） */let LUGH=null;
+function setH(n,v){if(n.__h===v)return;n.innerHTML=v;n.__h=v;}
+const wSel=id=>!!(sel&&sel.wire===id||multiW.has(id));
+let BADC={sig:null,m:new Map()};
+function modelSig(){return JSON.stringify([M.els.map(e=>[e.id,e.x,e.y,e.rot||0,e.props]),M.wires]);}
+function wireBadC(w){if(!RCACHE)return !!(exitBad(w).length||bendBad(w).length||bodyCross(w));if(RCACHE.ms==null){RCACHE.ms=modelSig();if(BADC.sig!==RCACHE.ms)BADC={sig:RCACHE.ms,m:new Map()};}
+  let v=BADC.m.get(w.id);if(v===undefined){v=!!(exitBad(w).length||bendBad(w).length||bodyCross(w));BADC.m.set(w.id,v);}return v;}
+function render(){if(RCACHE)return render0();RCACHE={t:new Map(),s:new Map()};try{return render0();}finally{RCACHE=null;}}
+function render0(){
   const wc=wireCount(),N=rt.N,run=rt.mode==='run';
   let h='',hit='';
   syncMounts(drag&&drag.kind==='move'?drag.id:null);
@@ -234,22 +249,22 @@ function render(){
     const sk=!SKIN_EX.has(el.type);for(const t of termsOf(el)){const k=KEY(el.id,t.id);let ring='';
       if((wc[k]||0)>2)ring+=`<circle cx="${t.x}" cy="${t.y}" r="10" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="3 2"/>`;
       if(pending&&pending.el===el.id&&pending.t===t.id)ring+=`<circle cx="${t.x}" cy="${t.y}" r="9.5" fill="none" stroke="var(--steel)" stroke-width="2.2"/>`;
-      const tp=termPos(el,t.id);const vis=!covered(el)&&!coveredT(el,t.id),ovis=!coveredT(el,t.id);const blade=el.type==='thr'&&/^L[123]$/.test(t.id);terms+=(t.pin||blade)?ring:(sk?`<rect class="pk" x="${t.x-10}" y="${t.y-10}" width="20" height="20" rx="3"/>`:'')+screw(t,SILVER.has(el.type))+(ovis?'':ring);if(ovis&&!t.pin){if((wc[k]||0)>0){const sv=screw(t,SILVER.has(el.type));scrMap[k]={el,sv,p:tp,low:!!t.low};scr+=sv;}scr+=ring;}else if(!t.pin&&el.type==='mc'&&/^T[123]$/.test(t.id)&&coveredT(el,t.id))scr+=screw(t,SILVER.has(el.type));if(!covered(el)&&!coveredT(el,t.id))hit+=`<circle class="term" data-el="${el.id}" data-t="${esc(t.id)}" cx="${tp.x}" cy="${tp.y}" r="11"><title>${esc(tname({el:el.id,t:t.id}))}</title></circle>`;}
+      const tp=termPos(el,t.id);const vis=!covered(el)&&!coveredT(el,t.id),ovis=!coveredT(el,t.id);const blade=el.type==='thr'&&/^L[123]$/.test(t.id);terms+=(t.pin||blade)?ring:(sk?(q=>`<rect class="pk" x="${t.x-q}" y="${t.y-q}" width="${2*q}" height="${2*q}" rx="${3*(t.ss||1)}"/>`)(10*(t.ss||1)):'')/* 螺絲底下的黑框跟著螺絲大小（Chang：UK 型黑框太大） */+screw(t,SILVER.has(el.type))+(ovis?'':ring);if(ovis&&!t.pin){if((wc[k]||0)>0){const sv=screw(t,SILVER.has(el.type));scrMap[k]={el,sv,p:tp,low:!!t.low};scr+=sv;}scr+=ring;}else if(!t.pin&&el.type==='mc'&&/^T[123]$/.test(t.id)&&coveredT(el,t.id))scr+=screw(t,SILVER.has(el.type));if(!covered(el)&&!coveredT(el,t.id))hit+=`<circle class="term" data-el="${el.id}" data-t="${esc(t.id)}" cx="${tp.x}" cy="${tp.y}" r="11"><title>${esc(tname({el:el.id,t:t.id}))}</title></circle>`;}
     const selc=(sel&&sel.el===el.id)||multi.has(el.id)?`<rect class="selbox" x="-6" y="-6" width="${w+12}" height="${hh+12}" rx="8"/>`:'';
     const op=OPR(el,rt.mode).map(r=>`<rect class="opr" data-op="${el.id}"${r[4]?` data-sub="${r[4]}"`:''} x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="4"/>`).join('');
     if(scr)scrH+=`<g transform="translate(${el.x} ${el.y})"><g transform="${rotT(el)}"><g${devStyle(el)}>${scr}</g></g></g>`;
     h+=`<g transform="translate(${el.x} ${el.y})"><g transform="${rotT(el)}"><g class="dev${sk?' skin':''}" data-el="${el.id}"${devStyle(el)}>${plate(el)}${DEF[el.type].draw(el,S(el.id))}</g>${op}${terms}</g>${selc}${hasCustom(el)?`<text class="nt ont olbl" x="${w}" y="-4" text-anchor="end">自訂腳位</text>`:''}${S(el.id).burnt?`<text class="nt redt olbl" x="0" y="-4" text-anchor="start">${/^mtr/.test(el.type)?'馬達燒毀':'線圈燒毀'}</text>`:S(el.id).weld?'<text class="nt redt olbl" x="0" y="-4" text-anchor="start">主接點熔著</text>':S(el.id).low&&rt.mode==="run"?'<text class="nt redt olbl" x="0" y="-4" text-anchor="start">電壓不對</text>':''}</g>`;if(DRG&&DRG.has(el.id)&&!STRUCT.has(el.type)){hDrag+=h.slice(h0.length)+scrH.slice(sh0);h=h0;scrH=scrH.slice(0,sh0);}else if(pinDev){hTop+=h.slice(h0.length);h=h0;}}
-  gDev.innerHTML=h;gHit.innerHTML=hit;gScr.innerHTML=scrH;let hLD='';{const gl=document.getElementById('gLug');if(gl)gl.innerHTML=lugOrder().map(w=>{const x=lugSvg(w);if(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]))){hLD+=x;return '';}return x;}).join('');}gTop.innerHTML=hTop;gDrag.innerHTML=hDrag+hLD;
+  setH(gDev,h);setH(gHit,hit);setH(gScr,scrH);let hLD='';{const gl=document.getElementById('gLug');if(gl)LUGH=(lugOrder().map(w=>{const x=lugSvg(w);if(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]))){hLD+=x;return '';}return x;}).join(''));}setH(gTop,hTop);setH(gDrag,hDrag+hLD);
   M.wires.forEach(clampBend);
   const XR=railCross();if(rt.xrail!==XR.size){rt.xrail=XR.size;setTimeout(renderHud);}let wh='';const wHtml={};for(const w of M.wires){const d=(()=>{const P=dispPts(w);return P?ptsD(covTrim(w,P)):'';})();if(!d)continue;let col='var(--ink)',cls='',ol='';const p=run&&N?phaseAt(N,KEY(w.a[0],w.a[1])):null;
     if(wireView==='skin'){col=WC[w.c||'k'][1];ol=`<path class="wo" d="${d}"/>`;if(p==='X')cls=' short';}
     else if(run&&N){if(p==='X'){col='var(--short)';cls=' short';}else col=p?phCol(p):'var(--dead)';}
     if(run&&rt.wburn&&rt.wburn.has(w.id)){cls+=' wburn';col='#3b2b22';}else if(run&&rt.whot&&rt.whot.has(w.id))cls+=' whot';
     /* 拖動中（拉線段、移器具、拖線頭）先不報紅：還沒放下，不代表要放在那邊；放開才檢查（Chang 2026-12-19） */
-    if(!(drag&&/^(seg|reend|move|gmove)$/.test(drag.kind))&&(XR.has(w.id)||exitBad(w).length||bendBad(w).length||bodyCross(w))){col='#e5483d';cls+=' xrail';if(ol)ol=ol.replace('class="wo"','class="wo" style="stroke:#ffb4ad"');}
+    if(!(drag&&/^(seg|reend|move|gmove)$/.test(drag.kind))&&(XR.has(w.id)||wireBadC(w))){col='#e5483d';cls+=' xrail';if(ol)ol=ol.replace('class="wo"','class="wo" style="stroke:#ffb4ad"');}
     let hd='';
-    const sw=(SZW[w.sz]||2)+(sel&&sel.wire===w.id?1.4:0);
-    const wi=wh.length;wh+=`<g class="wire${cls}${sel&&sel.wire===w.id?' sel':''}" data-wire="${w.id}">${ol?ol.replace('class="wo"',`class="wo" style="stroke-width:${sw+2.4}"`):''}<path class="wv" d="${d}" stroke="${col}" style="stroke-width:${sw}"/><path class="wh" d="${d}"><title>${esc(tname({el:w.a[0],t:w.a[1]}))} ↔ ${esc(tname({el:w.b[0],t:w.b[1]}))}${w.no?'（線號 '+esc(w.no)+'）':''}</title></path>${hd}</g>`;wHtml[w.id]=wh.slice(wi);}
+    const sw=(SZW[w.sz]||2)+(wSel(w.id)?1.4:0);
+    const wi=wh.length;wh+=`<g class="wire${cls}${wSel(w.id)?' sel':''}" data-wire="${w.id}">${ol?ol.replace('class="wo"',`class="wo" style="stroke-width:${sw+2.4}"`):''}<path class="wv" d="${d}" stroke="${col}" style="stroke-width:${sw}"/><path class="wh" d="${d}"><title>${esc(tname({el:w.a[0],t:w.a[1]}))} ↔ ${esc(tname({el:w.b[0],t:w.b[1]}))}${w.no?'（線號 '+esc(w.no)+'）':''}</title></path>${hd}</g>`;wHtml[w.id]=wh.slice(wi);}
   let noH='';if(showNo&&M.wires.some(w=>w.no)){const TP=[];M.els.forEach(e=>{if(STRUCT&&STRUCT.has&&STRUCT.has(e.type))return;termsOf(e).forEach(t=>{const a=termPos(e,t.id);if(a)TP.push(a);});});const LB=[],seenT=new Set(),SEG=[],PLG=M.els.filter(e=>!(DRG&&DRG.has(e.id))&&e.props&&e.props.host!=null&&byId[e.props.host]&&/^sk/.test(byId[e.props.host].type)).map(e=>{const z=sizeOf(e);return [e.x,e.y,e.x+z.w,e.y+z.h];}),inPlg=c=>PLG.some(r=>c.x>r[0]-2&&c.x<r[2]+2&&c.y>r[1]-2&&c.y<r[3]+2);M.wires.forEach(w=>{const P=wirePts(w);if(P)for(let i=0;i<P.length-1;i++)SEG.push([w,P[i],P[i+1]]);});
     const at=(P,d)=>{for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);if(d<=L)return {x:a.x+(b.x-a.x)/L*d,y:a.y+(b.y-a.y)/L*d,h:Math.abs(b.y-a.y)<Math.abs(b.x-a.x)};d-=L;}return null;};
     const len=P=>{let L=0;for(let i=0;i<P.length-1;i++)L+=Math.hypot(P[i+1].x-P[i].x,P[i+1].y-P[i].y);return L;};
@@ -279,10 +294,10 @@ function render(){
   /* 同一束的線：線芯再畫一次蓋在所有線的外框上面、粗到差不多碰到隔壁那條（只留一條很細的接縫），線跟線中間就不會露出一大條灰縫（Chang 2026-12-19「中間有空隙」） */
   {const B=bundleMap(),OV=[];let ov='';B.bs.forEach((b,id)=>{const w=M.wires.find(x=>x.id===id),Q=B.get(id);if(!w||!Q)return;
       let col=wireView==='skin'?WC[w.c||'k'][1]:null;if(!col)return;const g=wh.indexOf(`data-wire="${id}"`);if(g>=0){const m=wh.slice(g,g+600).match(/class="wv"[^>]*stroke="([^"]+)"/);if(m)col=m[1];}
-      const sw=Math.max((SZW[w.sz]||2)+(sel&&sel.wire===id?1.4:0),b.pw-.5);/* 留一條很細的接縫，看得出是好幾條線 */b.segs.forEach(i=>{const a=Q[i],c=Q[i+1];if(a&&c)OV.push([b.z[i]||0,`<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${c.x.toFixed(1)} ${c.y.toFixed(1)}" stroke="${col}" fill="none" stroke-linecap="butt" style="stroke-width:${sw.toFixed(2)};pointer-events:none"/>`]);});});
+      const sw=Math.max((SZW[w.sz]||2)+(wSel(id)?1.4:0),b.pw-.5);/* 留一條很細的接縫，看得出是好幾條線 */b.segs.forEach(i=>{const a=Q[i],c=Q[i+1];if(a&&c)OV.push([b.z[i]||0,`<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${c.x.toFixed(1)} ${c.y.toFixed(1)}" stroke="${col}" fill="none" stroke-linecap="butt" style="stroke-width:${sw.toFixed(2)};pointer-events:none"/>`]);});});
       /* 疊在同一軌的線：先進這一軌的（左邊／上面先開始的）蓋在上面，後進來的鑽到下面，這一軌看過去一條線完整走完才換下一條；以前照線的編號順序，一段蓋一段看起來被切開（Chang 2026-12-19「圖層切的很奇怪」） */
       OV.sort((p,q)=>p[0]-q[0]).forEach(x=>ov+=x[1]);wh+=ov;}
-  gWire.innerHTML=wh;
+  setH(gWire,wh);
   {let w2='',s2='',dX='',dS='',w4D='';const PW=new Set();const sk=Object.keys(scrMap),lifted=new Map(),WP=[];if(sk.length)for(const w of M.wires){if(!wHtml[w.id])continue;const ka=KEY(w.a[0],w.a[1]),kb=KEY(w.b[0],w.b[1]);const P=dispPts(w);if(!P)continue;
     const E0=P[0],E1=P[P.length-1],atEnd=c=>Math.hypot(c.x-E0.x,c.y-E0.y)<3||Math.hypot(c.x-E1.x,c.y-E1.y)<3;WP.push([w,P,atEnd]);let pass=termHi(byId[w.a[0]],w.a[1])||termHi(byId[w.b[0]],w.b[1]);for(const k of sk){const c=scrMap[k].p,own=k===ka||k===kb||atEnd(c);if(own){const ok=k===ka||atEnd(c)&&Math.hypot(c.x-E0.x,c.y-E0.y)<3?kb:ka;if(scrMap[k].low&&!termsOf(scrMap[k].el).some(t=>t.over)&&String(ok).split(':')[0]===String(k).split(':')[0]&&termLow(ok)===false){pass=true;break;}continue;}for(let i=0;i<P.length-1&&!pass;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let u=L2?((c.x-a.x)*dx+(c.y-a.y)*dy)/L2:0;u=Math.max(0,Math.min(1,u));if(Math.hypot(a.x+u*dx-c.x,a.y+u*dy-c.y)<6)pass=true;}if(pass)break;}
     if(pass&&DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]))){dX+=wHtml[w.id];PW.add(w.id);sk.filter(k=>atEnd(scrMap[k].p)||k===ka||k===kb).forEach(k=>{const q=scrMap[k];if(q)dS+=`<g transform="translate(${q.el.x} ${q.el.y})"><g transform="${rotT(q.el)}"><g${devStyle(q.el)}>${q.sv}</g></g></g>`;});}
@@ -290,19 +305,26 @@ function render(){
   // 被抬上來的螺絲，不能蓋住從它上面經過的其他線：這些線再畫一次在螺絲上面
   let w3='',ci=0;if(lifted.size)for(const [lk,c] of lifted.entries()){let cw='';for(const [w,P,atEnd] of WP){if(atEnd(c)||KEY(w.a[0],w.a[1])===lk||KEY(w.b[0],w.b[1])===lk)continue;let hit=false;for(let i=0;i<P.length-1&&!hit;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let u=L2?((c.x-a.x)*dx+(c.y-a.y)*dy)/L2:0;u=Math.max(0,Math.min(1,u));if(Math.hypot(a.x+u*dx-c.x,a.y+u*dy-c.y)<11)hit=true;}if(hit)cw+=wHtml[w.id];}
     if(cw){ci++;w3+=`<clipPath id="lsc${ci}"><rect x="${c.x-11}" y="${c.y-11}" width="22" height="22"/></clipPath><g clip-path="url(#lsc${ci})">${cw}</g>`;}}
-  gWire2.innerHTML=w2;let pl='';if(PW.size){const gl=document.getElementById('gLug');if(gl)gl.innerHTML=lugOrder().map(w=>PW.has(w.id)||(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0])))?'':lugSvg(w)).join('');lugOrder().forEach(w=>{if(PW.has(w.id)&&!(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]))))pl+=lugSvg(w);});}/* 墊高端子（95/96）的線往下壓過正下方那顆（97/98）：在那顆螺絲上面再畫一次這條線 */
-  let w4='';M.wires.forEach(w=>{if(!wHtml[w.id])return;['a','b'].forEach(e=>{const E=byId[w[e][0]];if(!termHi(E,w[e][1]))return;const T=termsOf(E).find(t=>t.id===w[e][1]),c=termPos(E,T.over);const P=dispPts(w);if(!c||!P)return;
+  setH(gWire2,w2);let pl='';if(PW.size){const gl=document.getElementById('gLug');if(gl)LUGH=(lugOrder().map(w=>PW.has(w.id)||(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0])))?'':lugSvg(w)).join(''));lugOrder().forEach(w=>{if(PW.has(w.id)&&!(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]))))pl+=lugSvg(w);});}{const gl=document.getElementById('gLug');if(gl&&LUGH!=null)setH(gl,LUGH);LUGH=null;}/* 墊高端子（95/96）的線往下壓過正下方那顆（97/98）：在那顆螺絲上面再畫一次這條線 */
+  /* 疊在器具上面的附件（MC 上的輔助接點）：它的線往下經過主體（MC）的端子，是從那些螺絲前面過去，線要畫在螺絲上面（Chang 2026-12-19「圖層」） */
+  const OVC=(E,id)=>{if(termHi(E,id)){const T=termsOf(E).find(t=>t.id===id),c=termPos(E,T.over);return c?[c]:[];}const H=E&&E.type==='aux'&&E.props&&E.props.host!=null&&byId[E.props.host];return H?termsOf(H).map(t=>termPos(H,t.id)).filter(Boolean):[];};
+  let w4='';M.wires.forEach(w=>{if(!wHtml[w.id])return;['a','b'].forEach(e=>{const E=byId[w[e][0]];OVC(E,w[e][1]).forEach(c=>{const P=dispPts(w);if(!c||!P)return;
     const hit=[];for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1];if((i===0&&Math.hypot(A.x-c.x,A.y-c.y)<9)||(i===P.length-2&&Math.hypot(B.x-c.x,B.y-c.y)<9))continue;const dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;let u=L2?((c.x-A.x)*dx+(c.y-A.y)*dy)/L2:0;u=Math.max(0,Math.min(1,u));/* 螺絲座是 ±8 見方，線有粗細：擦過邊也算壓過 */if(Math.hypot(A.x+u*dx-c.x,A.y+u*dy-c.y)<8+(SZW[w.sz]||2)/2+.5)hit.push(i);}
     if(hit.length){ci++;const ex=(c.dx||0)*42,ey=(c.dy||0)*42,rx=Math.min(c.x-13,c.x+ex-13),ry=Math.min(c.y-13,c.y+ey-13);
       /* 只重畫「從下層螺絲上面經過」的那幾段，這條線自己插進下層螺絲的那段不重畫（不用挖洞，挖洞會連經過的線一起挖掉） */
       const dH=hit.map(k=>`M${P[k].x} ${P[k].y}L${P[k+1].x} ${P[k+1].y}`).join(''),hs=wHtml[w.id].replace(/ d="[^"]*"/g,` d="${dH}"`).replace(/<title>[\s\S]*?<\/title>/g,'');
-      const dr=DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]));(dr?(x=>w4D+=x):(x=>w4+=x))(`<clipPath id="lsc${ci}"><rect x="${rx}" y="${ry}" width="${26+Math.abs(ex)}" height="${26+Math.abs(ey)}"/></clipPath><g clip-path="url(#lsc${ci})" pointer-events="none">${hs}</g>`);}});});
-  gScr2.innerHTML=s2+pl+w3+w4;/* 拖動中：被拖的器具畫在最上層，墊高端子的線也要跟著畫在它上面，不然會被本體蓋住 */if(DRG&&(dX||w4D))gDrag.innerHTML=hDrag+dX+hLD+dS+w4D;}
+      const dr=DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]));(dr?(x=>w4D+=x):(x=>w4+=x))(`<clipPath id="lsc${ci}"><rect x="${rx}" y="${ry}" width="${26+Math.abs(ex)}" height="${26+Math.abs(ey)}"/></clipPath><g clip-path="url(#lsc${ci})" pointer-events="none">${hs}</g>`);}});});});
+  setH(gScr2,s2+pl+w3+w4);/* 拖動中：被拖的器具畫在最上層，墊高端子的線也要跟著畫在它上面，不然會被本體蓋住 */if(DRG&&(dX||w4D))setH(gDrag,hDrag+dX+hLD+dS+w4D);}
   let ov=M.els.filter(e=>e.type==='duct'&&e.props.cover).map(ductCover).join('')+noH;
   M.els.forEach(a=>{if(a.type!=='mc'||a.props.mi==null)return;const b=byId[a.props.mi];if(!b||b.props.mi!==a.id||a.id>b.id)return;const za=sizeOf(a),zb=sizeOf(b),ya=a.y+za.h*0.55,yb=b.y+zb.h*0.55,l=a.x<b.x?a:b,r=l===a?b:a,zl=l===a?za:zb,y=(ya+yb)/2,x1=l.x+zl.w,x2=r.x,xm=(x1+x2)/2;
     const gp=x2-x1;if(gp>=MIGAP-6&&gp<=MIGAP+6&&Math.abs(l.y-r.y)<4){const hh=Math.min(za.h,zb.h),uy=l.y+hh*0.2,uh=hh*0.74,ux=x1-1,uw=gp+2,mx=ux+uw/2;let rib='';for(let k=0;k<6;k++)rib+=`M${ux+2} ${uy+14+k*6}H${ux+uw-2}`;
       ov+=`<g pointer-events="none"><rect x="${ux}" y="${uy}" width="${uw}" height="${uh}" rx="2" fill="#151719" stroke="#000" stroke-width="1"/><path d="${rib}" stroke="#2c3034" stroke-width="1.2"/><rect x="${mx-2}" y="${uy+uh*0.45}" width="4" height="${uh*0.22}" rx="1" fill="#3a3f44"/><circle cx="${mx}" cy="${uy+uh-8}" r="1.8" fill="#3a3f44"/></g>`;}
     else ov+=`<g pointer-events="none"><path d="M${x1} ${y}H${x2}" stroke="var(--steel)" stroke-width="2" stroke-dasharray="6 4"/><path d="M${xm-7} ${y-7}h14l-7 12z" fill="var(--board)" stroke="var(--steel)" stroke-width="1.6"/><text x="${xm}" y="${y-12}" text-anchor="middle" style="font:500 10px var(--font-body);fill:var(--steel)">機械互鎖</text></g>`;});
+  OVBASE=ov;setH(gOver,ov+ovDyn());
+}
+/* 疊加層會跟著滑鼠變的部分（拉線預覽、游標停的端子、框選框…）：拉線時只重畫這層，不用整張重畫（Chang 2026-12-19：拉線會卡） */
+let OVBASE='',ovDirty=false;
+function ovDyn(){let ov='';
   if(pinOpen&&pinSelT&&sel&&sel.el===pinSelEl&&byId[pinSelEl]&&rt.mode==='edit'){const a=termPos(byId[pinSelEl],pinSelT);if(a)ov+=`<circle cx="${a.x}" cy="${a.y}" r="13" fill="none" stroke="var(--on)" stroke-width="3" pointer-events="none"/>`;}
   {const nk=pending?KEY(pending.el,pending.t):null;if(nk){const S2=wireNet(nk);rt.netN=S2.size;S2.forEach(k=>{const [id,t]=k.split(':');const el=byId[+id];if(!el)return;const a=termPos(el,t);if(a)ov+=`<circle cx="${a.x}" cy="${a.y}" r="12" fill="var(--steel)" fill-opacity=".15" stroke="var(--steel)" stroke-width="1.6" stroke-dasharray="3 2" pointer-events="none"/>`;});}else rt.netN=0;}
   if(hoverT&&byId[hoverT.el]){const a=termPos(byId[hoverT.el],hoverT.t);if(a)ov+=`<circle cx="${a.x}" cy="${a.y}" r="11" fill="none" stroke="var(--steel)" stroke-width="2" pointer-events="none"/>`;}
@@ -314,6 +336,6 @@ function render(){
   if(drag&&drag.kind==='seg'&&drag.guide)ov+=guideSvg([drag.guide]);
   if(rt.meter)rt.probes.forEach((p,i)=>{if(!p||!byId[p[0]])return;const a=termPos(byId[p[0]],p[1]);if(!a)return;const c=i?'var(--ink)':'var(--red)';
     ov+=`<g pointer-events="none" transform="translate(${a.x} ${a.y})"><circle r="10" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M7 -7L24 -24" stroke="${c}" stroke-width="3" stroke-linecap="round"/><text x="27" y="-26" font-size="11" font-weight="700" fill="${c}" font-family="JetBrains Mono,monospace">${i?'COM':'+'}</text></g>`;});
-  gOver.innerHTML=ov;
-}
+  return ov;}
+function renderOver(){if(RCACHE){setH(gOver,OVBASE+ovDyn());return;}RCACHE={t:new Map(),s:new Map()};try{setH(gOver,OVBASE+ovDyn());}finally{RCACHE=null;}}
 

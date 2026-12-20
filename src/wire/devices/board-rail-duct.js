@@ -52,7 +52,8 @@ DEF.duct={name:'線槽',g:9,tag:'WD',size:el=>({w:+(el&&el.props&&el.props.len)|
 PAL.unshift(['器具板、軌道與線槽',['board','opanel','rail','srail','duct']]);
 let holeMode=null;
 /* 器具板鎖定時，板子上的東西（含軌道、底座上的器具）全部一起鎖住 */
-function lockSet(){const S=new Set();M.els.forEach(b=>{if(isBoard(b)&&b.props.locked){S.add(b.id);structKids(b).forEach(id=>S.add(id));}});return S;}
+function lockSet(){const S=new Set();M.els.forEach(b=>{if(isBoard(b)&&b.props.locked){S.add(b.id);structKids(b).forEach(id=>S.add(id));}
+  /* 固定座鎖緊：它和夾住的那組端子台都不能動（Chang 2026-12-19） */if(b.type==='tbs'&&b.props.locked)tbAsm(b).forEach(x=>S.add(x.id));if(b.type==='tb'&&b.props.locked)S.add(b.id);});return S;}
 function structKids(el){const z=sizeOf(el),ids=new Set();
   if(isRail(el))M.els.forEach(e=>{if(e.props&&e.props.rail===el.id)ids.add(e.id);});
   else M.els.forEach(e=>{if(e===el||isBoard(e))return;const q=sizeOf(e);if((e.props&&e.props.panel===el.id)||(e.x>=el.x-1&&e.y>=el.y-1&&e.x+q.w<=el.x+z.w+1&&e.y+q.h<=el.y+z.h+1))ids.add(e.id);});
@@ -63,13 +64,19 @@ function railPos(el,r,x,y){const z=sizeOf(el),rz=sizeOf(r);
   return {x:Math.round(r.x+rz.w/2-z.w/2),y:Math.max(r.y,Math.min(r.y+rz.h-z.h,y))};}
 /* 固定式端子台（TB 系列）是鎖螺絲的，不能卡軌；軌道式小型端子台只能卡 TS15；TS15 只能裝它和接地排 */
 const railFits=(el,r)=>(el.type==='tbd'||el.type==='tbs')?railT(r).mm>=35:el.type==='tbr'?railT(r).mm<20:(el.type==='pe'||railT(r).mm>=35);
-/* 組合式端子台／固定座：拖到別的端子片或固定座旁邊（同一條軌道、空隙 45 以內）就自動貼齊（Chang 2026-12-19） */
-function tbSnap(el){if(!el||!/^(tbd|tbs)$/.test(el.type))return false;const rl=el.props.rail,R=rl!=null?byId[rl]:null,V=R?railV(R):false;
-  const z=sizeOf(el),a0=V?el.y:el.x,a1=a0+(V?z.h:z.w),c=V?el.x+z.w/2:el.y+z.h/2;let best=null,bd=46,cc=null;
-  M.els.forEach(o=>{if(o===el||!/^(tbd|tbs)$/.test(o.type)||(o.props.rail??null)!==(rl??null))return;const q=sizeOf(o),b0=V?o.y:o.x,b1=b0+(V?q.h:q.w),oc=V?o.x+q.w/2:o.y+q.h/2;
-    if(Math.abs(oc-c)>40)return;const g1=b0-a1,g2=a0-b1;/* g1：el 在 o 前面；g2：el 在 o 後面 */
-    if(g1>-8&&g1<bd){bd=Math.abs(g1);best=b0-(a1-a0);cc=oc;}if(g2>-8&&g2<bd){bd=Math.abs(g2);best=b1;cc=oc;}});
-  if(best==null)return false;/* 兩個方向都對齊：順著軌道貼緊、跨軌道方向中心對齊 */if(V){el.y=best;el.x=Math.round(cc-z.w/2);}else{el.x=best;el.y=Math.round(cc-z.h/2);}return true;}
+/* 組合式端子台整組（Chang 2026-12-19）：端子片拖到別的端子片或固定座旁邊（同一條軌道、空隙 45 以內）就整組一起貼過去；
+   固定座自己不會去吸端子台（拖固定座就只動固定座）。 */
+function tbAsm(el){if(!el)return [];const S=new Set();const add=ch=>ch.forEach(x=>S.add(x));
+  if(el.type==='tbd')add(tbdChain(el));else if(el.type==='tbs'){S.add(el);M.els.forEach(o=>{if(o.type==='tbd'&&tbTouch(el,o))add(tbdChain(o));});}else return [el];
+  const ch=[...S].filter(x=>x.type==='tbd');M.els.forEach(o=>{if(o.type==='tbs'&&!S.has(o)&&ch.some(x=>tbTouch(o,x)))S.add(o);});return [...S];}
+/* 固定座拖到端子旁邊也會自己貼齊（只動固定座，不會拉動端子台；Chang：縫隙太大要貼齊） */
+function tbSnap(el){if(!el||!/^(tbd|tbs)$/.test(el.type))return false;const A=el.type==='tbs'?[el]:tbAsm(el),AS=new Set(A),rl=el.props.rail,R=rl!=null?byId[rl]:null,V=R?railV(R):false;
+  let a0=1e9,a1=-1e9;A.forEach(x=>{const q=sizeOf(x),b=V?x.y:x.x;a0=Math.min(a0,b);a1=Math.max(a1,b+(V?q.h:q.w));});
+  const z=sizeOf(el),c=V?el.x+z.w/2:el.y+z.h/2;let best=null,bd=46,cc=null;
+  M.els.forEach(o=>{if(AS.has(o)||!/^(tbd|tbs)$/.test(o.type)||(o.props.rail??null)!==(rl??null))return;const q=sizeOf(o),b0=V?o.y:o.x,b1=b0+(V?q.h:q.w),oc=V?o.x+q.w/2:o.y+q.h/2;
+    if(Math.abs(oc-c)>40)return;const g1=b0-a1,g2=a0-b1;
+    if(g1>-8&&Math.abs(g1)<bd){bd=Math.abs(g1);best=g1;cc=oc;}if(g2>-8&&Math.abs(g2)<bd){bd=Math.abs(g2);best=-g2;cc=oc;}});
+  if(best==null)return false;/* 整組平移：順著軌道貼緊、跨軌道方向中心對齊 */const dc=Math.round(cc-c);A.forEach(x=>{if(V){x.y+=best;x.x+=dc;}else{x.x+=best;x.y+=dc;}});return true;}
 /* 同一組端子台：同一條軌道（或都沒卡軌）上、組合式端子片一片貼一片、中間沒有固定座隔開＝同一組（Chang 2026-12-19）。
    同一組共用一個名稱（最前面那片的），端子編號接著排下去，名稱整組只標一次（標在最前面那片上、整組置中） */
 function tbAx(el){const rl=el.props.rail,R=rl!=null?byId[rl]:null;return R&&railV(R)?'y':'x';}
@@ -101,12 +108,17 @@ function holeClick(pn,lx,ly){const H=pn.props.holes=pn.props.holes||[];const i=H
   if(i>=0){if(M.els.some(o=>o.props&&o.props.panel===pn.id&&o.props.hole===i)){toast('這個洞已經裝了東西，先把它移走',true);return;}H.splice(i,1);M.els.forEach(o=>{if(o.props&&o.props.panel===pn.id&&o.props.hole>i)o.props.hole--;});commit();toast('已補掉這個洞');return;}
   let x=Math.round(lx/5)*5,y=Math.round(ly/5)*5;const z=baseSize(pn);{let bx=28,by=28;H.forEach(q=>{if(Math.abs(q.x-lx)<bx){bx=Math.abs(q.x-lx);x=q.x;}if(Math.abs(q.y-ly)<by){by=Math.abs(q.y-ly);y=q.y;}});if(bx>=28&&Math.abs(lx-z.w/2)<28)x=Math.round(z.w/2);}const D=+(pn.props.hd||22),hr=D*1.4;if(y<44+hr||y>z.h-hr-12||x<hr+12||x>z.w-hr-12){toast('太靠邊了，洞開不下',true);return;}
   if(H.some(q=>Math.hypot(q.x-x,q.y-y)<hr+(q.d||22)*1.4+40)){toast('跟旁邊的洞太近了',true);return;}H.push({x,y,d:D});commit();toast(`開了一個洞（共 ${H.length} 個）`);}
-function holeGrid(pn){const p=pn.props,H=p.holes=p.holes||[],z=baseSize(pn),D=+(p.hd||22),hr=D*1.4,r=p.gr||4,c=p.gc||2,g=(p.gs||70)*2.8;
+/* 洞整組移動 dx、dy（mm）：裝在洞上的器具跟著走；超出板子就不動 */
+function holeShift(pn,dx,dy){const p=pn.props,H=p.holes||[];if(!H.length){p.gox=(+p.gox||0)+dx;p.goy=(+p.goy||0)+dy;commit();refreshPanels();return;}
+  const z=baseSize(pn),ox=dx*2.8,oy=dy*2.8;if(H.some(q=>{const hr=(q.d||22)*1.4,x=q.x+ox,y=q.y+oy;return x-hr<12||x+hr>z.w-12||y-hr<44||y+hr>z.h-12;})){toast('再移洞就會超出操作板',true);return;}
+  H.forEach(q=>{q.x=Math.round(q.x+ox);q.y=Math.round(q.y+oy);});p.gox=(+p.gox||0)+dx;p.goy=(+p.goy||0)+dy;panelSync();commit();dirty=true;refreshPanels();}
+function holeGrid(pn){const p=pn.props,H=p.holes=p.holes||[],z=baseSize(pn),D=+(p.hd||22),hr=D*1.4,r=p.gr||4,c=p.gc||2,gx=(p.gsx||p.gs||70)*2.8,gy=(p.gsy||p.gs||70)*2.8;/* 間距分左右 gsx、上下 gsy（Chang 2026-12-19）；舊檔只有 gs 就兩個一樣 */
   if(M.els.some(o=>o.props&&o.props.panel===pn.id)){toast('洞上還裝著器具，先把它們移走再重新排列',true);return;}
-  const W=(c-1)*g,Hh=(r-1)*g,top=44+hr,bot=z.h-hr-12,lft=hr+12,rgt=z.w-hr-12;
+  const W=(c-1)*gx,Hh=(r-1)*gy,top=44+hr,bot=z.h-hr-12,lft=hr+12,rgt=z.w-hr-12;
   if(W>rgt-lft||Hh>bot-top){toast(`操作板放不下 ${r}×${c}，把間距或列／行數調小`,true);return;}
-  const x0=Math.round((lft+rgt-W)/2),y0=Math.round((top+bot-Hh)/2);H.length=0;
-  for(let i=0;i<r;i++)for(let j=0;j<c;j++)H.push({x:Math.round(x0+j*g),y:Math.round(y0+i*g),d:D});commit();refreshPanels();toast(`已開 ${r}×${c} 共 ${r*c} 個洞`);}
+  /* 偏移（mm）：洞整組往旁邊移，旁邊才放得下端子台（Chang 2026-12-19） */let x0=Math.round((lft+rgt-W)/2+(+p.gox||0)*2.8),y0=Math.round((top+bot-Hh)/2+(+p.goy||0)*2.8);
+  if(x0<lft||x0+W>rgt||y0<top||y0+Hh>bot){toast('偏移太多，洞會開到板子邊緣外，已經移回置中',true);p.gox=0;p.goy=0;x0=Math.round((lft+rgt-W)/2);y0=Math.round((top+bot-Hh)/2);}H.length=0;
+  for(let i=0;i<r;i++)for(let j=0;j<c;j++)H.push({x:Math.round(x0+j*gx),y:Math.round(y0+i*gy),d:D});commit();refreshPanels();toast(`已開 ${r}×${c} 共 ${r*c} 個洞`);}
 /* 線跨越軌道：線從軌道一側進到軌道範圍、再從另一側出去才算。
    從軌道上器具的端子出發（起點就在軌道範圍內）、或沿著軌道走再從同一側出去都不算 */
 function railXing(P,x1,x2,y1,y2){const inR=q=>q.x>x1&&q.x<x2&&q.y>y1&&q.y<y2;let st=inR(P[0])?'I':null;

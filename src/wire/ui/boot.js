@@ -74,7 +74,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;frameN++;
   if(rt.mode==='run'){if(!rt.paused)solve(dt);dirty=true;if(frameN%6===0){renderStat();renderHud();const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}}
   else if(rt.meter&&dirty){const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}
   if(statDirty&&rt.mode!=='run'){renderStat();statDirty=false;}
-  if(dirty){render();dirty=false;}
+  if(dirty){render();dirty=false;ovDirty=false;}else if(ovDirty){renderOver();ovDirty=false;}
   requestAnimationFrame(frame);}
 
 /* boot */
