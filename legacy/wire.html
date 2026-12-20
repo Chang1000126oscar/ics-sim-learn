@@ -3583,14 +3583,14 @@ function LSYMJ(kind,tag){
       s+=L(-13,y,13,y,1.9);
       if(deco==='pb')s+=L(0,y,0,-19,1.4);
       else if(deco==='tm')s+=P(`M-5 ${y}L0 ${y+o*9}L5 ${y}`,1.6);
-      else if(deco==='to')s+=P(`M-5 ${y+o*9}L0 ${y}L5 ${y+o*9}`,1.6);
+      else if(deco==='to')s+=P(`M-5 ${y+o*9}L0 ${y}L5 ${y+o*9}Z`,1.6);
       else s+=P(`M0 ${y}L4 ${y+o*4}L0 ${y+o*8}L-4 ${y+o*4}Z`,1.3);}
     else if(deco==='th'){/* 積熱（照 Chang 的圖）：b＝小圓下面一根貼著的槓、中間一個 ×；a＝從左邊小圓斜上去的可動片、上面畫一個 × */
-      const X=(x,y,r)=>L(x-r,y-r*0.8,x+r,y+r*0.8,1.5)+L(x+r*0.5,y-r,x-r*0.5,y+r,1.5);
-      if(base==='b')s+=L(-12,2.8,12,2.8,1.9)+X(0,2.8,5);else s+=L(-10,-2.6,13,-12,1.9)+X(1,-7,5.5);}
+      const X=(x,y,r)=>L(x-r,y-r,x+r,y+r,1.4)+L(x+r,y-r,x-r,y+r,1.4);
+      if(base==='b')s+=L(-12,2.8,12,2.8,1.9)+X(0,2.8,3.4);else s+=L(-10,-2.6,13,-12,1.9)+X(1.5,-7.6,3.4);}
     else{if(base==='a')s+=L(-10,-2.6,10,-11,2.2);else s+=L(-10,-2.6,12.5,3.5,2.2);}
   }else if(base==='coil'){s+=L(-30,0,-13,0)+L(13,0,30,0)+`<circle cx="0" cy="0" r="13" stroke-width="1.6" class="lsf"/>`+T(tag);}
-  else if(base==='heat'){s+=L(-30,0,-14,0)+L(14,0,30,0)+P('M-14 0C-14 -9 -5 -9 -5 0S4 9 4 0S13 -9 13 0',1.6);}
+  else if(base==='heat'){/* 主電路的熱元件：線上一個方形凸起（學校主電路的畫法） */s+=P('M-30 0H-7V-9H7V0H30',1.6);}
   else if(base==='lamp'||base==='bz'){s+=L(-30,0,-11,0)+L(11,0,30,0)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf"/>`;
     [45,135,225,315].forEach(a=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);s+=L((c*13).toFixed(1),(q*13).toFixed(1),(c*18).toFixed(1),(q*18).toFixed(1),1.2);});
     s+=T(tag||(base==='bz'?'BZ':''));}
@@ -3608,6 +3608,9 @@ function LSYM(kind,tag,std){
 function LPIN(o){const ty=(typeof PLUG!=='undefined'&&PLUG[o.type])||o.type,d=DEF[ty];if(!d)return '';const el={id:0,type:ty,props:defaultProps(ty)};
   const ts=d.terms(el),z=d.size(el),role={};(o.coil||[]).forEach(t=>role[t]='c');(o.g||[]).forEach(([c,a,b])=>{role[c]='m';if(a)role[a]='a';if(b)role[b]='b';});
   let h=`<rect x="2" y="2" width="${z.w-4}" height="${z.h-4}" rx="10" class="lpbase"/><circle cx="${z.w/2}" cy="${z.h/2}" r="${Math.min(z.w,z.h)*.16}" class="lpk"/>`;
+  if(o.links){const P2={};ts.forEach(t=>P2[t.id]=t);(o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;
+    if(b2&&P2[b2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk"/>`;
+    if(a2&&P2[a2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[a2].x}" y2="${P2[a2].y}" class="lplk dash"/>`;});}
   ts.forEach(t=>{const r=role[t.id]||'n';h+=`<circle cx="${t.x}" cy="${t.y}" r="12" class="lp${r}"/><text x="${t.x}" y="${t.y}" class="lpt">${t.id}</text>`;});
   const lg=[(o.coil?`<span class="lgc">線圈 ${o.coil.join('-')}</span>`:'')].concat((o.g||[]).map(([c,a,b])=>`<span><i class="lgm">${c} 共點</i>${a?` <i class="lga">${c}-${a} ${o.an||'a'}</i>`:''}${b?` <i class="lgb">${c}-${b} ${o.bn||'b'}</i>`:''}</span>`)).join('');
   return `<div class="lpin"><svg viewBox="-12 -12 ${z.w+24} ${z.h+24}" aria-hidden="true">${h}</svg><div class="lpl"><b>${o.name||''}</b>${lg}</div></div>`;}
@@ -3633,6 +3636,7 @@ const LCOURSE=[
    {title:'積熱電驛 TH-RY',syms:[['heat','TH-RY'],['th-b','TH-RY'],['th-a','TH-RY']],
     html:`<p><b>熱元件</b>串在主電路，馬達電流太大、太久就會發熱跳脫。</p>
 <p>跳脫時接點動作：<b>95-96（b 接點）斷開</b>、<b>97-98（a 接點）接通</b>。</p>
+<p><b>熱元件</b>（主電路）日規畫成線上一個方形凸起，三相的用虛線連起來。</p>
 <p>熱動作的記號：歐規是接點上面的方波形；日規是接點上畫一個 <b>×</b>（b 接點是下面一根貼著的槓加 ×，a 接點是斜上去的可動片加 ×）。</p>
 <p class="ln">常見用法：95-96 串在控制電路讓它停機，97-98 接過載警報（燈或蜂鳴器）。</p>`},
    {title:'電驛 R、計時器 T',syms:[['coil','R'],['coil','T'],['tm-a','T'],['tm-b','T'],['to-a','T'],['to-b','T']],
@@ -3670,6 +3674,10 @@ const LCOURSE=[
     html:`<p><b>線圈 2-7</b>。有兩組接點，每組一個共點：</p>
 <p>8 共點：<b>8-6 a 接點</b>、<b>8-5 b 接點</b><br>1 共點：<b>1-3 a 接點</b>、<b>1-4 b 接點</b></p>
 <p class="ln">線圈通電，兩組一起動作：a 接通、b 斷開。</p>`},
+   {title:'8P 的記法',pins:[{type:'ry8',name:'8P 記法',coil:['2','7'],g:[['8','6','5'],['1','3','4']],links:1}],
+    html:`<ol class="lsteps"><li>下面<b>左右兩隻（7、2）</b>一定是<b>線圈</b>。</li><li>下面<b>中間兩隻（8、1）</b>是<b>共點</b>。</li>
+<li>從中間拆成左右兩半，就是<b>兩組</b>接點。</li><li>共點<b>正上面</b>那隻是 <b>b</b>（8→5、1→4，實線）；<b>旁邊</b>那隻是 <b>a</b>（8→6、1→3，虛線）。</li></ol>
+<p class="ln">這樣就背起來了。計時器、閃爍電驛的線圈也是 2-7、共點是 8。</p>`},
    {title:'限時電驛 T（ON DELAY）',pins:[{type:'tmr',name:'限時電驛（ON DELAY）',coil:['2','7'],g:[['8','6','5']],an:'限時 a',bn:'限時 b'}],
     html:`<p><b>線圈 2-7</b>。線圈通電後開始計時，<b>時間到了接點才動作</b>；線圈斷電，接點馬上復歸。</p>
 <p>8 共點：<b>8-6 限時 a 接點</b>、<b>8-5 限時 b 接點</b></p>`},
@@ -4328,6 +4336,8 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lsyms.two .lsrow{flex-wrap:nowrap}
 .lsyms.two figure{flex:1 1 0;min-width:0;max-width:130px}
 .lsyms.two .lsym{width:100%!important;height:auto!important;aspect-ratio:72/62}
+.lpin .lplk{stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.lpin .lplk.dash{stroke-dasharray:9 8}
 </style>
 
 <style>#app{padding-left:8px!important;padding-right:8px!important;padding-block:8px!important}</style>

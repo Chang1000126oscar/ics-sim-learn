@@ -138,3 +138,5 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lsyms.two .lsrow{flex-wrap:nowrap}
 .lsyms.two figure{flex:1 1 0;min-width:0;max-width:130px}
 .lsyms.two .lsym{width:100%!important;height:auto!important;aspect-ratio:72/62}
+.lpin .lplk{stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.lpin .lplk.dash{stroke-dasharray:9 8}
