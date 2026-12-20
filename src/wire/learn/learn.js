@@ -43,7 +43,7 @@ function lrnMark(){const g=lrnLayer();let h='';const q=lrnQ();
     if(LRN.hint>=2){lrnAnsEls(q).forEach(([el,an])=>{const z=sizeOf(el);h+=`<rect class="lrnbox" x="${el.x-8}" y="${el.y-8}" width="${z.w+16}" height="${z.h+16}" rx="8"/>`;
       if(LRN.hint>=3)an.t.forEach(t=>{const p=termPos(el,t);h+=`<circle class="lrnhint" cx="${p.x}" cy="${p.y}" r="13"/>`;});});}
     LRN.picks.forEach(pk=>{const el=byId[pk.el];if(!el)return;const p=termPos(el,pk.t);h+=`<circle class="lrnpick ${LRN.msg?LRN.msg.ok?'ok':'bad':''}" cx="${p.x}" cy="${p.y}" r="12"/>`;});}
-  const A=LRN.an;if(LRN.sbx&&A&&A.i>0){const w=M.wires[A.i-1];if(w)[w.a,w.b].forEach(([id,t])=>{const el=byId[id];if(!el)return;const p=termPos(el,t);h+=`<circle class="lrnnew" cx="${p.x}" cy="${p.y}" r="13"/>`;});}
+  const A=LRN.an;if(LRN.sbx&&A&&A.i>0){const w=M.wires[(A.pre||[]).length+A.i-1];if(w)[w.a,w.b].forEach(([id,t])=>{const el=byId[id];if(!el)return;const p=termPos(el,t);h+=`<circle class="lrnnew" cx="${p.x}" cy="${p.y}" r="13"/>`;});}
   g.innerHTML=h;}
 /* 插在底座上的器具：端子在底座上；教學板的空底座用 lrnAs 標示要插什麼 */
 function lrnDev(el){if(!el)return el;if(el.props&&el.props.lrnAs)return {id:el.id,type:el.props.lrnAs,props:{tag:el.props.tag}};const k=M.els.find(e=>e.props&&e.props.host===el.id&&e.props.plug&&PLUG[e.type]===el.type);return k||el;}
@@ -100,7 +100,7 @@ function lrnMkQs(P){return lrnShuf(P.qs).map(q=>{if(q.type!=='choice'||q.fix)ret
 function lrnQs(c){c=c||lrnCur();if(!c||!c.x.s.prac)return [];if(!LRN.qs||LRN.qsKey!==LRN.sec){LRN.qs=lrnMkQs(c.x.s.prac);LRN.qsKey=LRN.sec;}return LRN.qs;}
 function lrnQ(){const c=lrnCur();if(!c||c.cur.k!=='prac')return null;return lrnQs(c)[LRN.qi]||null;}
 function lrnBoardOf(c){if(c.cur.k==='prac')return c.x.s.prac.board?{key:'p'+LRN.sec,fn:c.x.s.prac.board,kind:'prac'}:null;const p=c.page;
-  if(p&&p.anim)return {key:'a'+LRN.sec+'.'+c.cur.i,fn:()=>Object.assign(p.anim.model(),{wires:[]}),kind:'anim'};
+  if(p&&p.anim)return {key:'a'+LRN.sec+'.'+c.cur.i,fn:()=>{const m=p.anim.model();return Object.assign(m,{wires:m.wires.slice(0,m.base||0)});},kind:'anim'};/* base：盤面原本就接好的線（門上、電源），一開始就在 */
   if(p&&p.build)return {key:'b'+LRN.sec+'.'+c.cur.i,fn:p.build.board,kind:'build'};return null;}
 function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,sec));const st=lrnSteps(L[sec].s);
   if(step<0&&sec>0){sec--;step=lrnSteps(L[sec].s).length-1;}else if(step>=st.length){if(sec<L.length-1){sec++;step=0;}else step=st.length-1;}
@@ -111,7 +111,7 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(c.cur.k==='prac'&&LRN.bkey!=='p'+sec){LRN.qs=null;LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;}
   if(bd&&bd.key!==LRN.bkey){const kept=LRN.keep[bd.key];lrnEnterBoard(kept?()=>JSON.parse(kept):bd.fn,bd.kind);LRN.bkey=bd.key;}
   if(!bd)lrnLeaveBoard();
-  if(bd&&bd.kind==='anim'){const p=c.page;LRN.an={all:JSON.parse(JSON.stringify(p.anim.model().wires)),i:0,play:false,t:null,cap:p.anim.cap||{},spd:1};}
+  if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1};}}
   if(!LRN_ONLY)try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
   lrnMark();lrnRender();if(LRN.bkey){try{fit();}catch(e){}dirty=true;}}
 /* 這一步做完了沒（教學版：做完才能往下） */
@@ -126,7 +126,7 @@ function lrnNextQ(){const c=lrnCur(),n=lrnQs(c).length;LRN.picks=[];LRN.hint=0;L
 
 /* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
 function lrnAnimSet(i){const A=LRN.an;if(!A)return;A.i=Math.max(0,Math.min(A.all.length,i));
-  M.wires=A.all.slice(0,A.i).map(w=>JSON.parse(JSON.stringify(w)));M.wires.forEach(w=>{try{lugAuto(w);}catch(e){}});dirty=true;lrnMark();lrnRender();}
+  M.wires=(A.pre||[]).concat(A.all.slice(0,A.i)).map(w=>JSON.parse(JSON.stringify(w)));M.wires.forEach(w=>{try{lugAuto(w);}catch(e){}});dirty=true;lrnMark();lrnRender();}
 function lrnAnimStop(){const A=LRN.an;if(A&&A.t){clearInterval(A.t);A.t=null;}if(A)A.play=false;}
 function lrnAnimPlay(){const A=LRN.an;if(!A)return;if(A.play){lrnAnimStop();lrnRender();return;}if(A.i>=A.all.length)lrnAnimSet(0);
   A.play=true;A.t=setInterval(()=>{if(A.i>=A.all.length){lrnAnimStop();lrnRender();return;}lrnAnimSet(A.i+1);},1400/A.spd);lrnRender();}

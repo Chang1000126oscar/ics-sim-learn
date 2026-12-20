@@ -120,17 +120,24 @@ LCOURSE.push(
     {type:'choice',q:'如果 FR 的時間比 T1 短，會發生什麼事？',opts:['PL2 永遠不會亮','PL1 不會亮','MC1 不會動','沒有影響'],ans:0,why:'T1 還沒計時到，FR 就換邊了，T1 斷電復歸，PL2 沒機會亮。'}]}}]},
  {id:'3',title:'接線技巧',secs:[
   {id:'3-1',title:'3-1 接線技巧',pages:[
-   {title:'先在圖上編電位',html:`<p>接線前先在線路圖上<b>編電位號碼</b>（a、b、c……）：<b>同一條線連到的點都是同一個電位</b>，給同一個號碼。</p>
-<p>接的時候照號碼來，<b>一次把同一個電位的端子全部接完</b>，接完在圖上打勾，比較不會漏接、接錯。</p>
-<p class="ln">草稿：這章的說明等 Chang 補上課教的技巧。模擬器右邊的「依電位編線號」可以自動編。</p>`},
-   {title:'接線順序',html:`<p>建議順序：</p><ol class="lsteps"><li>先接 F1 出來的共同電源點，再往下一個電位一個電位接。</li><li>同一個器具上相鄰、同電位的端子（例如 MC 的 14 和 A1）用短跳線。</li><li>最後接回 F2 那邊的共同點。</li><li>接完用三用電表量電阻，確認沒有短路再送電。</li></ol><p class="ln">草稿，等 Chang 改成上課的講法。</p>`}]},
+   {title:'一個電位一個電位接',html:`<p>照線路圖<b>由左而右、由上而下</b>，<b>一次只接一個電位</b>（同一條線連到的點都是同一個電位），接完再換下一個。</p>
+<ol class="lsteps"><li>電源 R 先接 F1。</li><li>看 F1 出來這個電位要接到哪些器具。</li><li>先分出<b>哪些要過端子台</b>（門上的按鈕、燈）。</li><li>從<b>離上一個點最近</b>的器具開始，<b>一路並過去</b>，最後到端子台出去門上。</li></ol>
+<p class="ln">這樣一條線接過去就不會漏，也不會繞來繞去。</p>`},
+   {title:'過門的那段怎麼接',html:`<ol class="lsteps"><li>按鈕另一端回到端子台的<b>下一個端子</b>。</li><li>門上有<b>同電位</b>的（例如 PB1 下面接 PB2、PB3），<b>先在門那側跨好</b>。</li><li>再從端子台接回盤內，一樣<b>先接最近的</b>，再並下一個。</li></ol>
+<p>例：互鎖電路 PB1 另一端回端子台 B，門上先跨 PB2、PB3，端子台 B 再接回盤內：MC2 比較近先接，再並 MC1。</p>`},
+   {title:'線圈、燈、回線',html:`<ol class="lsteps"><li>接到線圈的時候，<b>線圈下面那端是回線，先不接</b>，繼續做下一個迴路。</li><li><b>燈最簡單</b>：接點串好後，燈全部一起過端子台。</li><li><b>回線最後做</b>：回線接到 TH-RY，TH-RY 接 F2，F2 再接 T。</li></ol>
+<p class="ln">3-3 的動畫就是照這個順序接的，可以邊看邊對。</p>`}]},
   {id:'3-2',title:'3-2 過門配線',pages:[
    {title:'器具板、端子台、操作板',html:`<p>按鈕、指示燈裝在<b>操作板</b>（門上），MC、電驛裝在<b>器具板</b>。兩邊的線不能直接拉，要經過<b>端子台 TB</b>「過門」。</p>
 <p>做法：先決定端子台每一格接什麼（例如 TB-1 接 PB1 上面、TB-2 接 PB1 下面……），器具板這邊接到端子台，操作板那邊再從端子台接到按鈕、燈。</p>
 <p class="ln">草稿，等 Chang 補上課的接法與圖。</p>`}]},
   {id:'3-3',title:'3-3 接線動畫',pages:[
-   {title:'示範：自保持電路',anim:{model:()=>TPL.hold(),cap:{0:'先看器具位置，再一條一條接。',1:'主電路：電源 → NFB1',4:'NFB1 → MC 主接點',7:'MC → TH-RY',10:'TH-RY → 馬達',13:'控制電路的電源：NFB1 → NFB2',15:'控制電路：從 TH-RY 95 開始往下接',22:'指示燈、蜂鳴器'}},
-    html:`<p class="ln">這是模擬器內建的自保持範本，先拿來示範動畫怎麼播。Chang 接好上課的六個電路後，換成那六個。</p>`}]},
+   {title:'互鎖電路（Chang 配的）',dia:LDC.lock,anim:{model:()=>lrnSchool('lock')},html:`<p>學校盤面。照 3-1 的步驟：一個電位一個電位接，先分哪些要過端子台，從最近的器具一路並過去，回線最後。</p>`},
+   {title:'順序電路（追次控制）',dia:LDC.seq,anim:{model:()=>lrnSchool('seq')},html:`<p>這題沒有積熱電驛，回線直接回 F2。</p>`},
+   {title:'故障警報電路',dia:LDC.alarm,anim:{model:()=>lrnSchool('alarm')},html:`<p>X1 插 SK1、X2 插 SK2。X1 線圈經過 TH-RY 97-98，過載才動作。</p>`},
+   {title:'依序動作、依序停止',dia:LDC.order,anim:{model:()=>lrnSchool('order')},html:`<p>T1（通電延時）插 SK1、T2（斷電延時）插 SK2。</p>`},
+   {title:'閃爍電驛電路',dia:LDC.flick,anim:{model:()=>lrnSchool('flick')},html:`<p>FR 插 SK1、X 插 SK2。</p>`},
+   {title:'交通號誌燈號控制',dia:LDC.traffic,anim:{model:()=>lrnSchool('traffic')},html:`<p>X 插 SK1、FR 插 SK2、T1 插 SK5、T2 插 SK6。</p>`}]},
   {id:'3-4',title:'3-4 自己接接看',pages:[
    {title:'第 1 題　兩處控制',dia:{rungs:[[lc('pb-b','PB1'),lc('pb-b','PB2'),lpar([lc('pb-a','PB3')],[lc('pb-a','PB4')],[lc('a','MC1')]),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
     html:`<p>兩個地方都能啟動、都能停止。電源和 F1、F2 已經接好，從保險絲下面開始接。</p>`,
