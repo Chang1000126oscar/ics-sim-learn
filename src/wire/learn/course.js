@@ -21,10 +21,13 @@ function LSYMG(kind,std){
     const st='M0 -6V';
     if(deco==='pb')s+=P(st+'-19',1.3,'2 2')+P('M-7 -19H7',1.6);
     else if(deco==='th')s+=P(st+'-15',1.3,'2 2')+P('M-8 -15H-3V-21H3V-15H8',1.4);
-    else if(deco==='tm')s+=P(st+'-15',1.3)+P('M-7 -15A7 7 0 0 1 7 -15',1.4);
-    else if(deco==='to')s+=P(st+'-15',1.3)+P('M-7 -22A7 7 0 0 0 7 -22',1.4);
-    else if(deco==='fr')s+=P(st+'-12',1.3)+P('M0 -12L5 -17L0 -22L-5 -17Z',1.4);
+    else if(deco==='tm')s+=P('M-1.8 -6V-14.8M1.8 -6V-14.8',1.3)+P('M-7 -15A7 7 0 0 1 7 -15',1.4);
+    else if(deco==='to')s+=P('M-1.8 -6V-15.2M1.8 -6V-15.2',1.3)+P('M-7 -22A7 7 0 0 0 7 -22',1.4);
+    /* IEC 沒有閃爍接點的專用符號：閃爍是標在線圈上，接點畫一般 a、b 接點 */
   }else if(base==='coil'){s+=leads(17)+`<rect x="-17" y="-10" width="34" height="20" rx="2" stroke-width="1.6" class="lsf"/>`;}
+  /* IEC 60617 的時間電驛線圈：通電延時（slow-operating）＝旁邊加一格打 ×；斷電延時（slow-releasing）＝旁邊加一格塗黑；閃爍＝線圈裡畫方波 */
+  else if(base==='oncoil'||base==='offcoil'){s+=L(-30,0,-20,0)+L(20,0,30,0)+`<rect x="-20" y="-10" width="28" height="20" rx="1.5" stroke-width="1.6" class="lsf"/><rect x="8" y="-10" width="12" height="20" stroke-width="1.6" class="${base==='offcoil'?'lsk':'lsf'}"/>`+(base==='oncoil'?L(8,-10,20,10,1.3)+L(20,-10,8,10,1.3):'');}
+  else if(base==='frcoil'){s+=leads(17)+`<rect x="-17" y="-10" width="34" height="20" rx="2" stroke-width="1.6" class="lsf"/>`+P('M-11 4H-6V-4H-1V4H4V-4H9V4H11',1.3);}
   else if(base==='heat'){s+=leads(15)+`<rect x="-15" y="-7" width="30" height="14" rx="1" stroke-width="1.5" class="lsf"/>`+P('M-12 0l3 -4l4 8l4 -8l4 8l4 -8l3 4',1.2);}
   else if(base==='lamp'){s+=leads(11)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf"/>`+L(-7.5,-7.5,7.5,7.5,1.3)+L(7.5,-7.5,-7.5,7.5,1.3);}
   else if(base==='bz'){s+=L(-30,0,-9,0)+L(1,0,30,0)+P('M-9 -10V10A10 10 0 0 0 -9 -10Z',1.6,'','var(--panel)');}
@@ -54,7 +57,7 @@ function LSYMJ(kind,tag){
       const X=(x,y,r)=>L(x-r,y-r,x+r,y+r,1.4)+L(x+r,y-r,x-r,y+r,1.4);
       if(base==='b')s+=L(-12,2.8,12,2.8,1.9)+X(0,2.8,3.4);else s+=L(-10,-2.6,13,-12,1.9)+X(1.5,-7.6,3.4);}
     else{if(base==='a')s+=L(-10,-2.6,10,-11,2.2);else s+=L(-10,-2.6,12.5,3.5,2.2);}
-  }else if(base==='coil'){s+=L(-30,0,-13,0)+L(13,0,30,0)+`<circle cx="0" cy="0" r="13" stroke-width="1.6" class="lsf"/>`+T(tag);}
+  }else if(/coil$/.test(base)){s+=L(-30,0,-13,0)+L(13,0,30,0)+`<circle cx="0" cy="0" r="13" stroke-width="1.6" class="lsf"/>`+T(tag);}
   else if(base==='heat'){/* 主電路的熱元件：線上一個方形凸起（學校主電路的畫法） */s+=P('M-30 0H-7V-9H7V0H30',1.6);}
   else if(base==='lamp'||base==='bz'){s+=L(-30,0,-11,0)+L(11,0,30,0)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf"/>`;
     [45,135,225,315].forEach(a=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);s+=L((c*13).toFixed(1),(q*13).toFixed(1),(c*18).toFixed(1),(q*18).toFixed(1),1.2);});
@@ -62,7 +65,7 @@ function LSYMJ(kind,tag){
   return `<g stroke="currentColor" stroke-linecap="round" fill="none">${s}</g>`;
 }
 /* 日規的線圈、燈、蜂鳴器：名稱寫在圓圈裡；歐規不寫，寫在下面 */
-const LJIN=k=>/^(coil|lamp|bz)$/.test(k);
+const LJIN=k=>/coil$|^(lamp|bz)$/.test(k);
 function LSYM(kind,tag,std){
   const inside=std==='jis'&&LJIN(kind);
   const t=tag&&!inside?`<text x="0" y="26" text-anchor="middle" class="lst">${tag}</text>`:'';
@@ -105,14 +108,14 @@ const LCOURSE=[
 <p><b>熱元件</b>（主電路）日規畫成線上一個方形凸起，三相的用虛線連起來。</p>
 <p>熱動作的記號：歐規是接點上面的方波形；日規是接點上畫一個 <b>×</b>（b 接點是下面一根貼著的槓加 ×，a 接點是斜上去的可動片加 ×）。</p>
 <p class="ln">常見用法：95-96 串在控制電路讓它停機，97-98 接過載警報（燈或蜂鳴器）。</p>`},
-   {title:'計時器 T',syms:[['coil','T','線圈'],['tm-a','T','通電延時 a'],['tm-b','T','通電延時 b'],['to-a','T','斷電延時 a'],['to-b','T','斷電延時 b']],
-    html:`<p>計時器的<b>線圈</b>跟 MC 一樣，歐規方框、日規圓圈（圓圈裡寫 T）。</p>
-<p>計時器的接點多一個記號代表<b>限時</b>：歐規是<b>半圓</b>；日規是可動片（一根槓）上的<b>三角形</b>：<b>通電延時尖端朝上、斷電延時尖端朝下</b>，b 接點的槓在下面。線圈通電後，要等設定的時間到了才動作。<br>由左而右：線圈、通電延時 a、通電延時 b、斷電延時 a、斷電延時 b，歐規、日規都一樣。</p>
+   {title:'計時器 T',syms:[['oncoil','T','線圈（通電延時）'],['offcoil','T','線圈（斷電延時）'],['tm-a','T','通電延時 a'],['tm-b','T','通電延時 b'],['to-a','T','斷電延時 a'],['to-b','T','斷電延時 b']],
+    html:`<p>計時器的<b>線圈</b>：日規跟 MC 一樣畫圓圈（圓圈裡寫 T）。歐規（IEC 60617）方框旁邊多一格：<b>通電延時打 ×、斷電延時塗黑</b>。</p>
+<p>計時器的接點多一個記號代表<b>限時</b>：歐規是<b>半圓</b>；日規是可動片（一根槓）上的<b>三角形</b>：<b>通電延時尖端朝上、斷電延時尖端朝下</b>，b 接點的槓在下面。線圈通電後，要等設定的時間到了才動作。<br>由左而右：通電延時線圈、斷電延時線圈、通電延時 a、通電延時 b、斷電延時 a、斷電延時 b。</p>
 <p>計時器另外還有<b>瞬時接點</b>，畫法跟一般接點一樣，線圈一通電就馬上動作。</p>`},
-   {title:'閃爍電驛 FR',syms:[['coil','FR','線圈'],['fr-a','FR','閃爍 a'],['fr-b','FR','閃爍 b']],
-    html:`<p>閃爍電驛的<b>線圈</b>一樣是歐規方框、日規圓圈（圓圈裡寫 FR）。</p>
-<p>接點的記號：日規是可動片（一根槓）中間一個<b>菱形</b>，a 的槓在上面、b 的槓在下面。線圈通電後，兩組接點照設定的時間<b>輪流</b>通、斷。</p>
-<p class="ln">歐規的閃爍記號是 Claude 推的，等 Chang 確認。</p>`},
+   {title:'閃爍電驛 FR',syms:[['frcoil','FR','線圈'],['fr-a','FR','閃爍 a'],['fr-b','FR','閃爍 b']],
+    html:`<p><b>線圈</b>：日規畫圓圈（圓圈裡寫 FR）；歐規方框裡畫一個<b>方波</b>，代表閃爍。</p>
+<p><b>接點</b>：日規是可動片（一根槓）中間一個<b>菱形</b>，a 的槓在上面、b 的槓在下面。歐規沒有閃爍接點的專用符號，<b>畫一般的 a、b 接點</b>，靠名稱 FR 對到線圈。</p>
+<p>線圈通電後，兩組接點照設定的時間<b>輪流</b>通、斷。</p>`},
    {title:'指示燈、蜂鳴器',syms:[['lamp','PL'],['bz','BZ']],
     html:`<p><b>指示燈</b>歐規畫圓圈裡一個 ×，日規畫圓圈加光芒，<b>圓圈裡寫燈的名稱</b>（RL、GL、PL1…），實物端子是 <b>X1、X2</b>。</p>
 <p><b>蜂鳴器</b>歐規畫半圓，日規跟燈一樣畫圓圈加光芒，裡面寫 BZ。</p>

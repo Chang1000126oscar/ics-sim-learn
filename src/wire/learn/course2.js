@@ -23,21 +23,21 @@ const LDC={
    via:[{r:[0],c:LTHA},{r:[1],c:LTHB}]},
  order:{title:'依序動作、依序停止',rungs:[
    [lc('bz','BZ')],
-   [lc('pb-b','PB1'),lpar([lc('a','MC1')],[lc('pb-a','PB2')]),lpar([lc('coil','T1','ON')],[lc('coil','MC1')],[lc('coil','T2','OFF')])],
+   [lc('pb-b','PB1'),lpar([lc('a','MC1')],[lc('pb-a','PB2')]),lpar([lc('oncoil','T1')],[lc('coil','MC1')],[lc('offcoil','T2')])],
    [lc('to-a','T2','8-6'),lpar([lc('tm-a','T1','8-6')],[lc('a','MC2')]),lc('coil','MC2')],
    [lc('b','MC1'),lc('b','MC2'),lc('lamp','PL1')],[lc('a','MC1'),lc('lamp','PL2')],[lc('a','MC2'),lc('lamp','PL3')]],
    via:[{r:[0],c:{k:'th-a',t:'TH-RY',p:'97'}},{r:[1,2],c:{k:'th-b',t:'TH-RY',p:'96'}}]},
  flick:{title:'閃爍電驛電路',rungs:[
    [lc('bz','BZ')],
-   [lc('pb-b','PB1'),lpar([lc('a','X','1-3')],[lc('pb-a','PB2')]),lpar([lc('coil','FR')],[lc('coil','X')],[lc('lamp','PL2')])],
+   [lc('pb-b','PB1'),lpar([lc('a','X','1-3')],[lc('pb-a','PB2')]),lpar([lc('frcoil','FR')],[lc('coil','X')],[lc('lamp','PL2')])],
    [lc('a','X','8-6'),lpar([lc('fr-b','FR','8-5'),lpar([lc('coil','MC1')],[lc('lamp','PL3')])],[lc('fr-a','FR','8-6'),lpar([lc('coil','MC2')],[lc('lamp','PL4')])])],
    [lc('b','X','8-5'),lc('lamp','PL1')]],
    via:[{r:[0],c:LTHA},{r:[1,2],c:LTHB}]},
  traffic:{title:'交通號誌燈號控制',rungs:[
-   [lc('pb-b','PB1'),lpar([lc('a','X','1-3')],[lc('pb-a','PB2')]),lpar([lc('coil','FR')],[lc('coil','X')])],
+   [lc('pb-b','PB1'),lpar([lc('a','X','1-3')],[lc('pb-a','PB2')]),lpar([lc('frcoil','FR')],[lc('coil','X')])],
    [lc('a','X','8-6'),lpar(
-     [lc('fr-b','FR','8-5'),lpar([lc('coil','T1')],[lc('coil','MC1')],[lc('tm-b','T1','8-5'),lc('lamp','PL1')],[lc('tm-a','T1','8-6'),lc('lamp','PL2')])],
-     [lc('fr-a','FR','8-6'),lpar([lc('coil','T2')],[lc('coil','MC2')],[lc('tm-b','T2','8-5'),lc('lamp','PL3')],[lc('tm-a','T2','8-6'),lc('lamp','PL4')])])]],
+     [lc('fr-b','FR','8-5'),lpar([lc('oncoil','T1')],[lc('coil','MC1')],[lc('tm-b','T1','8-5'),lc('lamp','PL1')],[lc('tm-a','T1','8-6'),lc('lamp','PL2')])],
+     [lc('fr-a','FR','8-6'),lpar([lc('oncoil','T2')],[lc('coil','MC2')],[lc('tm-b','T2','8-5'),lc('lamp','PL3')],[lc('tm-a','T2','8-6'),lc('lamp','PL4')])])]],
    via:[{r:[0,1],c:LTHB}]}
 };
 /* 第 2 章規則用的小電路 */
@@ -50,7 +50,7 @@ const LDR={
  lamp:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('lamp','RL')])],[lc('b','MC1'),lc('lamp','GL')]]},
  inter:{rungs:[[lc('b','MC2'),lc('coil','MC1')],[lc('b','MC1'),lc('coil','MC2')]]},
  chain:{rungs:[[lc('pb-a','PB4'),lc('a','MC1'),lc('coil','MC2')]]},
- timer:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('coil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')]]}
+ timer:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('oncoil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')]]}
 };
 
 /* 第 3 章自己接：器具板（電源、保險絲先接好） */
@@ -137,18 +137,18 @@ LCOURSE.push(
     build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'R'}],['pb','PB3',{color:'G'}],['pb','PB4',{color:'G'}],['mc','MC1'],['pl','PL1',{color:'R'}],['pl','PL2',{color:'G'}]]),
      steps:[{say:'送電',note:'PL2 亮',exp:{MC1:0,PL1:0,PL2:1}},{say:'按 PB3',note:'MC1 動作、PL1 亮、PL2 滅',do:[['tap','PB3']],exp:{MC1:1,PL1:1,PL2:0}},{say:'按 PB1',note:'MC1 停止、PL2 亮',do:[['tap','PB1']],exp:{MC1:0,PL2:1}},
       {say:'按 PB4',note:'MC1 動作',do:[['tap','PB4']],exp:{MC1:1,PL1:1}},{say:'按 PB2',note:'MC1 停止',do:[['tap','PB2']],exp:{MC1:0,PL2:1}}]}},
-   {title:'第 2 題　延時啟動',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('coil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
+   {title:'第 2 題　延時啟動',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('oncoil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
     html:`<p>按 PB2 之後，等 T 設定的時間（3 秒）MC1 才動作。X、T 的底座先接線，接完把 X、T 拖到底座上插好。</p>`,
     build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['ry8','X'],['tmr','T',{sec:3,mode:'on'}],['mc','MC1'],['pl','PL1',{color:'R'}],['pl','PL2',{color:'G'}]]),
      steps:[{say:'送電',note:'PL2 亮',exp:{MC1:0,PL2:1}},{say:'按 PB2',note:'X、T 通電，MC1 還不會動',do:[['tap','PB2']],exp:{X:1,T:1,MC1:0}},{say:'等 1 秒',note:'MC1 還沒動',do:[['wait',1]],exp:{MC1:0}},
       {say:'再等 2.5 秒',note:'時間到，MC1 動作、PL1 亮、PL2 滅',do:[['wait',2.5]],exp:{MC1:1,PL1:1,PL2:0}},{say:'按 PB1',note:'全部停止、PL2 亮',do:[['tap','PB1']],exp:{X:0,MC1:0,PL2:1}}]}},
-   {title:'第 3 題　定時運轉＋過載警報',dia:{rungs:[[lc('pb-b','PB1'),lc('tm-b','T','8-5'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('coil','T')],[lc('lamp','PL1')])],[lc('bz','BZ')]],via:[{r:[0],c:LTHB},{r:[1],c:LTHA}]},
+   {title:'第 3 題　定時運轉＋過載警報',dia:{rungs:[[lc('pb-b','PB1'),lc('tm-b','T','8-5'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('oncoil','T')],[lc('lamp','PL1')])],[lc('bz','BZ')]],via:[{r:[0],c:LTHB},{r:[1],c:LTHA}]},
     html:`<p>按 PB2 啟動，運轉 3 秒後自動停止。過載時停止並且 BZ 響。T 接完插上底座。</p>`,
     build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['tmr','T',{sec:3,mode:'on'}],['mc','MC1'],['thr','TH-RY'],['pl','PL1',{color:'R'}],['bz','BZ']]),
      steps:[{say:'送電',exp:{MC1:0,BZ:0}},{say:'按 PB2',note:'MC1 動作、PL1 亮',do:[['tap','PB2']],exp:{MC1:1,PL1:1}},{say:'等 3.5 秒',note:'時間到 MC1 自動停止',do:[['wait',3.5]],exp:{MC1:0,PL1:0}},
       {say:'再按 PB2',note:'MC1 又動作',do:[['tap','PB2']],exp:{MC1:1}},{say:'TH-RY 過載',note:'MC1 停止、BZ 響',do:[['trip','TH-RY']],exp:{MC1:0,BZ:1}},{say:'TH-RY 復歸',note:'BZ 停',do:[['reset','TH-RY']],exp:{BZ:0}},
       {say:'按 PB2 再按 PB1',note:'可以正常啟動、停止',do:[['tap','PB2'],['tap','PB1']],exp:{MC1:0}}]}},
-   {title:'第 4 題　運轉閃爍燈',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('coil','FR')])],[lc('fr-a','FR','8-6'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
+   {title:'第 4 題　運轉閃爍燈',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('frcoil','FR')])],[lc('fr-a','FR','8-6'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
     html:`<p>MC1 運轉時 PL1 一亮一暗，停止時 PL2 亮。FR 接完插上底座。</p>`,
     build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['fr','FR'],['mc','MC1'],['pl','PL1',{color:'Y'}],['pl','PL2',{color:'G'}]]),
      steps:[{say:'送電',note:'PL2 亮、PL1 不亮',exp:{MC1:0,PL1:0,PL2:1}},{say:'按 PB2',note:'MC1 動作、PL2 滅',do:[['tap','PB2']],exp:{MC1:1,PL2:0}},{say:'運轉中',note:'PL1 一亮一暗',blink:['PL1']},
