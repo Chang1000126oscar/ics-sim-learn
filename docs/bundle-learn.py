@@ -7,3 +7,7 @@ os.makedirs(os.path.join(root, 'dist'), exist_ok=True)
 out = os.path.join(root, 'dist', '配線教學.html')
 open(out, 'w', encoding='utf8').write(wr)
 print('已打包：', out)
+# GitHub Pages：同一份放到 site/index.html（.github/workflows/pages.yml 會把 site/ 發佈出去）
+os.makedirs(os.path.join(root, 'site'), exist_ok=True)
+open(os.path.join(root, 'site', 'index.html'), 'w', encoding='utf8').write(wr)
+print('已複製：', os.path.join(root, 'site', 'index.html'))
