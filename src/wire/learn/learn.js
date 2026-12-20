@@ -128,7 +128,8 @@ function lrnBuildCheck(){const p=lrnCur().page;if(rt.mode!=='edit')setMode('edit
 /* ---- 畫小窗 ---- */
 function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)return '';
   if(one)return `<div class="lsyms">${list.map(([k,t,sd])=>`<figure>${LSYM(k,t,sd||'iec')}</figure>`).join('')}</div>`;
-  return `<div class="lsyms two"><div class="lsrow"><span class="lstd">歐規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'iec')}</figure>`).join('')}</div><div class="lsrow"><span class="lstd">日規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'jis')}</figure>`).join('')}</div></div>`;}
+  const cap=list.some(x=>x[2])?`<div class="lsrow lscap"><span class="lstd"></span>${list.map(x=>`<figure>${lrnEsc(x[2]||'')}</figure>`).join('')}</div>`:'';
+  return `<div class="lsyms two"><div class="lsrow"><span class="lstd">歐規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'iec')}</figure>`).join('')}</div><div class="lsrow"><span class="lstd">日規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'jis')}</figure>`).join('')}</div>${cap}</div>`;}
 function lrnDia(sp){return sp?`<div class="ldstd" role="group" aria-label="符號"><button class="btn${LD.std==='iec'?' pri':''}" data-std="iec">歐規</button><button class="btn${LD.std==='jis'?' pri':''}" data-std="jis">日規</button></div><div class="ldwrap" title="點一下放大">${LDIA(sp)}</div>`:'';}
 function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
 function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
