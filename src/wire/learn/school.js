@@ -76,7 +76,7 @@ const LSCH={
 /* 做出某個電路的模型：{els, wires（盤面原本的線＋這個電路的線）, base（盤面原本的線有幾條）, cap（第幾條線開始顯示哪段說明）} */
 function lrnSchool(key){const C=LSCH[key],m=JSON.parse(JSON.stringify(LSCH_BASE));let nid=Math.max(...m.els.map(e=>e.id),...m.wires.map(w=>w.id))+1;
   const tag=t=>m.els.find(e=>e.props&&e.props.tag===t);
-  (C.plug||[]).forEach(([type,tg,sk,pr])=>{const h=tag(sk);m.els.push({id:nid++,type,x:h.x,y:h.y,props:Object.assign({tag:tg,plug:true,host:h.id},pr||{})});h.props.lbl=tg;});
+  (C.plug||[]).forEach(([type,tg,sk,pr])=>{const h=tag(sk);m.els.push({id:nid++,type,x:h.x,y:h.y,props:Object.assign({tag:tg,plug:true,host:h.id},pr||{})});h.props.lrnDev=tg;});
   const base=m.wires.length,cap={0:'先看器具位置：門上的按鈕、燈已經接到門上的端子台 TB3，電源接到 TB1。'};
   if(C.chang){m.wires=m.wires.concat(JSON.parse(JSON.stringify(LSCH_LOCK)));cap[1]='這是 Chang 配的：一個電位一個電位接，先分哪些要過端子台，從最近的器具一路並過去，回線最後。';return lrnSchOut(key,m,base,cap);}
   const res=lrnSchRes(m);/*
@@ -126,7 +126,7 @@ function lrnSchName(m,[id,t]){const e=m.els.find(q=>q.id===id),g=e.props.tag||''
   if(/^sk/.test(e.type)){const pl=m.els.find(q=>q.props&&q.props.plug&&q.props.host===id);return `${pl?pl.props.tag:g}（${g.split('・')[0]}）${t}`;}
   if(e.type==='fuse')return `${g}（圖上的 ${g==='F3'?'F1':'F2'}）${t}`;
   return `${g} ${t}`;}
-function lrnSchOut(key,m,base,cap){m.els.forEach(e=>{if(e.props&&e.props.lbl&&!/・/.test(e.props.tag))e.props.tag=e.props.tag+'・'+e.props.lbl;});/* 底座先標上要插的器具名稱 */const desc=m.wires.slice(base).map(w=>`${lrnSchName(m,w.a)} → ${lrnSchName(m,w.b)}${w.no?`（線號 ${w.no}）`:''}`);
+function lrnSchOut(key,m,base,cap){m.els.forEach(e=>{if(e.props&&e.props.lrnDev&&!/・/.test(e.props.tag))e.props.tag=e.props.tag+'・'+e.props.lrnDev;});/* 底座先標上要插的器具名稱 */const desc=m.wires.slice(base).map(w=>`${lrnSchName(m,w.a)} → ${lrnSchName(m,w.b)}${w.no?`（線號 ${w.no}）`:''}`);
   return {els:m.els,wires:m.wires,base,cap,desc,key,autoNo:true};}
 /* 電路圖上每個符號對到哪兩個端子（照畫的順序，LD.nodes） */
 function lrnSchNodeTerms(key,m,nodes){const C=LSCH[key]||{},res=lrnSchRes(m),cnt={};
