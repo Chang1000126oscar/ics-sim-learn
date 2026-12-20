@@ -126,8 +126,43 @@ function lrnSchName(m,[id,t]){const e=m.els.find(q=>q.id===id),g=e.props.tag||''
   if(/^sk/.test(e.type)){const pl=m.els.find(q=>q.props&&q.props.plug&&q.props.host===id);return `${pl?pl.props.tag:g}（${g.split('・')[0]}）${t}`;}
   if(e.type==='fuse')return `${g}（圖上的 ${g==='F3'?'F1':'F2'}）${t}`;
   return `${g} ${t}`;}
-function lrnSchOut(key,m,base,cap){m.els.forEach(e=>{if(e.props&&e.props.lrnDev&&!/・/.test(e.props.tag))e.props.tag=e.props.tag+'・'+e.props.lrnDev;});/* 底座先標上要插的器具名稱 */const desc=m.wires.slice(base).map(w=>`${lrnSchName(m,w.a)} → ${lrnSchName(m,w.b)}${w.no?`（線號 ${w.no}）`:''}`);
-  return {els:m.els,wires:m.wires,base,cap,desc,key,autoNo:true};}
+/* 每一條線「為什麼這樣接」（Chang 2026-12-20：人家看不懂在接什麼、為什麼）——照 3-1 的步驟，看這條線兩頭是什麼自動寫 */
+function lrnSchKind(m,[id,t]){const e=m.els.find(q=>q.id===id);if(!e)return '';const g=e.props.tag||'';
+  if(e.type==='tb')return 'src';if(e.type==='fuse')return g==='F2'?'f2':'f1';
+  if(e.type==='tbd'&&g==='TB3')return 'door';if(e.type==='tbd')return /b$/.test(t)?'tbIn':'tbOut';
+  if(e.type==='thr')return 'thr';if(e.type==='mc')return t==='A2'?'coilR':t==='A1'?'coil':'main';
+  if(/^sk/.test(e.type))return t==='7'?'coilR':t==='2'?'coil':'contact';return 'contact';}
+function lrnSchDev(m,[id,t]){const e=m.els.find(q=>q.id===id);if(!e)return '';const g=e.props.tag||'';
+  if(e.type==='tbd'&&g==='TB3'){const n=t.replace(/[ab]$/,''),w=m.wires.find(w=>w.id<200&&w.b[0]===id&&w.b[1]===n+'a'),d=w&&m.els.find(q=>q.id===w.a[0]);return d?d.props.tag:'';}
+  if(e.type==='tbd'||e.type==='tb')return '';if(e.type==='aux'){const h=m.els.find(q=>q.id===e.props.host);return h?h.props.tag:'';}
+  if(/^sk/.test(e.type)){const pl=m.els.find(q=>q.props&&q.props.plug&&q.props.host===id);return pl?pl.props.tag:(e.props.lrnDev||g.split('・')[0]);}
+  if(e.type==='fuse')return g==='F3'?'F1':'F2';return g.split('・')[0];}
+function lrnSchWhy(m,ws){const byNo={};ws.forEach(w=>{(byNo[w.no]=byNo[w.no]||[]).push(w);});
+  const isRet=no=>(byNo[no]||[]).some(w=>[w.a,w.b].some(x=>/^(coilR|thr|f2)$/.test(lrnSchKind(m,x))));
+  const seen=new Set(),tbUsed=new Set();
+  return ws.map(w=>{const no=w.no,ka=lrnSchKind(m,w.a),kb=lrnSchKind(m,w.b),has=k=>ka===k||kb===k,ret=isRet(no);let pre='';
+    const src=[w.a,w.b].some(x=>lrnSchKind(m,x)==='src');
+    if(!seen.has(no)&&!src){seen.add(no);const D=[],door=[];(byNo[no]||[]).forEach(x=>[x.a,x.b].forEach(q=>{const d=lrnSchDev(m,q);if(d&&!/^F[12]$/.test(d)&&!D.includes(d))D.push(d);if(lrnSchKind(m,q)==='door'&&d&&!door.includes(d))door.push(d);}));
+      const fromF1=(byNo[no]||[]).some(x=>[x.a,x.b].some(q=>lrnSchKind(m,q)==='f1'));
+      pre=ret?`開始接回線（線號 ${no}）：前面的電位都接完了，回線最後做。`:`開始接線號 ${no}：${fromF1?'F1 出來的':''}這個電位要接 ${D.join('、')}${door.length?`，其中 ${door.join('、')} 在門上，要過端子台`:'，都在盤內，不用過端子台'}。`;}
+    let r;
+    if(has('src'))r=no==='1'?'電源 R 先接 F1（盤面上是 F3）：控制電路的電都從這裡來。':'最後 F2 接回電源 T，整個控制電路才接起來。';
+    else if(has('thr')&&has('f2'))r='TH-RY 的另一端接 F2：過載時 TH-RY 打開，整個控制電路就斷電。';
+    else if(has('thr'))r='回線接到 TH-RY：線圈、燈的回線都要經過積熱電驛，過載才切得掉。';
+    else if(has('f2'))r='接到 F2：回線經過保險絲回電源。';
+    else if(ka==='door'&&kb==='door')r=ret?'燈、蜂鳴器的回線在門上先跨好，等一下一起過端子台。':'門上同電位的器具，在門那側（TB3）先跨好，不用每個都拉回盤內。';
+    else if(ka==='door'&&kb==='tbOut')r=ret?'燈的回線從門上回到端子台。':`門上 ${lrnSchDev(m,w.a)} 的另一端回到端子台的下一格（TB2 照線號順序用）。`;
+    else if(ka==='tbOut'&&kb==='door')r=ret?'燈的回線在門上一顆接一顆跨過去。':`過門：從端子台接到門上的 ${lrnSchDev(m,w.b)}。`;
+    else if(kb==='tbIn'&&tbUsed.has(no+'|'+w.b[1]))r='接回端子台同一格：同一個電位都接在一起。';
+    else if(kb==='tbIn')r=ret?'盤內的回線接到端子台，跟門上燈的回線接在一起。':'這個電位要過門：盤內接完最後接到端子台 TB2（TB2 照線號順序用）。';
+    else if(ka==='tbIn')r='從端子台接回盤內：一樣先接最近的器具，再一路並過去。';
+    else if(has('coilR'))r='線圈的另一端是回線，並在一起最後接到 TH-RY／F2。';
+    else if(kb==='coil')r='接到線圈：線圈另一端是回線，先不接，繼續做下一個電位。';
+    else r=pre?((byNo[no]||[]).some(x=>[x.a,x.b].some(q=>lrnSchKind(m,q)==='f1'))?'從離 F1 最近的器具開始。':'從離上一個點最近的器具開始。'):'同一個電位，一路並到下一個最近的器具。';
+    [w.a,w.b].forEach(x=>{if(lrnSchKind(m,x)==='tbIn')tbUsed.add(no+'|'+x[1]);});
+    return pre?pre+r:r;});}
+function lrnSchOut(key,m,base,cap){m.els.forEach(e=>{if(e.props&&e.props.lrnDev&&!/・/.test(e.props.tag))e.props.tag=e.props.tag+'・'+e.props.lrnDev;});/* 底座先標上要插的器具名稱 */const desc=m.wires.slice(base).map(w=>`${lrnSchName(m,w.a)} → ${lrnSchName(m,w.b)}${w.no?`（線號 ${w.no}）`:''}`),why=lrnSchWhy(m,m.wires.slice(base));
+  return {els:m.els,wires:m.wires,base,cap,desc,why,key,autoNo:true};}
 /* 電路圖上每個符號對到哪兩個端子（照畫的順序，LD.nodes） */
 function lrnSchNodeTerms(key,m,nodes){const C=LSCH[key]||{},res=lrnSchRes(m),cnt={};
   return nodes.map(n=>{const k=n.k||'',t=n.t||'',base=k.split('-').pop(),deco=k.includes('-')?k.split('-')[0]:'';let pr;

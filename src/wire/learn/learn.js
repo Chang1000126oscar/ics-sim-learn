@@ -115,7 +115,7 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(c.cur.k==='prac'&&LRN.bkey!=='p'+sec){LRN.qs=null;LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;}
   if(bd&&bd.key!==LRN.bkey){const kept=LRN.keep[bd.key];lrnEnterBoard(kept?()=>JSON.parse(kept):bd.fn,bd.kind);LRN.bkey=bd.key;}
   if(!bd)lrnLeaveBoard();
-  if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={plugs:JSON.parse(JSON.stringify(m.els.filter(e=>e.props&&e.props.plug))),pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1,desc:m.desc||[],follow:true};
+  if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={plugs:JSON.parse(JSON.stringify(m.els.filter(e=>e.props&&e.props.plug))),pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:0.5/* 原本的「慢」變「一般」（Chang 2026-12-20：太快） */,desc:m.desc||[],why:m.why||[],follow:true};
     if(m.key&&p.dia){try{LD.hl=null;LD.hlN=null;LDIA(p.dia);lrnAnimNets(LRN.an,m,LD.G,lrnSchNodeTerms(m.key,m,LD.nodes.slice()));}catch(e){console.warn(e);}}}}
   /* 記住看到哪裡（重新整理或下次打開會回到這一頁）；只記位置，不碰電路存檔 */try{localStorage.setItem(LRN_POSK,JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
   lrnMark();lrnRender();if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}
@@ -160,7 +160,8 @@ function lrnAnimHl(A){const N=A.net;if(!N)return;const sh=(()=>{const P={},f=x=>
   const done=r=>{const S=N.NT[r];if(!S||!S.size)return false;const k=[...S],f=sh.f(k[0]);return k.every(x=>sh.f(x)===f);};
   const lw=A.i&&A.i<A.all.length?A.all[A.i-1]:null,curN=lw?N.full.f(N.ck(lw.a)):null,curT=lw?new Set([N.ck(lw.a),N.ck(lw.b)]):new Set();
   LD.hlN=d=>{const r=N.net[N.dn.f(d)];if(r==null)return '';if(r===curN)return 'cur';return done(r)?'done':'';};
-  LD.hl=i=>{const T=N.symN[i]||[],raw=(A.nt[i]||[]).map(s=>{const id=+s.split(':')[0];return N.ck([id,s.slice(s.indexOf(':')+1)]);});if(!T.length)return '';if(raw.some(t=>curT.has(t)))return 'cur';return T.every(done)?'done':'';};}
+  const W=new Set();A.all.slice(0,A.i).forEach(w=>{W.add(N.ck(w.a));W.add(N.ck(w.b));});/* 動畫裡接過的端子（不算原本就接好的門上那段） */
+  LD.hl=i=>{const T=N.symN[i]||[],raw=(A.nt[i]||[]).map(s=>{const id=+s.split(':')[0];return N.ck([id,s.slice(s.indexOf(':')+1)]);});if(!T.length)return '';if(raw.some(t=>curT.has(t)))return 'cur';if(T.every(done)||raw.every(t=>W.has(t)))return 'done';return raw.some(t=>W.has(t))?'part':'';};/* part＝接好一頭（Chang 2026-12-20：MC1 接好了圖上卻沒顯示） */}
 function lrnAnimFocus(){const A=LRN.an;if(!A)return;if(!A.follow||A.i===0||A.i>=A.all.length){if(A.i===0||A.i>=A.all.length)lrnViewTo(null);return;}
   const w=A.all[A.i-1],P=[w.a,w.b].map(([id,t])=>{const e=byId[id];return e?termPos(e,t):null;}).filter(Boolean);if(!P.length)return;
   const xs=P.map(q=>q.x),ys=P.map(q=>q.y),mg=140;lrnViewTo([Math.min(...xs)-mg,Math.min(...ys)-mg,Math.max(...xs)+mg,Math.max(...ys)+mg]);}
@@ -215,7 +216,7 @@ function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)re
   return `<div class="lsyms two">${sd.map(d=>`<div class="lsrow${d==='jis'?' lsj':''}">${LRN_IEC?`<span class="lstd">${nm[d]}</span>`:''}${list.map(([k,t,c])=>`<figure>${LSYM(k,c&&!(d==='jis'&&LJIN(k))?'':(d==='iec'?lrnIecTag(t):t),d)}</figure>`).join('')}</div>${cap}`).join('')}</div>`;}
 /* ---- 第 2 章動作模擬：按按鈕看電路圖怎麼動（ldsim.js） ---- */
 /* 手機：電路圖放大成可以左右滑，自動捲到正在接（橘色）的地方 */
-function lrnDiaScroll(){if(innerWidth>820)return;const w=document.querySelector('#lrnBody .lanim~.ldwrap,#lrnBody .ldwrap');if(!w)return;const t=w.querySelector('.ldcur,.ldlcur');if(!t)return;
+function lrnDiaScroll(){if(innerWidth>820&&!document.body.classList.contains('lrn-anim'))return;/* 動畫頁電腦版也放大，一樣自動捲到正在接的地方 */const w=document.querySelector('#lrnBody .lanim~.ldwrap,#lrnBody .ldwrap');if(!w)return;const t=w.querySelector('g.ldcur')||w.querySelector('.ldlcur');/* 先捲到正在接的符號，沒有才用線 */if(!t)return;
   const r=t.getBoundingClientRect(),R=w.getBoundingClientRect();w.scrollLeft+=r.left+r.width/2-(R.left+R.width/2);w.scrollTop+=r.top+r.height/2-(R.top+R.height/2);}
 function lrnSimKey(){return LRN.sec+'.'+(lrnCur()&&lrnCur().cur.i)+'.'+LD.std;/* 切歐規／日規＝名稱不同，模擬重來 */}
 function lrnSimBox(p){if(!LRN.sm||LRN.sm.key!==lrnSimKey()){if(LRN.sm&&LRN.sm.iv)clearInterval(LRN.sm.iv);const S=ldsNew(p.dia);ldsStep(S,0,'送電');LRN.sm={key:lrnSimKey(),S,spec:p.dia};}
@@ -267,8 +268,8 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   if(p){let ah='';
     if(p.anim&&LRN.an){const A=LRN.an;ah=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
 <div class="lrow"><button class="btn" data-l="a0" title="從頭">⏮</button><button class="btn" data-l="ap" title="上一條">◀</button><button class="btn pri" data-l="aplay">${A.play?'暫停':'播放'}</button><button class="btn" data-l="an" title="下一條">▶</button><button class="btn" data-l="aend" title="全部">⏭</button>
-<select data-l="aspd" aria-label="速度"><option value="0.5"${A.spd===0.5?' selected':''}>慢</option><option value="1"${A.spd===1?' selected':''}>一般</option><option value="2"${A.spd===2?' selected':''}>快</option></select></div>
-<div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了</div>`:''}</div>`;
+<select data-l="aspd" aria-label="速度"><option value="0.25"${A.spd===0.25?' selected':''}>慢</option><option value="0.5"${A.spd===0.5?' selected':''}>一般</option><option value="1"${A.spd===1?' selected':''}>快</option></select></div>
+<div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>${A.why&&A.why[A.i-1]?`<div class="lwhy">${lrnEsc(A.why[A.i-1])}</div>`:''}`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了　<i style="color:#2e9d57;opacity:.55">淡綠</i>＝接好一頭</div>`:''}</div>`;
     if(A.nt)lrnAnimHl(A);}
     /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(M?Object.assign({},p,{dia:lrnMapSpec(p.dia,M)}):p):lrnDia(lrnMapSpec(p.dia,M))}<div class="ltx">${lrnMapTxt(p.html||'',M)}</div>`;LD.hl=null;LD.hlN=null;
     if(p.build){h+=`<p class="ln lphn">學校盤面很大，手機接線建議橫放、兩指放大；用電腦或平板會比較好接。</p>${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;

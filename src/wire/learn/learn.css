@@ -267,3 +267,13 @@ body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
 .lsimd .ldn.ldon .lsx{stroke:#fff;color:#fff}.lsimd .ldn.ldon text.lsx{fill:#fff!important}
 .lsimd .ldn.ldon:not(.k-lamp) .lsk{fill:#fff}
 .lsimd .ldn.ldon:not(.k-lamp):not(.k-bz){color:#e03131}
+
+/* 接線動畫（Chang 2026-12-20）：每條線寫為什麼；電路圖放大可以捲；接好一頭＝淡綠 */
+.lanim .lwhy{margin:4px 0 2px;padding:6px 8px;border-left:3px solid #e8590c;background:rgba(232,89,12,.08);font-size:14px;line-height:1.55}
+.ldia .ldn.ldpart{color:#2e9d57;opacity:.55}
+@media (min-width:821px){
+ body.lrn-only.lrn-anim #app{grid-template-columns:minmax(0,1fr) 560px}
+ body.lrn-anim .ldwrap{overflow:auto;max-height:52vh}
+ body.lrn-anim .ldwrap .ldia{width:820px!important;max-width:none!important}
+ body.lrn-anim .lanim .ldesc{font-size:14px}
+}
