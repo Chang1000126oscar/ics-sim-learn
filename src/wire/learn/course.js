@@ -8,7 +8,7 @@
 
 /* 符號：跟畫圖模式同一套畫法（座標 -30～30，接點左右兩端在 ±30）
    LSYMG 回傳線條群組（給電路圖用），LSYM 包成一個小圖 */
-function LSYMG(kind,std){
+function LSYMG(kind,std,flat){/* flat：第 1 章符號頁（橫放），文字另外擺正 */
   if(std==='jis')return LSYMJ(kind);
   /* 歐規＝IEC 60617（2026-12-20 查 IEC 官方資料庫 library.iec.ch 逐一對過）。
      下面座標照 IEC 圖的方向寫：電從上往下（引線在 x=0，y -30～30），操作記號在左邊；
@@ -17,7 +17,8 @@ function LSYMG(kind,std){
      積熱 S00120（熱效應記號）；限時 S00243～S00246（傘形＝降落傘：弧口朝接點＝通電延時，弧背朝接點＝斷電延時，a、b 都一樣）；
      線圈 S00305（長方形，長邊跟電線垂直）；通電延時線圈 S00312（旁邊一格打 ×）、斷電延時線圈 S00311（旁邊一格塗黑）；
      指示燈 S00965（圓圈打 ×）；蜂鳴器 S00973（半圓，平的那邊朝上，兩隻腳從圓弧那邊出來）。
-     閃爍電驛線圈：IEC 沒有專用符號（推的：一般線圈裡畫方波）；閃爍接點就畫一般 a、b。 */
+     閃爍電驛：IEC 60617 沒有專用符號（2026-12-20 查過線圈的所有變化型 S00305～S00326 都沒有）。
+     歐洲實際畫法＝一般線圈，用文字標明是閃爍電驛（Chang 2026-12-20 選這種）：線圈方框裡寫「閃爍」；閃爍接點就畫一般 a、b。 */
   const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w||1.6}"/>`;
   const P=(d,w,dash,fill)=>`<path d="${d}" stroke-width="${w||1.4}"${dash?` stroke-dasharray="${dash}"`:''} fill="${fill||'none'}"/>`;
   const f=v=>(+v.toFixed(2));
@@ -34,7 +35,10 @@ function LSYMG(kind,std){
   }else if(base==='coil'||base==='oncoil'||base==='offcoil'){
     s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`;
     if(base!=='coil')s+=`<rect x="-14" y="-7" width="7" height="14" stroke-width="1.4" class="${base==='offcoil'?'lsk':'lsf'}"/>`+(base==='oncoil'?L(-14,-7,-7,7,1.1)+L(-7,-7,-14,7,1.1):'');}
-  else if(base==='frcoil'){s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`+P('M-10 3H-6V-3H-2V3H2V-3H6V3H10',1.2);}
+  else if(base==='frcoil'){s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`;
+    if(!flat)s+=`<text x="0" y="0.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃爍</text>`;/* 電路圖：轉回直的後字是正的 */
+    else{const t=`<text x="0" y="-4" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃</text><text x="0" y="4.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">爍</text>`;
+      return `<g stroke="currentColor" stroke-linecap="round" fill="none"><g transform="rotate(-90)">${s}</g></g><g transform="scale(1,-1)">${t}</g>`;}/* 符號頁：方框是直的，字直著寫（LSYM 會整組上下鏡像，這裡先鏡像回來） */}
   else if(base==='heat'){s+=L(0,-30,0,-14)+L(0,14,0,30)+`<rect x="-6" y="-14" width="12" height="28" stroke-width="1.5" class="lsf"/>`+P('M0 -14V-6H3V6H0V14',1.2);}
   else if(base==='lamp'){s+=L(0,-30,0,-10)+L(0,10,0,30)+`<circle cx="0" cy="0" r="10" stroke-width="1.6" class="lsf"/>`+L(-7.07,-7.07,7.07,7.07,1.3)+L(7.07,-7.07,-7.07,7.07,1.3);}
   else if(base==='bz'){const y1=f(-6+Math.sqrt(81-16));/* 腳在 x=±4 碰到圓弧的高度 */
@@ -79,7 +83,7 @@ const LJIN=k=>/coil$|^(lamp|bz)$/.test(k);
 function LSYM(kind,tag,std){
   const inside=std==='jis'&&LJIN(kind);
   const t=tag&&!inside?`<text x="0" y="26" text-anchor="middle" class="lst">${tag}</text>`:'';
-  return `<svg class="lsym" viewBox="-36 -30 72 62" aria-hidden="true">${std==='jis'?LSYMJ(kind,inside?tag:''):`<g transform="scale(1,-1)">${LSYMG(kind,std)}</g>`/* 歐規橫放時上下鏡像：操作記號在上面，不會壓到下面的名稱（IEC 允許鏡像） */}${t}</svg>`;
+  return `<svg class="lsym" viewBox="-36 -30 72 62" aria-hidden="true">${std==='jis'?LSYMJ(kind,inside?tag:''):`<g transform="scale(1,-1)">${LSYMG(kind,std,1)}</g>`/* 歐規橫放時上下鏡像：操作記號在上面，不會壓到下面的名稱（IEC 允許鏡像） */}${t}</svg>`;
 }
 
 /* 底座腳位圖：照模擬器裡器具端子的實際位置畫，線圈、共點、a、b 用不同顏色 */
@@ -125,10 +129,11 @@ const LCOURSE=[
     html:`<p>計時器的<b>線圈</b>跟 MC 一樣畫圓圈，圓圈裡寫 T。</p>
 <p>計時器的接點多一個記號代表<b>限時</b>：可動片（一根槓）上的<b>三角形</b>：<b>通電延時尖端朝上、斷電延時尖端朝下</b>，b 接點的槓在下面。線圈通電後，要等設定的時間到了才動作。<br>由左而右：線圈、通電延時 a、通電延時 b、斷電延時 a、斷電延時 b。</p>
 <p>計時器另外還有<b>瞬時接點</b>，畫法跟一般接點一樣，線圈一通電就馬上動作。</p>`},
-   {title:'閃爍電驛 FR',syms:[['coil','FR','線圈'],['fr-a','FR','閃爍 a'],['fr-b','FR','閃爍 b']],
+   {title:'閃爍電驛 FR',syms:[['frcoil','FR','線圈'],['fr-a','FR','閃爍 a'],['fr-b','FR','閃爍 b']],
     html:`<p><b>線圈</b>畫圓圈，圓圈裡寫 FR。</p>
 <p><b>接點</b>：可動片（一根槓）中間一個<b>菱形</b>，a 的槓在上面、b 的槓在下面。</p>
-<p>線圈通電後，兩組接點照設定的時間<b>輪流</b>通、斷。</p>`},
+<p>線圈通電後，兩組接點照設定的時間<b>輪流</b>通、斷。</p>
+<p class="ln">歐規（IEC）沒有閃爍電驛專用的符號：線圈畫一般的長方形，方框裡寫「閃爍」標明；接點就畫一般的 a、b 接點，靠名稱 FR 分辨。</p>`},
    {title:'指示燈、蜂鳴器',syms:[['lamp','PL'],['bz','BZ']],
     html:`<p><b>指示燈</b>畫圓圈加光芒，<b>圓圈裡寫燈的名稱</b>（RL、GL、PL1…），實物端子是 <b>X1、X2</b>。</p>
 <p><b>蜂鳴器</b>跟燈一樣畫圓圈加光芒，裡面寫 BZ。</p>
