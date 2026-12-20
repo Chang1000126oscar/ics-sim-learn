@@ -23,7 +23,7 @@ function ldSize(n){
   return {w:1,pre:ldLoad(n)?0:1,post:0,term:ldLoad(n)};
 }
 /* 每個符號照畫的順序編號（LD.nodes），動畫時 LD.hl(第幾個) 回傳 'cur'（正在接）或 'done'（接好了）來上色 */
-function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i,n):'';return `<g class="ldn${c?' ld'+c:''}">${ldSym0(n,x,y)}</g>`;}
+function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i,n):'';return `<g class="ldn k-${(n.k||'').replace(/[^a-z-]/g,'')}${c?' ld'+c:''}" data-i="${i}">${ldSym0(n,x,y)}</g>`;}
 function ldSym0(n,x,y){/* 中心 (x,y)，直的 */
   const {RH}=LD;
   if(ldLoad(n)&&LD.std==='iec'){return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,'iec')}</g>`+(/coil$/.test(n.k)?`<text x="${x+16}" y="${y+4}" class="ldt">${n.t||''}</text>`:`<text x="${x+15}" y="${y+4}" class="ldt">${n.t||''}</text>`)+(n.p?`<text x="${x+15}" y="${y+16}" class="ldp">${n.p}</text>`:'');}
@@ -35,32 +35,37 @@ function ldSym0(n,x,y){/* 中心 (x,y)，直的 */
   return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,LD.std)}</g>`+
     `<text x="${x+(/^pb/.test(n.k)?21:15)}" y="${y-3}" class="ldt">${n.t||''}</text>`+(n.p?`<text x="${x+15}" y="${y+11}" class="ldp">${n.p}</text>`:'');
 }
+const ldLc=n=>{const c=LD.hlN?LD.hlN(n):'';return c?` class="ldl${c}"`:'';};
 function LDIA(spec){LD.nodes=[];
+  /* 一邊畫一邊記電的節點：0＝F1 那條、1＝F2 那條；每條線記它屬於哪個節點（data-n），每個符號接在哪兩個節點（LD.G），第 2 章動作模擬用 */
+  let nid=2;const nn=()=>nid++,G={E:[],W:[]},U=(a,b)=>{if(a!==b)G.W.push([a,b]);};
   const {CW,RH}=LD,J=LD.J*RH,rungs=spec.rungs,zs=rungs.map(ldSize),via=spec.via||[];
   const preMax=Math.max(1,...zs.map(z=>z.pre)),postMax=Math.max(0,...zs.map(z=>z.post));
   const top=34,loadY=top+preMax*RH+RH/2,bot=loadY+RH/2+postMax*RH+12,bot2=via.length?bot+RH+8:bot;
-  let svg='',ends=[];const lines=[],ln=(a,b,c,d)=>{lines.push([a,b,c,d]);if(d===bot&&b!==bot&&a===c)ends.push(a);};
-  function seq(s,cx,y,endY){
+  let svg='',ends=[];const lines=[],ln=(a,b,c,d,n)=>{lines.push([a,b,c,d,n]);if(d===bot&&b!==bot&&a===c)ends.push(a);};
+  const sym=(it,x,y,a,b)=>{G.E.push({n:it,a,b});svg+=ldSym(it,x,y);};
+  function seq(s,cx,y,endY,a,endN){
     for(let i=0;i<s.length;i++){const it=s[i];
       if(it.par){const z=ldSize(it);let bx=cx-z.w*CW/2;const xs=it.par.map(b=>{const bw=ldSize(b).w,c=bx+bw*CW/2;bx+=bw*CW;return c;});
-        ln(cx,y,cx,y+J);ln(xs[0],y+J,xs[xs.length-1],y+J);
-        if(z.term){const rest=s.slice(i+1),jy=rest.length?loadY+RH/2+z.post*RH+J:endY;
-          it.par.forEach((b,k)=>{const e=seq(b,xs[k],y+J,jy);if(e<jy)ln(xs[k],e,xs[k],jy);});
-          if(!rest.length)return endY;
-          ln(xs[0],jy,xs[xs.length-1],jy);return post(rest,cx,jy,endY);}
-        const ends=it.par.map((b,k)=>seq(b,xs[k],y+J,endY)),ye=y+J+(z.pre-2*LD.J)*RH;
-        ends.forEach((e,k)=>ln(xs[k],e,xs[k],ye));ln(xs[0],ye,xs[xs.length-1],ye);ln(cx,ye,cx,ye+J);y=ye+J;continue;}
-      if(ldLoad(it)){ln(cx,y,cx,loadY-RH/2);svg+=ldSym(it,cx,loadY);return post(s.slice(i+1),cx,loadY+RH/2,endY);}
-      svg+=ldSym(it,cx,y+RH/2);y+=RH;}
-    return y;}
-  function post(rest,cx,y,endY){rest.forEach(it=>{svg+=ldSym(it,cx,y+RH/2);y+=RH;});ln(cx,y,cx,endY);return endY;}
-  let x=46;const xs=[],vEnd={};via.forEach(v=>{vEnd[Math.max(...v.r)]=v;});
+        ln(cx,y,cx,y+J,a);ln(xs[0],y+J,xs[xs.length-1],y+J,a);
+        if(z.term){const rest=s.slice(i+1),jy=rest.length?loadY+RH/2+z.post*RH+J:endY,JN=rest.length?nn():endN;
+          it.par.forEach((b,k)=>{const e=seq(b,xs[k],y+J,jy,a,JN);if(e.y<jy)ln(xs[k],e.y,xs[k],jy,e.n);U(e.n,JN);});
+          if(!rest.length)return {y:endY,n:endN};
+          ln(xs[0],jy,xs[xs.length-1],jy,JN);return post(rest,cx,jy,endY,JN,endN);}
+        const out=nn(),es=it.par.map((b,k)=>seq(b,xs[k],y+J,endY,a,out)),ye=y+J+(z.pre-2*LD.J)*RH;
+        es.forEach((e,k)=>{ln(xs[k],e.y,xs[k],ye,e.n);U(e.n,out);});ln(xs[0],ye,xs[xs.length-1],ye,out);ln(cx,ye,cx,ye+J,out);y=ye+J;a=out;continue;}
+      if(ldLoad(it)){ln(cx,y,cx,loadY-RH/2,a);const m=nn();sym(it,cx,loadY,a,m);return post(s.slice(i+1),cx,loadY+RH/2,endY,m,endN);}
+      const m=nn();sym(it,cx,y+RH/2,a,m);a=m;y+=RH;}
+    return {y,n:a};}
+  function post(rest,cx,y,endY,a,endN){rest.forEach(it=>{const m=nn();sym(it,cx,y+RH/2,a,m);a=m;y+=RH;});ln(cx,y,cx,endY,a);U(a,endN);return {y:endY,n:endN};}
+  let x=46;const xs=[],vEnd={},vN={};via.forEach(v=>{vEnd[Math.max(...v.r)]=v;const q=nn();v.r.forEach(r=>vN[r]=q);v._n=q;});
   const inVia=new Set();via.forEach(v=>v.r.forEach(i=>inVia.add(i)));const rEnds=[];
-  rungs.forEach((r,i)=>{const cx=x+zs[i].w*CW/2;xs.push(cx);ends=[];const e=seq(r,cx,top,bot);if(e<bot)ln(cx,e,cx,bot);rEnds[i]=ends.slice();x+=zs[i].w*CW;
-    if(!inVia.has(i)&&bot2>bot)rEnds[i].forEach(ex=>ln(ex,bot,ex,bot2));
-    if(vEnd[i]){const v=vEnd[i],xc=x+CW*0.35,x0=Math.min(...v.r.flatMap(k=>rEnds[k]));ln(x0,bot,xc,bot);svg+=ldSym(v.c,xc,bot+RH/2+4);ln(xc,bot+RH+4,xc,bot2);x+=CW*0.7;v.xc=xc;}});
+  rungs.forEach((r,i)=>{const cx=x+zs[i].w*CW/2,endN=vN[i]!=null?vN[i]:1;xs.push(cx);ends=[];const e=seq(r,cx,top,bot,0,endN);if(e.y<bot)ln(cx,e.y,cx,bot,e.n);U(e.n,endN);rEnds[i]=ends.slice();x+=zs[i].w*CW;
+    if(!inVia.has(i)&&bot2>bot)rEnds[i].forEach(ex=>ln(ex,bot,ex,bot2,1));
+    if(vEnd[i]){const v=vEnd[i],xc=x+CW*0.35,x0=Math.min(...v.r.flatMap(k=>rEnds[k]));ln(x0,bot,xc,bot,v._n);sym(v.c,xc,bot+RH/2+4,v._n,1);ln(xc,bot+RH+4,xc,bot2,1);x+=CW*0.7;v.xc=xc;}});
+  LD.G=G;
   const xe=Math.max(...xs,...via.map(v=>v.xc||0)),W=x+20,H=bot2+30,fuse=(y,t,ty)=>`<rect x="10" y="${y-6}" width="22" height="12" class="ldf"/><line x1="12" y1="${y+5}" x2="30" y2="${y-5}" stroke-width="1"/><text x="21" y="${ty}" class="ldt" text-anchor="middle">${t}</text>`;
-  const bus=`<line x1="32" y1="${top}" x2="${xe}" y2="${top}"/><line x1="32" y1="${bot2}" x2="${xe}" y2="${bot2}"/><line x1="0" y1="${top}" x2="10" y2="${top}"/><line x1="0" y1="${bot2}" x2="10" y2="${bot2}"/>`+fuse(top,'F1',top-12)+fuse(bot2,'F2',bot2+22);
-  const L=lines.map(([a,b,c,d])=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}"/>`).join('');
+  const bus=`<line x1="32" y1="${top}" x2="${xe}" y2="${top}" data-n="0"${ldLc(0)}/><line x1="32" y1="${bot2}" x2="${xe}" y2="${bot2}" data-n="1"${ldLc(1)}/><line x1="0" y1="${top}" x2="10" y2="${top}" data-n="0"/><line x1="0" y1="${bot2}" x2="10" y2="${bot2}" data-n="1"/>`+fuse(top,'F1',top-12)+fuse(bot2,'F2',bot2+22);
+  const L=lines.map(([a,b,c,d,n])=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" data-n="${n}"${ldLc(n)}/>`).join('');
   return `<svg class="ldia" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-width:${W.toFixed(0)}px" role="img" aria-label="${spec.title||'電路圖'}"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round">${bus}${L}${svg}</g></svg>`;
 }

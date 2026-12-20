@@ -3,17 +3,8 @@
    接點：pb 按鈕（按著才動作）、th 積熱（過載才動作）、tm 通電延時（通電滿 sec 秒才動作）、to 斷電延時（通電馬上動作，斷電後 sec 秒才復歸）、
          fr 閃爍（通電後 a 先通，每 sec 秒換一次）、其他 a/b＝跟著同名線圈（瞬時）。
    時間：spec.sim={T1:3,FR:6}（秒），沒寫的計時器 3 秒、FR 1 秒。 */
-function ldsGraph(spec){let nid=2;const E=[],nn=()=>nid++,W=(a,b)=>{if(a!==b)E.push({w:1,a,b});};
-  function seq(s,a,end){for(let i=0;i<s.length;i++){const it=s[i];
-      if(it.par){const z=ldSize(it);
-        if(z.term){const rest=s.slice(i+1),J=rest.length?nn():end;it.par.forEach(b=>{const o=seq(b,a,J);W(o,J);});if(!rest.length)return end;return post(rest,J,end);}
-        const out=nn();it.par.forEach(b=>W(seq(b,a,out),out));a=out;continue;}
-      const m=nn();E.push({n:it,a,b:m});if(ldLoad(it))return post(s.slice(i+1),m,end);a=m;}
-    return a;}
-  function post(rest,a,end){rest.forEach(it=>{const m=nn();E.push({n:it,a,b:m});a=m;});W(a,end);return end;}
-  const vn={};(spec.via||[]).forEach(v=>{const x=nn();v.r.forEach(r=>vn[r]=x);E.push({n:v.c,a:x,b:1});});
-  spec.rungs.forEach((r,i)=>{const end=vn[i]!=null?vn[i]:1;W(seq(r,0,end),end);});
-  return E;}
+/* 電的節點直接用 LDIA 畫圖時記下的（LD.G），保證跟畫出來的一模一樣 */
+function ldsGraph(spec){const h=LD.hl,hn=LD.hlN;LD.hl=null;LD.hlN=null;LDIA(spec);LD.hl=h;LD.hlN=hn;const G=LD.G;return G.E.map(e=>({n:e.n,a:e.a,b:e.b})).concat(G.W.map(([a,b])=>({w:1,a,b})));}
 const ldsBase=k=>(k||'').split('-').pop(),ldsDeco=k=>(k||'').includes('-')?k.split('-')[0]:'';
 function ldsNew(spec){return {spec,E:ldsGraph(spec),why:{},t:0,pr:new Set(),trip:false,on:{},ton:{},toff:{},ever:{},log:[],last:null};}
 function ldsSec(S,t,fr){const v=(S.spec.sim||{})[t];return v!=null?v:fr?1:3;}

@@ -104,7 +104,7 @@ function lrnMkQs(P){const sh=lrnShuf(P.qs);return sh.filter(q=>q.type!=='pick').
 function lrnQs(c){c=c||lrnCur();if(!c||!c.x.s.prac)return [];if(!LRN.qs||LRN.qsKey!==LRN.sec){LRN.qs=lrnMkQs(c.x.s.prac);LRN.qsKey=LRN.sec;}return LRN.qs;}
 function lrnQ(){const c=lrnCur();if(!c||c.cur.k!=='prac')return null;return lrnQs(c)[LRN.qi]||null;}
 function lrnBoardOf(c){if(c.cur.k==='prac')return c.x.s.prac.board?{key:'p'+LRN.sec,fn:c.x.s.prac.board,kind:'prac'}:null;const p=c.page;
-  if(p&&p.anim)return {key:'a'+LRN.sec+'.'+c.cur.i,fn:()=>{const m=p.anim.model();return Object.assign(m,{wires:m.wires.slice(0,m.base||0)});},kind:'anim'};/* base：盤面原本就接好的線（門上、電源），一開始就在 */
+  if(p&&p.anim)return {key:'a'+LRN.sec+'.'+c.cur.i,fn:()=>{const m=p.anim.model();return Object.assign(m,{els:m.els.filter(e=>!(e.props&&e.props.plug)),wires:m.wires.slice(0,m.base||0)});},kind:'anim'};/* 插件（X、T、FR）先不插，底座標名稱，線全部接完才插上去（Chang 2026-12-20） *//* base：盤面原本就接好的線（門上、電源），一開始就在 */
   if(p&&p.build)return {key:'b'+LRN.sec+'.'+c.cur.i,fn:p.build.board,kind:'build'};return null;}
 function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,sec));const st=lrnSteps(L[sec].s);
   if(step<0&&sec>0){sec--;step=lrnSteps(L[sec].s).length-1;}else if(step>=st.length){if(sec<L.length-1){sec++;step=0;}else step=st.length-1;}
@@ -115,8 +115,8 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(c.cur.k==='prac'&&LRN.bkey!=='p'+sec){LRN.qs=null;LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;}
   if(bd&&bd.key!==LRN.bkey){const kept=LRN.keep[bd.key];lrnEnterBoard(kept?()=>JSON.parse(kept):bd.fn,bd.kind);LRN.bkey=bd.key;}
   if(!bd)lrnLeaveBoard();
-  if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1,desc:m.desc||[],follow:true};
-    if(m.key&&p.dia){try{LD.hl=null;LDIA(p.dia);LRN.an.nt=lrnSchNodeTerms(m.key,m,LD.nodes.slice());}catch(e){}}}}
+  if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={plugs:JSON.parse(JSON.stringify(m.els.filter(e=>e.props&&e.props.plug))),pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1,desc:m.desc||[],follow:true};
+    if(m.key&&p.dia){try{LD.hl=null;LD.hlN=null;LDIA(p.dia);lrnAnimNets(LRN.an,m,LD.G,lrnSchNodeTerms(m.key,m,LD.nodes.slice()));}catch(e){console.warn(e);}}}}
   /* 記住看到哪裡（重新整理或下次打開會回到這一頁）；只記位置，不碰電路存檔 */try{localStorage.setItem(LRN_POSK,JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
   lrnMark();lrnRender();if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}
 /* 這一步做完了沒（教學版：做完才能往下） */
@@ -140,8 +140,27 @@ function lrnNextQ(){const c=lrnCur(),n=lrnQs(c).length;LRN.picks=[];LRN.hint=0;L
 
 /* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
 function lrnAnimSet(i){const A=LRN.an;if(!A)return;A.i=Math.max(0,Math.min(A.all.length,i));
-  M.wires=(A.pre||[]).concat(A.all.slice(0,A.i)).map(w=>JSON.parse(JSON.stringify(w)));M.wires.forEach(w=>{try{lugAuto(w);}catch(e){}});dirty=true;lrnMark();lrnRender();lrnAnimFocus();}
+  M.wires=(A.pre||[]).concat(A.all.slice(0,A.i)).map(w=>JSON.parse(JSON.stringify(w)));if(A.plugs&&A.plugs.length){const end=A.i>=A.all.length,ids=new Set(A.plugs.map(e=>e.id));M.els=M.els.filter(e=>!ids.has(e.id));if(end)M.els=M.els.concat(JSON.parse(JSON.stringify(A.plugs)));try{reindex();syncMounts&&syncMounts();}catch(e){}}M.wires.forEach(w=>{try{lugAuto(w);}catch(e){}});dirty=true;lrnMark();lrnRender();lrnAnimFocus();}
 /* 動畫跟著放大到正在接的那條線的兩頭（Chang 2026-12-20：接線的點要放大） */
+/* 電路圖上色（Chang 2026-12-20：燈那邊接好了要變綠）：照「線號（電位）」算——
+   圖上每一段線對到盤上的一個電位；這個電位該接的端子都接在一起了＝綠色；正在接的電位＝橘色。符號兩邊的電位都接好＝綠色。 */
+function lrnAnimNets(A,m,G,nt){const by={};m.els.forEach(e=>by[e.id]=e);
+  const ck=([id,t])=>{const e=by[id];return id+':'+(e&&(e.type==='tb'||e.type==='tbd')?String(t).replace(/[ab]$/,''):t);};
+  const mkUF=()=>{const P={},f=x=>{while(P[x]!=null&&P[x]!==x)x=P[x]=P[P[x]]??P[x];return x;};return {f:x=>{if(P[x]==null)P[x]=x;return f(x);},u:(a,b)=>{const x=f(a),y=f(b);if(P[x]==null)P[x]=x;if(P[y]==null)P[y]=y;if(x!==y)P[x]=y;}};};
+  const full=mkUF();A.pre.concat(A.all).forEach(w=>full.u(ck(w.a),ck(w.b)));
+  const NT={};A.all.forEach(w=>[w.a,w.b].forEach(t=>{const k=ck(t),r=full.f(k);(NT[r]=NT[r]||new Set()).add(k);}));
+  const dn=mkUF();G.W.forEach(([a,b])=>dn.u(a,b));
+  const symN=G.E.map((e,i)=>(nt[i]||[]).map(s=>{const [id,t]=[+s.split(':')[0],s.slice(s.indexOf(':')+1)];return full.f(ck([id,t]));}));
+  const cand={};G.E.forEach((e,i)=>{const T=symN[i];if(T.length!==2)return;[e.a,e.b].forEach(d=>{const r=dn.f(d),c=new Set(T);cand[r]=cand[r]?new Set([...cand[r]].filter(x=>c.has(x))):c;});});
+  const net={};for(let it=0;it<6;it++){Object.keys(cand).forEach(r=>{if(net[r]!=null)return;const c=[...cand[r]];if(c.length===1)net[r]=c[0];});
+    G.E.forEach((e,i)=>{const T=symN[i];if(T.length!==2)return;const ra=dn.f(e.a),rb=dn.f(e.b);if(net[ra]!=null&&net[rb]==null)net[rb]=T.find(x=>x!==net[ra]);if(net[rb]!=null&&net[ra]==null)net[ra]=T.find(x=>x!==net[rb]);});}
+  A.nt=nt;A.net={full,ck,NT,dn,net,symN};}
+function lrnAnimHl(A){const N=A.net;if(!N)return;const sh=(()=>{const P={},f=x=>{while(P[x]!=null&&P[x]!==x)x=P[x];return x;};return {f:x=>{if(P[x]==null)P[x]=x;return f(x);},u:(a,b)=>{const x=sh.f(a),y=sh.f(b);if(x!==y)P[x]=y;}};})();
+  A.pre.concat(A.all.slice(0,A.i)).forEach(w=>sh.u(N.ck(w.a),N.ck(w.b)));
+  const done=r=>{const S=N.NT[r];if(!S||!S.size)return false;const k=[...S],f=sh.f(k[0]);return k.every(x=>sh.f(x)===f);};
+  const lw=A.i&&A.i<A.all.length?A.all[A.i-1]:null,curN=lw?N.full.f(N.ck(lw.a)):null,curT=lw?new Set([N.ck(lw.a),N.ck(lw.b)]):new Set();
+  LD.hlN=d=>{const r=N.net[N.dn.f(d)];if(r==null)return '';if(r===curN)return 'cur';return done(r)?'done':'';};
+  LD.hl=i=>{const T=N.symN[i]||[],raw=(A.nt[i]||[]).map(s=>{const id=+s.split(':')[0];return N.ck([id,s.slice(s.indexOf(':')+1)]);});if(!T.length)return '';if(raw.some(t=>curT.has(t)))return 'cur';return T.every(done)?'done':'';};}
 function lrnAnimFocus(){const A=LRN.an;if(!A)return;if(!A.follow||A.i===0||A.i>=A.all.length){if(A.i===0||A.i>=A.all.length)lrnViewTo(null);return;}
   const w=A.all[A.i-1],P=[w.a,w.b].map(([id,t])=>{const e=byId[id];return e?termPos(e,t):null;}).filter(Boolean);if(!P.length)return;
   const xs=P.map(q=>q.x),ys=P.map(q=>q.y),mg=140;lrnViewTo([Math.min(...xs)-mg,Math.min(...ys)-mg,Math.max(...xs)+mg,Math.max(...ys)+mg]);}
@@ -175,7 +194,10 @@ function lrnSimBox(p){if(!LRN.sm||LRN.sm.key!==lrnSimKey()){if(LRN.sm&&LRN.sm.iv
 <p class="ln">按住按鈕＝按下去；放開＝手放開。圖上：<i style="color:#2f9e44;font-style:normal;font-weight:700">綠色接點</i>＝接通，<i style="color:#e03131;font-style:normal;font-weight:700">紅色</i>＝線圈通電／燈亮。</p>
 <div class="ldwrap lsimd" title="點一下放大"></div><div class="lsimt"></div><div class="lsiml"></div></div>`;}
 function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelector('#lrnBody .lsim');if(!b)return;const S=sm.S;
-  LD.hl=ldsHl(S);b.querySelector('.lsimd').innerHTML=LDIA(sm.spec);LD.hl=null;
+  /* 圖只畫一次，之後只換 class：接點用 CSS 動起來、有電的線變紅（F1 那邊）、回線變藍 */const D=b.querySelector('.lsimd');if(!D.firstChild){LD.hl=null;LD.hlN=null;D.innerHTML=LDIA(sm.spec);}
+  const T=ldsReach(S,0),B=ldsReach(S,1),any=Object.values(S.on).some(Boolean),ne=S.E.filter(e=>e.n);
+  D.querySelectorAll('g.ldn').forEach(g=>{const e=ne[+g.dataset.i];if(!e)return;const n=e.n,ld=ldLoad(n);g.classList.toggle('ldon',ld&&!!S.on[n.t]);g.classList.toggle('ldcl',!ld&&ldsClosed(S,n));g.classList.toggle('ldact',!ld&&ldsAct(S,n));});
+  D.querySelectorAll('line[data-n]').forEach(l=>{const n=+l.dataset.n;l.classList.toggle('hot',T.has(n));l.classList.toggle('ret',!T.has(n)&&any&&B.has(n));});
   const tb=b.querySelector('[data-trip]');if(tb)tb.textContent=S.trip?'TH-RY 復歸':'TH-RY 過載';
   b.querySelectorAll('[data-pb]').forEach(x=>x.classList.toggle('dn',S.pr.has(x.dataset.pb)));
   const tm=ldsTimers(S);b.querySelector('.lsimt').innerHTML=tm.length?`<p class="ln">⏱ ${tm.map(lrnEsc).join('　')}</p>`:'';
@@ -197,9 +219,8 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
 <div class="lrow"><button class="btn" data-l="a0" title="從頭">⏮</button><button class="btn" data-l="ap" title="上一條">◀</button><button class="btn pri" data-l="aplay">${A.play?'暫停':'播放'}</button><button class="btn" data-l="an" title="下一條">▶</button><button class="btn" data-l="aend" title="全部">⏭</button>
 <select data-l="aspd" aria-label="速度"><option value="0.5"${A.spd===0.5?' selected':''}>慢</option><option value="1"${A.spd===1?' selected':''}>一般</option><option value="2"${A.spd===2?' selected':''}>快</option></select></div>
 <div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了</div>`:''}</div>`;
-    if(A.nt){const W=new Set(),cur=new Set();A.all.slice(0,A.i).forEach(w=>{W.add(w.a.join(':'));W.add(w.b.join(':'));});const lw=A.i?A.all[A.i-1]:null;if(lw){cur.add(lw.a.join(':'));cur.add(lw.b.join(':'));}
-      LD.hl=i=>{const T=A.nt[i]||[];if(!T.length)return '';if(T.some(t=>cur.has(t)))return 'cur';return T.every(t=>W.has(t))?'done':'';};}}
-    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(p):lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;
+    if(A.nt)lrnAnimHl(A);}
+    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(p):lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;LD.hlN=null;
     if(p.build){h+=`${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;

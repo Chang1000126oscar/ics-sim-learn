@@ -192,3 +192,17 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 .ldia .ldn.ldon{color:#e03131}.ldia .ldn.ldon .ldf{fill:#ffe3e3}.ldia .ldn.ldon text{font-weight:800}
 .lsiml{margin-top:6px;font-size:13px;max-height:260px;overflow:auto;border-top:1px solid var(--rule);padding-top:4px}.lsimh{font-size:12px;color:var(--muted);margin-bottom:2px}
 .lsg{margin:4px 0}.lsg ul{margin:2px 0 0 18px;padding:0}.lsg li{margin:1px 0}
+.ldia line.ldldone{stroke:#2e9d57;stroke-width:2.2}.ldia line.ldlcur{stroke:#e8590c;stroke-width:2.8}
+.lsimd .ldia line[data-n]{transition:stroke .2s,stroke-width .2s}
+.lsimd .ldia line.hot{stroke:#e03131;stroke-width:2.4}.lsimd .ldia line.ret{stroke:#1c7ed6;stroke-width:2}
+.lsimd .ldia [class^="mv"]{transition:transform .22s ease,opacity .22s;transform-box:view-box;transform-origin:0 0}
+.lsimd .ldn.ldact .mva{transform:translate(0px,3.6px)}
+.lsimd .ldn.ldact .mvb{transform:translate(0px,5.5px)}
+.lsimd .ldn.ldact .mvt{transform:translate(-10px,-2.6px) rotate(24deg) translate(10px,2.6px)}
+.lsimd .ldn.k-a.ldact .mvl{transform:translate(3.4px,0px)}.lsimd .ldn.k-a.ldact .mvr{transform:translate(-3.4px,0px)}
+.lsimd .ldn.k-b.ldact .mvl{transform:translate(-3px,0px)}.lsimd .ldn.k-b.ldact .mvr{transform:translate(3px,0px)}.lsimd .ldn.k-b.ldact .mvs{opacity:0}
+.lsimd .ldn.ldcl{color:#2f9e44}
+.lsimd .ldn.ldon{color:#e03131}.lsimd .ldn.ldon .lcf,.lsimd .ldn.ldon .ldf{fill:#ffc9c9}
+.lsimd .ldn.k-lamp.ldon .ldf{fill:#ffd43b;filter:drop-shadow(0 0 5px #fab005)}.lsimd .ldn.k-lamp.ldon{color:#e67700}
+.lsimd .ldn.k-bz.ldon{animation:lbz .15s linear infinite}@keyframes lbz{50%{transform:translate(0.6px,0)}}
+.lsimd .ldn .ldf,.lsimd .ldn .lcf{transition:fill .2s}

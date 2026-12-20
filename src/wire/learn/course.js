@@ -43,25 +43,27 @@ function LSYMJ(kind,tag){
   const O=(x)=>`<circle cx="${x}" cy="0" r="2.6" class="lsd"/>`;
   const T=(t)=>t?`<text x="0" y="0.5" class="lsin"${t.length>2?' style="font-size:6px"':''}>${t}</text>`:'';
   let s='';const k=kind.split('-'),base=k[k.length-1],deco=k.length>1?k[0]:'';
-  if((base==='a'||base==='b')&&!deco){s+=L(-30,0,-4,0)+L(4,0,30,0)+L(-4,-10,-4,10,2.2)+L(4,-10,4,10,2.2);if(base==='b')s+=L(-11,10,11,-10,1.6);}
+  /* 會動的部分包在 class="mv…" 裡，第 2 章動作模擬時用 CSS 移動（接點動作的樣子） */
+  if((base==='a'||base==='b')&&!deco){s+=L(-30,0,-4,0)+L(4,0,30,0)+`<g class="mvl">${L(-4,-10,-4,10,2.2)}</g><g class="mvr">${L(4,-10,4,10,2.2)}</g>`;if(base==='b')s+=`<g class="mvs">${L(-11,10,11,-10,1.6)}</g>`;}
   else if(base==='a'||base==='b'){
     s+=L(-30,0,-12.6,0)+L(12.6,0,30,0)+O(-10)+O(10);
     /* 按鈕、限時、斷電延時、閃爍：一根可動片（槓），a 在小圓上面離開、b 在小圓下面貼著；記號畫在槓的外側 */
     if(deco==='pb'||deco==='tm'||deco==='to'||deco==='fr'){const A=base==='a',y=A?-6:2.8,o=A?-1:1;
-      s+=L(-13,y,13,y,1.9);
+      s+=`<g class="mv${A?'a':'b'}">`+L(-13,y,13,y,1.9);
       if(deco==='pb')s+=L(0,y,0,y-9,1.4);/* 按鈕的豎桿只比槓高一點（Chang 2026-12-20：太長） */
       /* 限時（通電延時）三角形尖端朝上、斷電延時尖端朝下；三角形底邊貼在槓上（Chang 2026-12-20） */
       else if(deco==='tm')s+=P(`M-4.5 ${y}L0 ${y-7.5}L4.5 ${y}Z`,1.5);
       else if(deco==='to')s+=P(`M-4.5 ${y}L0 ${y+7.5}L4.5 ${y}Z`,1.5);
-      else s+=P(`M0 ${y-6}L5.5 ${y}L0 ${y+6}L-5.5 ${y}Z`,1.5);/* 閃爍：菱形中心在槓上（照 Chang 的圖） */}
+      else s+=P(`M0 ${y-6}L5.5 ${y}L0 ${y+6}L-5.5 ${y}Z`,1.5);/* 閃爍：菱形中心在槓上（照 Chang 的圖） */
+      s+='</g>';}
     else if(deco==='th'){/* 積熱（照 Chang 的圖）：b＝小圓下面一根貼著的槓、中間一個 ×；a＝從左邊小圓斜上去的可動片、上面畫一個 × */
       const X=(x,y,r,h)=>{h=h||r;return L(x-r,y-h,x+r,y+h,1.4)+L(x+r,y-h,x-r,y+h,1.4);};
-      if(base==='b')s+=L(-12,2.8,12,2.8,1.9)+X(0,2.8,3.4);else s+=L(-10,-2.6,13,-12,1.9)+X(1.5,-7.3,2.4,3.6);/* × 窄一點、站正（Chang 2026-12-20） */}
-    else{if(base==='a')s+=L(-10,-2.6,10,-11,2.2);else s+=L(-10,-2.6,12.5,3.5,2.2);}
-  }else if(/coil$/.test(base)){s+=L(-30,0,-13,0)+L(13,0,30,0)+`<circle cx="0" cy="0" r="13" stroke-width="1.6" class="lsf"/>`+T(tag);}
+      if(base==='b')s+=`<g class="mvb">${L(-12,2.8,12,2.8,1.9)+X(0,2.8,3.4)}</g>`;else s+=`<g class="mvt">${L(-10,-2.6,13,-12,1.9)+X(1.5,-7.3,2.4,3.6)}</g>`;/* × 窄一點、站正（Chang 2026-12-20） */}
+    else{if(base==='a')s+=`<g class="mvt">${L(-10,-2.6,10,-11,2.2)}</g>`;else s+=L(-10,-2.6,12.5,3.5,2.2);}
+  }else if(/coil$/.test(base)){s+=L(-30,0,-13,0)+L(13,0,30,0)+`<circle cx="0" cy="0" r="13" stroke-width="1.6" class="lsf lcf"/>`+T(tag);}
   else if(base==='heat'){/* 主電路的熱元件：線上一個方形凸起（學校主電路的畫法） */s+=P('M-30 0H-7V-9H7V0H30',1.6);}
-  else if(base==='lamp'||base==='bz'){s+=L(-30,0,-11,0)+L(11,0,30,0)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf"/>`;
-    [45,135,225,315].forEach(a=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);s+=L((c*13).toFixed(1),(q*13).toFixed(1),(c*18).toFixed(1),(q*18).toFixed(1),1.2);});
+  else if(base==='lamp'||base==='bz'){s+=L(-30,0,-11,0)+L(11,0,30,0)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf llf"/>`;
+    s+='<g class="lray">';[45,135,225,315].forEach(a=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);s+=L((c*13).toFixed(1),(q*13).toFixed(1),(c*18).toFixed(1),(q*18).toFixed(1),1.2);});s+='</g>';
     s+=T(tag||(base==='bz'?'BZ':''));}
   return `<g stroke="currentColor" stroke-linecap="round" fill="none">${s}</g>`;
 }
