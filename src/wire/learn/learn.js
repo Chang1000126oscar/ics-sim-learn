@@ -75,8 +75,14 @@ function lrnPtr(e){const q=lrnQ();const onDev=e.target.closest&&e.target.closest
   if(LRN.msg&&LRN.msg.ok)return;
   if(LRN.msg){LRN.msg=null;LRN.picks=[];}
   {const j=LRN.picks.findIndex(x=>x.el===t.el&&x.t===t.t);if(j>=0){LRN.picks.splice(j,1);lrnMark();lrnRender();return;}}
-  LRN.picks.push(t);if(LRN.picks.length>=2)lrnJudge();lrnMark();lrnRender();}
-function lrnJudge(){const q=lrnQ(),[a,b]=LRN.picks;const el=byId[a.el];
+  LRN.picks.push(t);if(LRN.picks.length>=lrnNeedN(q))lrnJudge();lrnMark();lrnRender();}
+/* q.all：ans 裡每一組都要點出來（例如 8P 的兩組接點都要點，Chang 2026-12-20） */
+function lrnNeedN(q){return q&&q.all?q.ans.length*2:2;}
+function lrnJudge(){const q=lrnQ();
+  if(q.all){const P=LRN.picks,el=byId[P[0].el],ts=P.map(x=>x.t),same=P.every(x=>x.el===P[0].el),uniq=new Set(ts).size===ts.length;
+    const ok=same&&uniq&&q.ans.every(an=>lrnIs(el,an)&&an.t.every(t=>ts.includes(t)));
+    LRN.msg={ok,t:ok?q.why:!same?'要點在同一個器具上。':`要 ${q.ans.length} 組都點對，點的是 ${P.map(tname).join('、')}。`};lrnScore(ok);return;}
+  const [a,b]=LRN.picks;const el=byId[a.el];
   const ok=a.el===b.el&&q.ans.some(an=>lrnIs(el,an)&&new Set([a.t,b.t]).size===2&&an.t.includes(a.t)&&an.t.includes(b.t));
   let why=ok?q.why:lrnWhat(a,b);
   if(!ok&&a.el===b.el){const an=q.ans.find(an=>an.tag&&lrnDev(el).type===an.type&&an.t.includes(a.t)&&an.t.includes(b.t)&&a.t!==b.t);if(an)why=`這是 ${el.props.tag} 的接點，題目要的是 ${an.tag} 的。`;}
@@ -151,7 +157,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
     else{const q=P.qs[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div><div class="lqj" role="group" aria-label="選題">${P.qs.map((_,i)=>`<button class="${i===LRN.qi?'cur':''}${LRN.res[i]===1||LRN.res[i]===2?' ok':''}" data-qj="${i}">${i+1}</button>`).join('')}</div>${lrnSyms([q.sym],1)}${lrnDia(q.dia)}<p class="lq">${lrnEsc(q.q)}</p>`;
       if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
-      else h+=`<p class="ln">已點 ${LRN.picks.length} / 2 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}${LRN.picks.length&&!LRN.msg?'（點錯了再點一次就取消）':''}</p>`;
+      else h+=`<p class="ln">已點 ${LRN.picks.length} / ${lrnNeedN(q)} 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}${LRN.picks.length&&!LRN.msg?'（點錯了再點一次就取消）':''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
       if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
       h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`${LRN.picks.length&&!LRN.msg?'<button class="btn" data-l="clr">重選</button>':''}<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}${LRN.msg&&LRN.msg.ok?'':'<button class="btn" data-l="skip">跳過這題</button>'}</div>`;}}

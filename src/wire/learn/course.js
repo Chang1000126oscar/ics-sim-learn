@@ -77,7 +77,13 @@ function LSYM(kind,tag,std){
 function LPIN(o){const ty=(typeof PLUG!=='undefined'&&PLUG[o.type])||o.type,d=DEF[ty];if(!d)return '';const el={id:0,type:ty,props:defaultProps(ty)};
   const ts=d.terms(el),z=d.size(el),role={};(o.coil||[]).forEach(t=>role[t]='c');(o.g||[]).forEach(([c,a,b])=>{role[c]='m';if(a)role[a]='a';if(b)role[b]='b';});
   let h=`<rect x="2" y="2" width="${z.w-4}" height="${z.h-4}" rx="10" class="lpbase"/><circle cx="${z.w/2}" cy="${z.h/2}" r="${Math.min(z.w,z.h)*.16}" class="lpk"/>`;
-  if(o.links){/* 記法：共點連到正上面的 b（實線），再彎到旁邊的 a（虛線） */const P2={};ts.forEach(t=>P2[t.id]=t);(o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;
+  if(o.links===2){/* 11P 記法（照 Chang 的圖）：共點先拉到中間的分岔點，再分到 b（實線）和 a（虛線），比較不亂 */const P2={};ts.forEach(t=>P2[t.id]=t);const cx=z.w/2,cy=z.h/2;
+    (o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;const bottom=C.y>cy+z.h*.3,J=bottom?{x:C.x,y:cy+z.h*.08}:{x:cx-z.w*.02,y:cy-z.h*.06},y3=bottom?'':' y';
+      h+=`<line x1="${C.x}" y1="${C.y}" x2="${J.x}" y2="${J.y}" class="lplk b${y3}"/>`;
+      if(b2&&P2[b2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b${y3}"/>`;
+      if(a2&&P2[a2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[a2].x}" y2="${P2[a2].y}" class="lplk a${y3}"/>`;
+      h+=`<circle cx="${J.x}" cy="${J.y}" r="3.5" class="lpj${y3}"/>`;});}
+  else if(o.links){/* 記法：共點連到正上面的 b（實線），再彎到旁邊的 a（虛線） */const P2={};ts.forEach(t=>P2[t.id]=t);(o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;
     if(b2&&P2[b2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b"/>`;
     if(a2&&P2[a2]){const A=P2[a2],my=(C.y+A.y)/2;h+=o.links===2?`<line x1="${C.x}" y1="${C.y}" x2="${A.x}" y2="${A.y}" class="lplk a"/>`:`<path d="M${C.x} ${C.y}C${C.x} ${my} ${A.x} ${my} ${A.x} ${A.y}" class="lplk a"/>`;}});}
   ts.forEach(t=>{const r=role[t.id]||'n';h+=`<circle cx="${t.x}" cy="${t.y}" r="12" class="lp${r}"/><text x="${t.x}" y="${t.y}" class="lpt">${t.id}</text>`;});
@@ -156,9 +162,9 @@ const LCOURSE=[
     html:`<p><b>線圈 2-7</b>，接點一樣兩組：<b>8-6 a、8-5 b</b>，<b>1-3 a、1-4 b</b>。</p>
 <p>跟 ON DELAY 相反：<b>線圈一通電，接點馬上動作</b>；線圈斷電後才開始計時，<b>時間到了接點才復歸</b>。</p>
 <p class="ln">常用在「停機後要延遲一段時間再停下一台」。</p>`},
-   {title:'閃爍電驛 FR',pins:[{type:'fr',name:'閃爍電驛 FR（FOTEK H3-FK-M3）',coil:['2','7'],g:[['8','6','5']],an:'',bn:''}],
-    html:`<p><b>線圈 2-7</b>，<b>8 是共點</b>。</p>
-<p>線圈通電後，<b>8-6 和 8-5 輪流接通</b>：一個通的時候另一個斷，照設定的時間一直交替。</p>
+   {title:'閃爍電驛 FR',pins:[{type:'fr',name:'閃爍電驛 FR（FOTEK H3-FK-M3）',coil:['2','7'],g:[['8','6','5'],['1','3','4']],an:'閃爍 a',bn:'閃爍 b'}],
+    html:`<p><b>線圈 2-7</b>，跟電驛一樣有<b>兩組</b>接點：<b>8 共點</b>（8-6 a、8-5 b）、<b>1 共點</b>（1-3 a、1-4 b）。</p>
+<p>線圈通電後，同一組的 <b>a、b 輪流接通</b>：一個通的時候另一個斷，照設定的時間一直交替。</p>
 <p class="ln">常用在閃燈、交通號誌、兩台輪流運轉。</p>`},
    {title:'11P 電驛',pins:[{type:'ry11',name:'11P 電驛',coil:['2','10'],g:[['1','4','5'],['3','6','7'],['11','9','8']]}],
     html:`<p><b>線圈 2-10</b>。有三組接點：</p>
@@ -168,18 +174,19 @@ const LCOURSE=[
     html:`<p>跟 8P 差不多：</p>
 <ol class="lsteps"><li>下面<b>左右兩隻（10、2）</b>是<b>線圈</b>。</li><li>下面<b>中間兩隻（11、1）</b>和右邊的 <b>3</b> 是<b>共點</b>，一共三組。</li>
 <li><b>11、1</b>：<b>往上直直</b>那隻是 <b>b</b>（11→8、1→5，實線）；<b>旁邊</b>那隻是 <b>a</b>（11→9、1→4，虛線）。</li>
-<li><b>3</b>：斜穿過中間到對角的 <b>7 是 b</b>，<b>6 是 a</b>。</li></ol>`}],
+<li><b>3</b>（黃線）：斜穿過中間到對角的 <b>7 是 b</b>，<b>6 是 a</b>。</li></ol>`}],
    prac:{
     board:()=>build((T,W)=>{[['ry8','X'],['tmr','T'],['fr','FR']].forEach(([t,g],i)=>T('sk8',g,i*200,0,{lrnAs:t}));}),
     qs:[
      {type:'choice',sym:['coil','X'],q:'8P 電驛的線圈是哪兩隻腳？',opts:['1-8','2-7','3-6','4-5'],ans:1,why:'8P 電驛、計時器、閃爍電驛的線圈都是 2-7。'},
      {type:'pick',sym:['coil','X'],q:'器具板上是三個 8P 底座，上面標了要插什麼。點出電驛 X 線圈的兩隻腳。',ans:[{type:'ry8',t:['2','7']}],why:'8P 電驛線圈是 2-7。',hint:'線圈在下排，最右邊那隻和最左邊那隻。'},
-     {type:'pick',sym:['a','X'],q:'點出電驛 X 的一組 a 接點（兩組都可以）。',ans:[{type:'ry8',t:['8','6']},{type:'ry8',t:['1','3']}],why:'8P 電驛的 a 接點是 8-6 和 1-3。',hint:'先找共點 8 或 1。'},
-     {type:'pick',sym:['b','X'],q:'點出電驛 X 的一組 b 接點（兩組都可以）。',ans:[{type:'ry8',t:['8','5']},{type:'ry8',t:['1','4']}],why:'8P 電驛的 b 接點是 8-5 和 1-4。',hint:'先找共點 8 或 1。'},
-     {type:'pick',sym:['tm-a','T'],q:'點出計時器 T 的限時 a 接點。',ans:[{type:'tmr',t:['8','6']},{type:'tmr',t:['1','3']}],why:'限時 a 接點有兩組：8-6 或 1-3 都對。',hint:'共點是 8 或 1，旁邊那隻是 a。'},
-     {type:'pick',sym:['tm-b','T'],q:'點出計時器 T 的限時 b 接點。',ans:[{type:'tmr',t:['8','5']},{type:'tmr',t:['1','4']}],why:'限時 b 接點有兩組：8-5 或 1-4 都對。',hint:'共點是 8 或 1，正上面那隻是 b。'},
+     {type:'pick',sym:['a','X'],q:'點出電驛 X 的 a 接點（兩組都要點，共 4 隻腳）。',all:1,ans:[{type:'ry8',t:['8','6']},{type:'ry8',t:['1','3']}],why:'8P 電驛的 a 接點有兩組：8-6 和 1-3。',hint:'先找共點 8 或 1。'},
+     {type:'pick',sym:['b','X'],q:'點出電驛 X 的 b 接點（兩組都要點，共 4 隻腳）。',all:1,ans:[{type:'ry8',t:['8','5']},{type:'ry8',t:['1','4']}],why:'8P 電驛的 b 接點有兩組：8-5 和 1-4。',hint:'先找共點 8 或 1。'},
+     {type:'pick',sym:['tm-a','T'],q:'點出計時器 T 的限時 a 接點（兩組都要點，共 4 隻腳）。',all:1,ans:[{type:'tmr',t:['8','6']},{type:'tmr',t:['1','3']}],why:'限時 a 接點有兩組：8-6 和 1-3。',hint:'共點是 8 或 1，旁邊那隻是 a。'},
+     {type:'pick',sym:['tm-b','T'],q:'點出計時器 T 的限時 b 接點（兩組都要點，共 4 隻腳）。',all:1,ans:[{type:'tmr',t:['8','5']},{type:'tmr',t:['1','4']}],why:'限時 b 接點有兩組：8-5 和 1-4。',hint:'共點是 8 或 1，正上面那隻是 b。'},
      {type:'pick',sym:['coil','FR'],q:'點出閃爍電驛 FR 線圈的兩隻腳。',ans:[{type:'fr',t:['2','7']}],why:'閃爍電驛的線圈也是 2-7。',hint:'跟 8P 電驛一樣。'},
-     {type:'choice',sym:['',''],q:'閃爍電驛通電後，8-6 和 8-5 怎麼動作？',opts:['一起通、一起斷','輪流通：一個通的時候另一個斷','只有通電那一下動一次','一直都是通的'],ans:1,why:'8-6、8-5 照設定時間輪流接通，所以接兩組燈會一亮一暗交替。'},
+     {type:'pick',sym:['fr-a','FR'],q:'點出閃爍電驛 FR 的閃爍 a 接點（兩組都要點，共 4 隻腳）。',all:1,ans:[{type:'fr',t:['8','6']},{type:'fr',t:['1','3']}],why:'閃爍電驛也有兩組：8-6 和 1-3 是 a，跟 8-5、1-4 輪流通。',hint:'跟 8P 電驛一樣，共點是 8 和 1。'},
+     {type:'choice',sym:['',''],q:'閃爍電驛通電後，同一組的 a、b（例如 8-6 和 8-5）怎麼動作？',opts:['一起通、一起斷','輪流通：一個通的時候另一個斷','只有通電那一下動一次','一直都是通的'],ans:1,why:'同一組的 a、b 照設定時間輪流接通（8-6／8-5、1-3／1-4），所以接兩組燈會一亮一暗交替。'},
      {type:'choice',sym:['',''],q:'斷電延時電驛（OFF DELAY）的接點怎麼動作？',opts:['通電後等時間到才動作','通電馬上動作，斷電後等時間到才復歸','跟一般電驛一樣，沒有延時','通電後一直閃'],ans:1,why:'OFF DELAY 是「斷電」才開始計時，所以接點會延後復歸。'},
      {type:'choice',sym:['',''],q:'學校的 11P 電驛，線圈是哪兩隻腳？',opts:['2-7','2-10','1-11','5-6'],ans:1,why:'11P 電驛線圈是 2-10。'},
      {type:'choice',sym:['',''],q:'拿到一顆沒用過的 8P 器具，要怎麼知道每隻腳是什麼？',opts:['8P 都一樣，直接照電驛接','看器具本體或型錄上的接線圖','照 11P 的腳位接','先送電試試看'],ans:1,why:'8P 只是底座形狀一樣，不同器具、不同廠牌的腳位可能不同，要看該器具的接線圖。'}]}}]}
