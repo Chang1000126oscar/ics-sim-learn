@@ -251,7 +251,7 @@ function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelect
   /* 計時和動作過程：內容有變才換（以前每 0.1 秒整塊重寫，動作過程捲不動、選不起來） */
   const tm=ldsTimers(S),th=tm.length?`<p class="ln">⏱ ${tm.map(lrnEsc).join('　')}</p>`:'',te=b.querySelector('.lsimt');if(te._h!==th){te.innerHTML=th;te._h=th;}
   const le=b.querySelector('.lsiml');if(le._n!==S.log.length||le._g!==S.log[0]){le._n=S.log.length;le._g=S.log[0];
-    le.innerHTML=`<div class="lsimh">動作過程（新的在上面）</div>`+S.log.map(g=>`<div class="lsg"><b>${g.t.toFixed(1)} 秒${g.h?'　'+lrnEsc(g.h):''}</b>${g.items.length?`<ul>${g.items.map(x=>`<li>${lrnEsc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');}}
+    le.innerHTML=`<div class="lsimh">動作過程（新的在上面）</div>`+S.log.map(g=>`<div class="lsg"><b>${g.t.toFixed(1)} 秒${g.h?'　'+lrnEsc(g.h):''}</b>${g.items.length?`<ul>${g.items.map(x=>`<li>${lrnEsc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');}const zo=document.getElementById('lrnZoom');if(zo&&!zo.hidden&&zo.dataset.sim)zo.querySelector('.lzin').innerHTML=D.innerHTML;/* 放大的圖跟著動 */}
 function lrnSimMount(){const sm=LRN.sm,b=document.querySelector('#lrnBody .lsim');if(sm&&sm.iv){clearInterval(sm.iv);sm.iv=null;}if(!sm||!b)return;
   lrnSimDraw();sm.iv=setInterval(()=>{if(!document.querySelector('#lrnBody .lsim')){clearInterval(sm.iv);sm.iv=null;return;}/* 沒變化、也沒有計時器在跑就不重畫（省電，手機比較不會燙） */if(ldsStep(sm.S,.1)||ldsTimers(sm.S).length)lrnSimDraw();},100);
   const up=x=>{if(!x||!sm.S.pr.has(x.dataset.pb))return;const t0=x._t0||0,go=()=>{sm.S.pr.delete(x.dataset.pb);ldsStep(sm.S,0,`放開 ${x.dataset.pb}`);lrnSimDraw();};const w=250-(performance.now()-t0);w>0?setTimeout(go,w):go();};
@@ -299,9 +299,9 @@ function lrnOpen(v){const w=document.getElementById('lrn');LRN.open=v;w.hidden=!
   else{if(LRN.sbx&&LRN.bkey&&LRN.bkey[0]==='b')LRN.keep[LRN.bkey]=snap();lrnLeaveBoard();}}
 
 /* 電路圖放大 */
-function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document.createElement('div');o.id='lrnZoom';o.innerHTML='<div class="lzbox"><button class="lx" aria-label="關閉">×</button><div class="lzin"></div></div>';document.body.appendChild(o);
+function lrnZoom(svg,sim){/* sim：模擬的電路圖——放大後套同樣的配色，而且跟著模擬即時更新（Chang 2026-12-20） */let o=document.getElementById('lrnZoom');if(!o){o=document.createElement('div');o.id='lrnZoom';o.innerHTML='<div class="lzbox"><button class="lx" aria-label="關閉">×</button><div class="lzin"></div></div>';document.body.appendChild(o);
     o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.lx'))o.hidden=true;});}
-  o.querySelector('.lzin').innerHTML=svg;o.hidden=false;}
+  const zi=o.querySelector('.lzin');zi.classList.toggle('lsimd',!!sim);o.dataset.sim=sim?'1':'';zi.innerHTML=svg;o.hidden=false;}
 
 /* ---- 建立小窗 ---- */
 (function(){
@@ -323,7 +323,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
     const c=lrnCur();if(c&&c.cur.k==='prac'&&!LRN.prac){lrnGo(LRN.sec+1,0);}else lrnRender();};
   const body=document.getElementById('lrnBody');
   body.addEventListener('change',e=>{if(e.target.dataset.l==='afol'&&LRN.an){LRN.an.follow=e.target.checked;lrnAnimFocus();return;}if(e.target.dataset.l==='aspd'&&LRN.an){LRN.an.spd=+e.target.value;if(LRN.an.play){lrnAnimStop();lrnAnimPlay();}}});
-  body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML);return;}
+  body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML,z.classList.contains('lsimd'));return;}
     const t=e.target.closest('button');if(!t)return;const q=lrnQ();
     if(t.dataset.std){LD.std=t.dataset.std;lrnRender();return;}
     if(t.dataset.l==='simr'&&LRN.sm){LRN.sm.key='';lrnRender();return;}
