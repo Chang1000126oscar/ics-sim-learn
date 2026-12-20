@@ -4630,19 +4630,23 @@ function lrnIecMap(spec){const m={},tags=[];if(!spec)return m;
   let k=0,f=2,p=Math.max(0,...tags.filter(t=>/^PL\d+$/.test(t)).map(t=>+t.slice(2)));
   tags.forEach(t=>{let r;
     if((r=/^MC(\d*)$/.exec(t)))m[t]='Q'+(r[1]||1);else if((r=/^PB(\d*)$/.exec(t)))m[t]='S'+(r[1]||1);else if((r=/^PL(\d+)$/.exec(t)))m[t]='P'+r[1];
-    else if(/^BZ\d*$/.test(t))m[t]='P'+(++p);else if(/^TH-RY\d*$/.test(t))m[t]='F'+(++f);else if(/^(X|T|FR)\d*$/.test(t))m[t]='K'+(++k);});
+    else if(/^BZ\d*$/.test(t))m[t]='P'+(++p);else if(/^(TH-RY|O\.L)\d*$/.test(t))m[t]='F'+(++f);/* 積熱電驛（有的電路寫 O.L） */else if(/^(X|T|FR)\d*$/.test(t))m[t]='K'+(++k);});
   return m;}
 /* 第 1 章單一符號用：不用排號碼 */
 function lrnIecTag(t){if(!t)return t;let r;if((r=/^MC(\d*)$/.exec(t)))return 'Q'+r[1];if((r=/^PB(\d*)$/.exec(t)))return 'S'+r[1];if((r=/^PL(\d*)$/.exec(t)))return 'P'+r[1];
-  if(/^BZ/.test(t))return 'P';if(/^TH-RY/.test(t))return 'F';if((r=/^(?:X|T|FR)(\d*)$/.exec(t)))return 'K'+r[1];return t;}
+  if(/^BZ/.test(t))return 'P';if(/^(TH-RY|O\.L)/.test(t))return 'F';if((r=/^(?:X|T|FR)(\d*)$/.exec(t)))return 'K'+r[1];return t;}
 function lrnMapSpec(sp,m){if(!sp||!m)return sp;const o=JSON.parse(JSON.stringify(sp),(k,v)=>k==='t'&&typeof v==='string'&&m[v]?m[v]:v);
   if(sp.sim){o.sim={};Object.keys(sp.sim).forEach(k=>o.sim[m[k]||k]=sp.sim[k]);}return o;}
 function lrnMapTxt(s,m){if(!s||!m)return s;const ks=Object.keys(m).sort((a,b)=>b.length-a.length);if(!ks.length)return s;
-  return s.replace(new RegExp('(?<![A-Za-z0-9-])('+ks.map(k=>k.replace(/-/g,'\\-')).join('|')+')(?![A-Za-z0-9])','g'),x=>m[x]);}
+  return s.replace(new RegExp('(?<![A-Za-z0-9-])('+ks.map(k=>k.replace(/[.*+?^${}()|[\]\\-]/g,'\\$&')).join('|')+')(?![A-Za-z0-9])','g'),x=>m[x]);}
 /* 這一頁（或這一題）要用哪個電路圖的代號對照；日規、沒有電路圖、第 3 章動畫／實作頁＝不換 */
 function lrnCtxMap(c){if(!LRN_IEC||LD.std!=='iec'||!c)return null;const P=c.x.s.pages||[];
   if(c.page){if(c.page.anim||c.page.build)return null;const d=c.page.dia||(P.find(q=>q.dia&&!q.anim&&!q.build)||{}).dia;return d?lrnIecMap(d):null;}
-  const q=c.x.s.prac&&lrnQs(c)[LRN.qi];const d=(q&&q.dia)||(P.find(q=>q.dia&&!q.anim&&!q.build)||{}).dia;return d?lrnIecMap(d):null;}
+  const q=c.x.s.prac&&lrnQs(c)[LRN.qi];const d=(q&&(q.dia||lrnQDia(c,q)))||(P.find(q=>q.dia&&!q.anim&&!q.build)||{}).dia;return d?lrnIecMap(d):null;}
+/* 練習題沒附電路圖、但題目講到這一節電路上的器具（PL1、MC1…）→ 自動帶出這一節的電路圖（Chang 2026-12-20：沒圖沒辦法作答） */
+function lrnQDia(c,q){if(!q||q.dia||(q.sym&&q.sym[0])||q.type!=='choice')return null;const P=(c&&c.x.s.pages)||[];const ds=[...new Set(P.filter(p=>p.dia&&!p.anim&&!p.build).map(p=>p.dia))];if(ds.length!==1)return null;const d=ds[0];/* 只有一個電路的節才帶（2-1 每頁是不同的小電路，帶錯圖會誤導） */
+  const tags=Object.keys(lrnIecMap(d));const txt=[q.q].concat(q.opts||[]).join(' ');
+  return tags.some(t=>new RegExp('(?<![A-Za-z0-9-])'+t.replace(/[.*+?^${}()|[\]\\-]/g,'\\$&')+'(?![A-Za-z0-9])').test(txt))?d:null;}
 function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)return '';
   const sd=LRN_IEC?['iec','jis']:['jis'],nm={iec:'歐規',jis:'日規'};
   if(one)return `<div class="lsyms">${list.map(([k,t,d])=>`<figure>${LSYM(k,t,d||'jis')/* 練習題、單一符號維持日規（說明文字是照日規寫的） */}</figure>`).join('')}</div>`;
@@ -4693,7 +4697,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
-    else{const q=QS[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div><div class="lqj" role="group" aria-label="選題">${QS.map((_,i)=>`<button class="${i===LRN.qi?'cur':''}${LRN.res[i]===1||LRN.res[i]===2?' ok':''}" data-qj="${i}">${i+1}</button>`).join('')}</div>${q.sym&&q.sym[0]?`<div class="lqc">${lrnSyms([q.sym],1)}<p class="lq">${lrnEsc(lrnMapTxt(q.q,M))}</p></div>`:`<p class="lq">${lrnEsc(lrnMapTxt(q.q,M))}</p>`}${lrnDia(lrnMapSpec(q.dia,M))}`;
+    else{const q=QS[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div><div class="lqj" role="group" aria-label="選題">${QS.map((_,i)=>`<button class="${i===LRN.qi?'cur':''}${LRN.res[i]===1||LRN.res[i]===2?' ok':''}" data-qj="${i}">${i+1}</button>`).join('')}</div>${q.sym&&q.sym[0]?`<div class="lqc">${lrnSyms([q.sym],1)}<p class="lq">${lrnEsc(lrnMapTxt(q.q,M))}</p></div>`:`<p class="lq">${lrnEsc(lrnMapTxt(q.q,M))}</p>`}${lrnDia(lrnMapSpec(q.dia||lrnQDia(c,q),M))}`;
       if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}><span class="lok" aria-hidden="true">${i+1}</span>${lrnEsc(lrnMapTxt(o,M))}</button>`;}).join('')}</div>`;}
       else h+=`<p class="ln">已點 ${LRN.picks.length} / ${lrnNeedN(q)} 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}${LRN.picks.length&&!LRN.msg?'（點錯了再點一次就取消）':''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(lrnMapTxt(LRN.msg.t,M))}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
