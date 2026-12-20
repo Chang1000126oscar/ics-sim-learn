@@ -138,5 +138,8 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lsyms.two .lsrow{flex-wrap:nowrap}
 .lsyms.two figure{flex:1 1 0;min-width:0;max-width:130px}
 .lsyms.two .lsym{width:100%!important;height:auto!important;aspect-ratio:72/62}
-.lpin .lplk{stroke:var(--red);stroke-width:5;stroke-linecap:round}
-.lpin .lplk.dash{stroke-dasharray:9 8}
+.lpin .lplk{fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.9}
+.lpin .lplk.b{stroke:#c8382e}
+.lpin .lplk.a{stroke:#2e8b57;stroke-dasharray:7 6}
+.lpin.big svg{width:230px!important}
+@media (max-width:820px){.lpin.big{flex-direction:column}.lpin.big svg{width:200px!important}}

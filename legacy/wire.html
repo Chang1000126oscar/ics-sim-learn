@@ -3582,8 +3582,9 @@ function LSYMJ(kind,tag){
     if(deco==='pb'||deco==='tm'||deco==='to'||deco==='fr'){const A=base==='a',y=A?-6:2.8,o=A?-1:1;
       s+=L(-13,y,13,y,1.9);
       if(deco==='pb')s+=L(0,y,0,-19,1.4);
-      else if(deco==='tm')s+=P(`M-5 ${y}L0 ${y+o*9}L5 ${y}`,1.6);
-      else if(deco==='to')s+=P(`M-5 ${y+o*9}L0 ${y}L5 ${y+o*9}Z`,1.6);
+      /* 限時（通電延時）三角形尖端朝上、斷電延時尖端朝下；三角形底邊貼在槓上（Chang 2026-12-20） */
+      else if(deco==='tm')s+=P(`M-4.5 ${y}L0 ${y-7.5}L4.5 ${y}Z`,1.5);
+      else if(deco==='to')s+=P(`M-4.5 ${y}L0 ${y+7.5}L4.5 ${y}Z`,1.5);
       else s+=P(`M0 ${y}L4 ${y+o*4}L0 ${y+o*8}L-4 ${y+o*4}Z`,1.3);}
     else if(deco==='th'){/* 積熱（照 Chang 的圖）：b＝小圓下面一根貼著的槓、中間一個 ×；a＝從左邊小圓斜上去的可動片、上面畫一個 × */
       const X=(x,y,r)=>L(x-r,y-r,x+r,y+r,1.4)+L(x+r,y-r,x-r,y+r,1.4);
@@ -3608,12 +3609,12 @@ function LSYM(kind,tag,std){
 function LPIN(o){const ty=(typeof PLUG!=='undefined'&&PLUG[o.type])||o.type,d=DEF[ty];if(!d)return '';const el={id:0,type:ty,props:defaultProps(ty)};
   const ts=d.terms(el),z=d.size(el),role={};(o.coil||[]).forEach(t=>role[t]='c');(o.g||[]).forEach(([c,a,b])=>{role[c]='m';if(a)role[a]='a';if(b)role[b]='b';});
   let h=`<rect x="2" y="2" width="${z.w-4}" height="${z.h-4}" rx="10" class="lpbase"/><circle cx="${z.w/2}" cy="${z.h/2}" r="${Math.min(z.w,z.h)*.16}" class="lpk"/>`;
-  if(o.links){const P2={};ts.forEach(t=>P2[t.id]=t);(o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;
-    if(b2&&P2[b2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk"/>`;
-    if(a2&&P2[a2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[a2].x}" y2="${P2[a2].y}" class="lplk dash"/>`;});}
+  if(o.links){/* 記法：共點連到正上面的 b（實線），再彎到旁邊的 a（虛線） */const P2={};ts.forEach(t=>P2[t.id]=t);(o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;
+    if(b2&&P2[b2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b"/>`;
+    if(a2&&P2[a2]){const A=P2[a2],my=(C.y+A.y)/2;h+=`<path d="M${C.x} ${C.y}C${C.x} ${my} ${A.x} ${my} ${A.x} ${A.y}" class="lplk a"/>`;}});}
   ts.forEach(t=>{const r=role[t.id]||'n';h+=`<circle cx="${t.x}" cy="${t.y}" r="12" class="lp${r}"/><text x="${t.x}" y="${t.y}" class="lpt">${t.id}</text>`;});
   const lg=[(o.coil?`<span class="lgc">線圈 ${o.coil.join('-')}</span>`:'')].concat((o.g||[]).map(([c,a,b])=>`<span><i class="lgm">${c} 共點</i>${a?` <i class="lga">${c}-${a} ${o.an||'a'}</i>`:''}${b?` <i class="lgb">${c}-${b} ${o.bn||'b'}</i>`:''}</span>`)).join('');
-  return `<div class="lpin"><svg viewBox="-12 -12 ${z.w+24} ${z.h+24}" aria-hidden="true">${h}</svg><div class="lpl"><b>${o.name||''}</b>${lg}</div></div>`;}
+  return `<div class="lpin${o.links?' big':''}"><svg viewBox="-12 -12 ${z.w+24} ${z.h+24}" aria-hidden="true">${h}</svg><div class="lpl"><b>${o.name||''}</b>${lg}</div></div>`;}
 
 const LCOURSE=[
  {id:'1',title:'符號',secs:[
@@ -3641,7 +3642,7 @@ const LCOURSE=[
 <p class="ln">常見用法：95-96 串在控制電路讓它停機，97-98 接過載警報（燈或蜂鳴器）。</p>`},
    {title:'電驛 R、計時器 T',syms:[['coil','R'],['coil','T'],['tm-a','T'],['tm-b','T'],['to-a','T'],['to-b','T']],
     html:`<p>電驛、計時器的<b>線圈</b>一樣是歐規方框、日規圓圈（圓圈裡寫 R、T）。</p>
-<p>計時器的接點多一個記號代表<b>限時</b>：歐規是<b>半圓</b>，日規是可動片（一根槓）中間的<b>三角形</b>，b 接點的槓在下面。線圈通電後，要等設定的時間到了才動作。<br>順序：限時 a、限時 b、斷電延時 a、斷電延時 b（斷電延時的記號方向相反）。</p>
+<p>計時器的接點多一個記號代表<b>限時</b>：歐規是<b>半圓</b>；日規是可動片（一根槓）上的<b>三角形</b>：<b>通電延時尖端朝上、斷電延時尖端朝下</b>，b 接點的槓在下面。線圈通電後，要等設定的時間到了才動作。<br>順序：限時 a、限時 b、斷電延時 a、斷電延時 b。</p>
 <p>計時器另外還有<b>瞬時接點</b>，畫法跟一般接點一樣，線圈一通電就馬上動作。</p>`},
    {title:'指示燈、蜂鳴器',syms:[['lamp','PL'],['bz','BZ']],
     html:`<p><b>指示燈</b>歐規畫圓圈裡一個 ×，日規畫圓圈加光芒，<b>圓圈裡寫燈的名稱</b>（RL、GL、PL1…），實物端子是 <b>X1、X2</b>。</p>
@@ -4336,8 +4337,11 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lsyms.two .lsrow{flex-wrap:nowrap}
 .lsyms.two figure{flex:1 1 0;min-width:0;max-width:130px}
 .lsyms.two .lsym{width:100%!important;height:auto!important;aspect-ratio:72/62}
-.lpin .lplk{stroke:var(--red);stroke-width:5;stroke-linecap:round}
-.lpin .lplk.dash{stroke-dasharray:9 8}
+.lpin .lplk{fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.9}
+.lpin .lplk.b{stroke:#c8382e}
+.lpin .lplk.a{stroke:#2e8b57;stroke-dasharray:7 6}
+.lpin.big svg{width:230px!important}
+@media (max-width:820px){.lpin.big{flex-direction:column}.lpin.big svg{width:200px!important}}
 </style>
 
 <style>#app{padding-left:8px!important;padding-right:8px!important;padding-block:8px!important}</style>
