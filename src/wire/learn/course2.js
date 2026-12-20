@@ -232,7 +232,5 @@ LCOURSE.push(
      steps:[{say:'送電',note:'PL3 亮、PL1 不亮',exp:{MC1:0,PL1:0,PL3:1}},{say:'按 PB2',note:'MC1 動作、PL3 滅',do:[['tap','PB2']],exp:{MC1:1,PL3:0}},{say:'運轉中',note:'PL1 一亮一暗',blink:['PL1']},
       {say:'按 PB1',note:'MC1 停止、PL1 不亮、PL3 亮',do:[['tap','PB1']],exp:{MC1:0,PL1:0,PL3:1}}]}}]},
   {id:'3-5',title:'3-5 自由練習',pages:[
-   {title:'自由練習',free:{board:()=>lrnSchoolB([])},html:`<p>同一個學校盤面，<b>想接什麼就接什麼</b>，接完可以按上面的「送電」自己試。這裡不檢查對錯。</p>
-<p>需要電力電驛、計時器、閃爍電驛的話，按下面的按鈕多拿一顆，拖到盤面上的底座插好。</p>
-<p class="ln">計時器設定 3 秒。</p>`}]}]}
+   {title:'自由練習',free:{board:()=>lrnSchoolB([])},html:`<p>想接什麼就接什麼，按上面「送電」自己試，不檢查對錯。</p>`}]}]}
 );
