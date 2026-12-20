@@ -304,7 +304,7 @@ body.lrn-only.lrn-bld:not(.lrn-free) #mRun{display:none!important}
 
 /* 3-5 收起說明：說明欄變窄、左邊一顆收起鈕 */
 @media (min-width:821px){body.lrn-only.lrn-free #app{grid-template-columns:minmax(0,1fr) 300px}}
-body.lrn-only.lrn-free #lrn{overflow:visible;position:relative!important}
+body.lrn-only.lrn-free #lrn{overflow:visible;position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important}
 body.lrn-only.lrn-fold #lrn{display:none!important}
 body.lrn-only.lrn-fold #app{grid-template-columns:minmax(0,1fr)!important}
 #lrnFoldTab{display:none}
