@@ -122,14 +122,14 @@ mtr:{name:'三相感應電動機',g:3,tag:'M',size:()=>({w:170,h:180}),
    return R(24,1,122,44,4)+L('M70 45V55M100 45V55')+`<circle class="${s.run===1?'onf':'bx'}" cx="85" cy="108" r="54"/>`+L(`M${85+30*Math.cos(a)} ${108+30*Math.sin(a)}L${85+46*Math.cos(a)} ${108+46*Math.sin(a)}`,s.run===1?'onl':'bm')
    +TX(85,88,esc(el.props.tag),'tg',' font-size="11"')+TX(85,116,'M','tg',' font-size="22"')+TX(85,132,'3~','nt')+TX(85,176,st,s.run===1?'tg ont':s.run===2?'tg redt':'nt',' font-size="12"')+tlabels(el);}},
 aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>auxShl(el)?{w:baseSize(byId[el.props.host]).w-6,h:131}:{w:20+auxPairs(el).length*22,h:84},/* 士林：上下拉長，蓋住 MC 的 21、22（Chang 2026-12-20） */
-  terms:el=>{const P=auxPairs(el);if(auxShl(el)){const w=DEF.aux.size(el).w,p=w/P.length;return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),p/2,12,119,p);}/* 士林：螺絲平均分在整個寬度 */return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,72,22);},
+  terms:el=>{const P=auxPairs(el);if(auxShl(el)){const w=DEF.aux.size(el).w,p=w/P.length;return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),p/2,19,112,p).map(t=>Object.assign(t,{auxslot:1}));}/* 士林：螺絲平均分在整個寬度 */return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,72,22);},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
   draw(el,s){const {w,h}=DEF.aux.size(el);const hh=auxHost(el);const a=!!(hh&&S(hh.id).act);
    const g=R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);
    if(!(hh&&hh.props&&hh.props.brand==='shihlin'))return g;
    /* 士林上掛輔助接點（照 Chang 拍的實物，2026-12-20）：白色、跟 MC 一樣寬，蓋住 21、22；上下各 4 顆螺絲平均排開，螺絲之間有隔板；
       中間是整塊動作的平台（吸合時整塊壓下），平台上下各有一排標籤凸片（53NO、61NC…），凸片之間有缺口 */
-   const P=auxPairs(el),n=P.length,p=w/n,py=a?2:0,y1=26,y2=40,b1=h-26,b2=h-40;
+   const P=auxPairs(el),n=P.length,p=w/n,py=a?2:0,y1=34,y2=48,b1=h-34,b2=h-48;/* 螺絲槽比較長（Chang 2026-12-20）：槽從外緣一路到標籤凸片 */
    let rib='';for(let i=1;i<n;i++){const x=i*p;rib+=`M${x} 2V${y1}M${x} ${b1}V${h-2}`;}
    let d=`M4 ${y2}`;for(let i=0;i<n;i++){const l=i*p+3,r=(i+1)*p-3;d+=`H${l}V${y1}H${r}V${y2}`;}d+=`H${w-4}V${b2}`;for(let i=n-1;i>=0;i--){const l=i*p+3,r=(i+1)*p-3;d+=`H${r}V${b1}H${l}V${b2}`;}d+=`H4Z`;
    const lb=P.map(([x,y,k],i)=>{const c=i*p+p/2,t=k==='a'?'NO':'NC';return `<text x="${c}" y="${y1+10}" text-anchor="middle" class="auxl">${x}${t}</text><text x="${c}" y="${b1-4}" text-anchor="middle" class="auxl">${y}${t}</text>`;}).join('');
