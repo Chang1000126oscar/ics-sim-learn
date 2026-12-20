@@ -135,3 +135,6 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lsym .lsin{stroke:none;fill:currentColor;font:700 7px var(--font-mono);text-anchor:middle;dominant-baseline:central}
 .ldstd{display:flex;gap:4px;justify-content:flex-end;margin:2px 0 -2px}
 .ldstd .btn{min-height:28px;padding:0 10px;font-size:12.5px}
+.lsyms.two .lsrow{flex-wrap:nowrap}
+.lsyms.two figure{flex:1 1 0;min-width:0;max-width:130px}
+.lsyms.two .lsym{width:100%!important;height:auto!important;aspect-ratio:72/62}
