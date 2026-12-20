@@ -26,7 +26,7 @@ function ldSize(n){
 function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i,n):'';return `<g class="ldn k-${(n.k||'').replace(/[^a-z-]/g,'')}${c?' ld'+c:''}" data-i="${i}">${ldSym0(n,x,y)}</g>`;}
 function ldSym0(n,x,y){/* 中心 (x,y)，直的 */
   const {RH}=LD;
-  if(ldLoad(n)&&LD.std==='iec'){return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,'iec')}</g>`+(/coil$/.test(n.k)?`<text x="${x+16}" y="${y+4}" class="ldt">${n.t||''}</text>`:`<text x="${x+15}" y="${y+4}" class="ldt">${n.t||''}</text>`)+(n.p?`<text x="${x+15}" y="${y+16}" class="ldp">${n.p}</text>`:'');}
+  if(ldLoad(n)&&LD.std==='iec'){return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,'iec')}</g>`+(/coil$/.test(n.k)?`<text x="${x+22}"/* 往右一點，計時器外圈才不會壓到名稱 */ y="${y+4}" class="ldt">${n.t||''}</text>`:`<text x="${x+15}" y="${y+4}" class="ldt">${n.t||''}</text>`)+(n.p?`<text x="${x+15}" y="${y+16}" class="ldp">${n.p}</text>`:'');}
   if(ldLoad(n)){const r=15;
     let s=`<line x1="${x}" y1="${y-RH/2}" x2="${x}" y2="${y-r}"/><line x1="${x}" y1="${y+r}" x2="${x}" y2="${y+RH/2}"/><circle cx="${x}" cy="${y}" r="${r}" class="ldf"/>`;
     if(!/coil$/.test(n.k))[45,135,225,315].forEach(a=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);s+=`<line x1="${x+c*(r+2)}" y1="${y+q*(r+2)}" x2="${x+c*(r+7)}" y2="${y+q*(r+7)}" stroke-width="1.2"/>`;});

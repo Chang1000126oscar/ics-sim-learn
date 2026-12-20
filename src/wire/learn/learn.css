@@ -224,3 +224,9 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
  body.lrn-anim .lrnBody .ldwrap{flex:1 1 auto;min-height:0;overflow:auto;margin:0}
  body.lrn-anim .lrnBody .ltx{display:none}
 }
+
+/* 通電的器具好看一點：線圈發光；計時器外圈進度（Chang 2026-12-20） */
+.lsimd .ldn.ldon .lcf,.lsimd .ldn.ldon .lsf,.lsimd .ldn.ldon .ldf{filter:drop-shadow(0 0 4px rgba(224,49,49,.75))}
+.lsimd .ldn .ldf,.lsimd .ldn .lcf,.lsimd .ldn .lsf{transition:fill .2s,filter .2s}
+.lsimd circle.lring{fill:none;stroke:#f59f00;stroke-width:2.6;stroke-linecap:round;transition:stroke-dasharray .1s linear,opacity .2s,stroke .2s}
+.lsimd circle.lring.full{stroke:#e03131}

@@ -227,6 +227,20 @@ function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelect
   /* 圖只畫一次，之後只換 class：接點用 CSS 動起來、有電的線變紅（F1 那邊）、回線變藍 */const D=b.querySelector('.lsimd');if(!D.firstChild){LD.hl=null;LD.hlN=null;D.innerHTML=LDIA(sm.spec);}
   const T=ldsReach(S,0),B=ldsReach(S,1),any=Object.values(S.on).some(Boolean),ne=S.E.filter(e=>e.n);
   D.querySelectorAll('g.ldn').forEach(g=>{const e=ne[+g.dataset.i];if(!e)return;const n=e.n,ld=ldLoad(n);g.classList.toggle('ldon',!!(ld&&S.on[n.t]));const cl=!ld&&ldsClosed(S,n),hot=cl&&(T.has(e.a)||T.has(e.b));g.classList.toggle('ldcl',!!cl);g.classList.toggle('lhot',!!hot);g.classList.toggle('lret',!!(cl&&!hot&&(B.has(e.a)||B.has(e.b))));/* 接點不另外上綠色：接通了就跟線同色（進線紅、回線藍），Chang 2026-12-20 */g.classList.toggle('ldact',!!(!ld&&ldsAct(S,n)));});
+  /* 計時器、閃爍電驛的線圈外面畫一圈進度（Chang 2026-12-20）：
+     通電延時＝通電後一圈慢慢畫滿，滿了接點動作；斷電延時＝通電時整圈，斷電後慢慢退掉，退完接點復歸；閃爍＝每換一次就重畫一圈 */
+  D.querySelectorAll('g.ldn').forEach(g=>{const e=ne[+g.dataset.i];if(!e||!/^(oncoil|offcoil|frcoil)$/.test(e.n.k))return;const n=e.n,t=n.t,d=n.k==='oncoil'?'tm':n.k==='offcoil'?'to':'fr',sec=ldsSec(S,t,d==='fr');
+    let p=null,done=false;
+    if(d==='tm'&&S.on[t]){p=Math.min((S.ton[t]||0)/sec,1);done=p>=1;}
+    else if(d==='to'){if(S.on[t]){p=1;done=true;}else if(S.ever[t]&&S.toff[t]<sec)p=1-S.toff[t]/sec;}
+    else if(d==='fr'&&S.on[t]){p=((S.ton[t]||0)%sec)/sec;}
+    let r=g.querySelector('circle.lring');
+    if(p==null){if(r)r.style.opacity='0';return;}
+    if(!r){const NS='http://www.w3.org/2000/svg',host=g.querySelector('g[transform]')||g,c=host===g?g.querySelector('circle'):null;
+      r=document.createElementNS(NS,'circle');r.setAttribute('class','lring');
+      if(c){r.setAttribute('cx',c.getAttribute('cx'));r.setAttribute('cy',c.getAttribute('cy'));r.setAttribute('r',+c.getAttribute('r')+4.5);}else{r.setAttribute('cx',0);r.setAttribute('cy',0);r.setAttribute('r',18);}
+      r.setAttribute('pathLength','100');r.setAttribute('transform',`rotate(-90 ${r.getAttribute('cx')} ${r.getAttribute('cy')})`);host.appendChild(r);}
+    r.style.opacity='1';r.setAttribute('stroke-dasharray',`${(p*100).toFixed(2)} 100`);r.classList.toggle('full',done);});
   D.querySelectorAll('line[data-n]').forEach(l=>{const n=+l.dataset.n;l.classList.toggle('hot',T.has(n));l.classList.toggle('ret',!T.has(n)&&B.has(n));/* 回線一律藍色（Chang 2026-12-20） */});
   const tb=b.querySelector('[data-trip]');if(tb){const thn=((S.E.find(e=>e.n&&ldsDeco(e.n.k)==='th')||{}).n||{}).t||'TH-RY';tb.textContent=S.trip?thn+' 復歸':thn+' 過載';}
   b.querySelectorAll('[data-pb]').forEach(x=>x.classList.toggle('dn',S.pr.has(x.dataset.pb)));
