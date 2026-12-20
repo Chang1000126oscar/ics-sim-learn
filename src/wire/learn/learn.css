@@ -289,3 +289,11 @@ body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
 .ldia .ldhalf.ldcur line,.ldia .ldhalf.ldcur path,.ldia .ldhalf.ldcur circle{stroke-width:2.6}
 .ldia .ldhalf text{visibility:hidden}/* 名稱不重複畫 */
 .ldia .ldhalf .ldf,.ldia .ldhalf .lcf,.ldia .ldhalf .lsf,.ldia .ldhalf rect,.ldia .ldhalf circle{fill:none!important}/* 疊上去的那半不畫底色，線圈裡的名稱才不會被蓋掉 */
+
+/* 歐規接點動作（Chang 2026-12-20）：可動片繞下面的固定端轉——a 轉 16 度剛好碰到上面接通，b 轉 12 度離開擋片；按鈕記號往前推 */
+.lsimd .ldn .mvia line,.lsimd .ldn .mvib line,.lsimd .ldn .mvip{transform-box:fill-box;transition:transform .15s}
+.lsimd .ldn .mvia line{transform-origin:100% 100%}.lsimd .ldn .mvib line{transform-origin:0% 100%}
+.lsimd .ldn.ldact .mvia line{transform:rotate(16.3deg)}.lsimd .ldn.ldact .mvib line{transform:rotate(12deg)}
+.lsimd .ldn.ldact .mvip{transform:translate(3.5px,0)}
+/* 沒有盤面的頁面：電路圖不要被限制在原本的小尺寸（Chang 2026-12-20：演示動畫太小） */
+body.lrn-read .ldwrap .ldia{max-width:none!important;max-height:min(56vh,460px)}
