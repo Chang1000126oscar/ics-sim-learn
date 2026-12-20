@@ -103,7 +103,7 @@ LCOURSE.push(
     {type:'choice',q:'MC1 和 MC2 要互鎖（不能同時動作），MC1 線圈前面要串什麼？',opts:['MC1 的 a 接點','MC1 的 b 接點','MC2 的 a 接點','MC2 的 b 接點'],ans:3,why:'串對方的 b 接點：MC2 一動作，MC2 的 b 打開，MC1 就進不來。'},
     {type:'choice',q:'要 MC1 動作後才能啟動 MC2，MC2 的回路要串什麼？',opts:['MC1 的 a 接點','MC1 的 b 接點','MC2 的 b 接點','TH-RY 的 97-98'],ans:0,why:'串前一台的 a 接點，前一台有動作才接通。'}]}},
   {id:'2-2',title:'2-2 互鎖電路',pages:[
-   {title:'互鎖電路',dia:LDC.lock,html:`<p>拆開來看：</p><ul class="lul"><li>PB1 停止（兩台共用）</li><li>MC1：PB2 啟動＋自保持＋<b>串 MC2 的 b</b>（互鎖）</li><li>MC2：PB3 啟動＋自保持＋<b>串 MC1 的 b</b>（互鎖）</li><li>PL1：MC1 b 串 MC2 b（兩台都沒動作才亮）</li><li>PL2：MC1 a；PL3：MC2 a</li><li>全部經過 O.L（TH-RY 95-96）</li></ul>`},
+   {title:'互鎖電路',dia:LDC.lock,html:`<p>拆開來看，每一塊都是 2-1 學過的規則組起來的：</p><ul class="lul lblk"><li><b>最上面的 PB1</b>：PB1（b）串在最上面，兩台的回路都從它下面分出去<br><span class="ln">用到：停止。按一下兩台都停</span></li><li><b>MC1 那條</b>：PB2（a）並 MC1 的 a，再串 <b>MC2 的 b</b>，接到 MC1 線圈<br><span class="ln">用到：自保持＋互鎖。PB2 放開後靠自己的 a 繼續吸著；MC2 動作時 MC2 b 打開，MC1 就啟動不了</span></li><li><b>MC2 那條</b>：PB3（a）並 MC2 的 a，再串 <b>MC1 的 b</b>，接到 MC2 線圈<br><span class="ln">用到：自保持＋互鎖。跟 MC1 那條一樣，只是條件對調：MC1 在跑，MC2 就上不來</span></li><li><b>PL1</b>：MC1 b 串 MC2 b<br><span class="ln">用到：指示燈（停止燈）＋串聯。兩個 b 都要是通的＝兩台都沒動作才亮</span></li><li><b>PL2、PL3</b>：PL2 串 MC1 a；PL3 串 MC2 a<br><span class="ln">用到：指示燈（運轉燈）。哪一台在跑，哪一顆就亮</span></li><li><b>O.L 95-96</b>：每一條的回線都經過積熱電驛的 b 接點再回 F2<br><span class="ln">用到：過載。過載跳脫時 95-96 打開，整個控制電路都斷電</span></li></ul>`},
    {title:'動作說明（自己按按看）',dia:LDC.lock,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪裡有電（紅色是進線、藍色是回線）、哪些線圈通電。</p><ol class="lsteps"><li><b>送電</b>：MC1、MC2 都沒動作，它們的 b 接點都是通的，PL1（串 MC1 b、MC2 b）亮。</li>
 <li><b>按 PB2</b>：電經過 PB1（b）→ PB2（a）→ MC2（b）→ MC1 線圈 → O.L 95-96，MC1 通電。</li>
 <li>MC1 動作後：並在 PB2 旁邊的 <b>MC1 a 接通＝自保持</b>，放開 PB2 還是吸著；另一個 MC1 a 接通，PL2 亮；MC1 b 打開，PL1 滅。</li>
@@ -115,7 +115,7 @@ LCOURSE.push(
     {type:'choice',dia:LDC.lock,q:'為什麼 MC1 動作時，按 PB3 MC2 不會動？',opts:['PB3 是 b 接點','MC2 的線圈前面串了 MC1 的 b 接點','PL1 滅了','PB1 被按住'],ans:1,why:'MC1 動作，它的 b 接點打開，MC2 的回路就斷了。'},
     {type:'choice',q:'PL1 什麼時候會亮？',opts:['MC1 動作時','MC2 動作時','MC1、MC2 都沒動作時','過載時'],ans:2,why:'PL1 串 MC1 b 和 MC2 b，兩台都沒動作才通。'}]}},
   {id:'2-3',title:'2-3 順序電路（追次控制）',pages:[
-   {title:'順序電路',dia:LDC.seq,html:`<ul class="lul"><li>MC1：PB1 停止、PB2 啟動＋自保持</li><li>MC2：PB3 停止、<b>PB4 串 MC1 的 a</b>（MC1 有動作才能啟動 MC2）＋自保持</li><li><b>MC2 的 a 並在 PB1 外面</b>：MC2 動作中按 PB1 也停不了 MC1</li><li>PL1：MC1 b；PL2 並 MC1；PL3 並 MC2</li></ul>`},
+   {title:'順序電路',dia:LDC.seq,html:`<p>拆開來看（這題沒有積熱電驛，回線直接回 F2）：</p><ul class="lul lblk"><li><b>MC1 那條</b>：PB1（b）串（PB2 並 MC1 a），接到 MC1 線圈；PL2 並在線圈旁邊<br><span class="ln">用到：停止＋自保持＋指示燈。跟 2-1 的自保持一樣，PL2 跟著線圈一起亮</span></li><li><b>MC2 的 a 並在 MC1 最外面</b>：從 F1 直接接 MC2 a 到 MC1 線圈上面，把 PB1、PB2 那段整個並起來<br><span class="ln">用到：並聯（多一條路）。MC2 在跑時，電從 MC2 a 繞過去，按 PB1 也停不了 MC1＝<b>反序停止</b></span></li><li><b>MC2 那條</b>：PB3（b）串（PB4 串 MC1 a，再並 MC2 a），接到 MC2 線圈；PL3 並在線圈旁邊<br><span class="ln">用到：順序＋自保持。PB4 後面串 MC1 a：MC1 沒動作，按 PB4 也沒用＝<b>順序啟動</b>；MC2 起來後靠自己的 a 保持</span></li><li><b>PL1</b>：MC1 b 串 PL1<br><span class="ln">用到：指示燈（停止燈）。MC1 沒動作時亮</span></li></ul>`},
    {title:'動作說明（自己按按看）',dia:LDC.seq,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪裡有電（紅色是進線、藍色是回線）、哪些線圈通電。</p><ol class="lsteps"><li><b>送電</b>：MC1 沒動作，MC1 b 通，PL1 亮。</li>
 <li><b>先按 PB4 試試看</b>：PB4 後面串了 MC1 a，MC1 沒動作是斷的，MC2 不會動作——一定要先啟動 MC1。</li>
 <li><b>按 PB2</b>：PB1（b）→ PB2（a）→ MC1 線圈，MC1 動作；MC1 a 自保持；PL2（並在 MC1 線圈旁）亮；MC1 b 打開，PL1 滅。</li>
@@ -127,7 +127,7 @@ LCOURSE.push(
     {type:'choice',dia:LDC.seq,q:'MC1 沒動作時按 PB4，MC2 為什麼不會動？',opts:['PB4 壞了','PB4 後面串了 MC1 的 a 接點','PB3 是 b 接點','PL1 亮著'],ans:1,why:'MC1 沒動作，它的 a 接點是斷開的。'},
     {type:'choice',q:'MC2 運轉中按 PB1，MC1 為什麼不會停？',opts:['MC2 的 a 接點並聯在 PB1 外面','PB1 是 a 接點','MC1 自保持','PL2 亮著'],ans:0,why:'MC2 的 a 接通，電從旁邊繞過 PB1，所以要先停 MC2。'}]}},
   {id:'2-4',title:'2-4 故障警報電路',pages:[
-   {title:'故障警報電路',dia:LDC.alarm,html:`<ul class="lul"><li>MC1：PB1 停止、PB2 啟動＋自保持，經過 TH-RY 95-96</li><li>X1：經過 TH-RY 97-98，<b>過載時 X1 動作</b></li><li>X2：MC1 a 讓它動作，X2 1-3 自保持，PB3（b）讓它復歸</li><li>BZ：X1 1-3 串 X2 8-6（過載而且 X2 還在）</li><li>PL3：X2 1-4 串 X1 8-6（過載而且已經按過 PB3）</li><li>PL1：MC1 b</li></ul>`},
+   {title:'故障警報電路',dia:LDC.alarm,html:`<p>拆開來看，每一塊都是 2-1 學過的規則組起來的：</p><ul class="lul lblk"><li><b>MC1 那條</b>：PB1（b）串（PB2 並 MC1 a），接到 MC1 線圈，PL2 並在旁邊；回線經過 TH-RY <b>95-96</b><br><span class="ln">用到：停止＋自保持＋過載。平常就是一般的自保持；過載時 95-96 打開，MC1 停下來</span></li><li><b>X1 那條</b>：X1 線圈直接接，回線經過 TH-RY <b>97-98</b><br><span class="ln">用到：過載（反過來用 a 接點）。97-98 平常是開的，<b>過載時才接通</b>，所以 X1 動作＝發生過載</span></li><li><b>X2 那條</b>：（MC1 a 並 X2 1-3）串 PB3（b），接到 X2 線圈<br><span class="ln">用到：自保持＋停止。MC1 一啟動就讓 X2 動作；之後就算 MC1 因為過載停了，X2 靠自己的 1-3 還在。PB3 是讓 X2 復歸的按鈕</span></li><li><b>BZ</b>：X1 1-3 串 X2 8-6，兩個都是 a<br><span class="ln">用到：串聯。過載（X1）<b>而且</b> X2 還在才響；按 PB3 讓 X2 復歸，蜂鳴器就停</span></li><li><b>PL3</b>：X2 1-4（b）串 X1 8-6（a）<br><span class="ln">用到：串聯（a、b 混用）。過載還沒排除（X1 還在）<b>而且</b>已經按過 PB3（X2 復歸）才亮＝告訴你「知道過載了，還沒修好」</span></li><li><b>PL1</b>：MC1 b 串 PL1<br><span class="ln">用到：指示燈（停止燈）。MC1 沒動作時亮</span></li></ul>`},
    {title:'動作說明（自己按按看）',dia:LDC.alarm,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪裡有電（紅色是進線、藍色是回線）、哪些線圈通電。</p><ol class="lsteps"><li><b>送電</b>：MC1 b 通，PL1 亮。X1 那條經過 TH-RY 97-98（a），沒過載是斷的。</li>
 <li><b>按 PB2</b>：PB1（b）→ PB2（a）→ MC1 線圈 → 95-96，MC1 動作；MC1 a 自保持；PL2 亮；MC1 b 打開，PL1 滅。</li>
 <li>同時 X2 那條的 <b>MC1 a 接通</b> → PB3（b）→ X2 線圈，X2 動作；<b>X2 1-3 自保持</b>（之後 MC1 停了 X2 還在）；X2 1-4（b）打開。</li>
@@ -140,7 +140,7 @@ LCOURSE.push(
     {type:'choice',dia:LDC.alarm,q:'按 PB3 之後，BZ 為什麼會停？',opts:['X1 復歸了','X2 復歸，X2 的 8-6 打開','TH-RY 復歸了','MC1 停了'],ans:1,why:'PB3 是 b 接點，按下去 X2 失去自保持，BZ 那條的 X2 8-6 就斷了。'},
     {type:'choice',q:'X1 什麼時候會動作？',opts:['按 PB2 時','MC1 動作時','TH-RY 過載跳脫時','按 PB3 時'],ans:2,why:'X1 經過 TH-RY 的 97-98（a 接點），跳脫時才接通。'}]}},
   {id:'2-5',title:'2-5 依序動作、依序停止',pages:[
-   {title:'依序動作、依序停止',dia:LDC.order,html:`<ul class="lul"><li>PB1 停止、PB2 啟動，MC1 自保持；T1（ON DELAY）、MC1、T2（OFF DELAY）一起通電</li><li>MC2：<b>T1 8-6 時間到才接通</b>（依序動作）＋MC2 自保持</li><li>最上面串 <b>T2 8-6</b>：停止後 T2 開始計時，時間到才斷（依序停止）</li><li>PL1：MC1 b 串 MC2 b；PL2：MC1 a；PL3：MC2 a</li><li>BZ 接 TH-RY 97；回路接 96；95、98 接在一起當共點</li></ul>`},
+   {title:'依序動作、依序停止',dia:LDC.order,html:`<p>拆開來看，每一塊都是 2-1 學過的規則組起來的：</p><ul class="lul lblk"><li><b>MC1 那條</b>：PB1（b）串（PB2 並 MC1 a），下面並三個線圈：T1（通電延時）、MC1、T2（斷電延時）<br><span class="ln">用到：停止＋自保持。三個一起通電、一起斷電，計時器就跟著 MC1 開始算</span></li><li><b>MC2 那條最上面的 T2 8-6</b>：斷電延時 a，串在 MC2 那條最上面<br><span class="ln">用到：計時器當條件（斷電延時）。MC1 一通電它馬上接通；按 PB1 後要等時間到才打開，MC2 才停＝<b>依序停止</b></span></li><li><b>MC2 的啟動</b>：T1 8-6（通電延時 a）並 MC2 a，接到 MC2 線圈<br><span class="ln">用到：計時器當條件（通電延時）＋自保持。T1 時間到才接通，MC2 晚一點才動作＝<b>依序動作</b>；起來後靠自己的 a 保持</span></li><li><b>PL1</b>：MC1 b 串 MC2 b<br><span class="ln">用到：指示燈（停止燈）＋串聯。兩台都沒動作才亮</span></li><li><b>PL2、PL3</b>：PL2 串 MC1 a；PL3 串 MC2 a<br><span class="ln">用到：指示燈（運轉燈）。哪一台在跑，哪一顆就亮</span></li><li><b>TH-RY</b>：MC1、MC2 兩條的回線經過 <b>96</b>（95-96 b），BZ 經過 <b>97</b>（97-98 a）；95、98 接在一起當共點<br><span class="ln">用到：過載。過載時兩台都停、蜂鳴器響</span></li></ul>`},
    {title:'動作說明（自己按按看）',dia:LDC.order,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪裡有電（紅色是進線、藍色是回線）、哪些線圈通電。</p><ol class="lsteps"><li><b>送電</b>：MC1 b、MC2 b 都通，PL1 亮。</li>
 <li><b>按 PB2</b>：MC1、T1、T2 一起通電；MC1 a 自保持；PL2 亮；MC1 b 打開，PL1 滅。</li>
 <li>T2 是<b>斷電延時</b>：一通電 8-6 就馬上接通。MC2 那條 T2 8-6 通了，但 <b>T1 8-6（通電延時）還沒到時間</b>，MC2 還不會動。</li>
@@ -152,7 +152,7 @@ LCOURSE.push(
     {type:'choice',dia:LDC.order,q:'按 PB1 之後，MC2 為什麼不會馬上停？',opts:['MC2 有自保持','T2 是斷電延時，8-6 要等時間到才打開','T1 還在計時','PB1 沒有串在 MC2 回路'],ans:1,why:'T2 斷電後才開始計時，時間到 8-6 才打開，MC2 才停。'},
     {type:'choice',q:'MC2 為什麼要等一下才動作？',opts:['T1 是通電延時，8-6 時間到才接通','T2 還沒通電','MC1 的 a 還沒接通','PB2 要按很久'],ans:0,why:'T1 通電後開始計時，時間到 8-6 才接通。'}]}},
   {id:'2-6',title:'2-6 閃爍電驛電路',pages:[
-   {title:'閃爍電驛電路',dia:LDC.flick,html:`<ul class="lul"><li>PB1 停止、PB2 啟動；X 用 1-3 自保持；FR、X、PL2 一起通電</li><li>X 8-6 接通後：<b>FR 8-5 → MC1、PL3</b>；<b>FR 8-6 → MC2、PL4</b>，兩邊輪流</li><li>PL1：X 8-5（X 沒動作時亮）</li><li>BZ 接 TH-RY a 接點，過載時響</li></ul>`},
+   {title:'閃爍電驛電路',dia:LDC.flick,html:`<p>拆開來看，每一塊都是 2-1 學過的規則組起來的：</p><ul class="lul lblk"><li><b>X 那條</b>：PB1（b）串（PB2 並 X 1-3），下面並三個：FR 線圈、X 線圈、PL2<br><span class="ln">用到：停止＋自保持。X 用自己的 1-3 自保持；FR 跟著 X 一起通電，開始閃</span></li><li><b>X 8-6 → FR</b>：X 8-6（a）串在最上面，下面接 FR 的兩組接點<br><span class="ln">用到：順序。X 有動作，後面才有電</span></li><li><b>FR 8-5 → MC1、PL3</b>：閃爍 b 接 MC1 線圈，PL3 並在旁邊<br><span class="ln">用到：閃爍接點。FR 通電後 a、b 照設定時間輪流換</span></li><li><b>FR 8-6 → MC2、PL4</b>：閃爍 a 接 MC2 線圈，PL4 並在旁邊<br><span class="ln">用到：閃爍接點。跟 8-5 剛好相反，所以 MC1、MC2 一台換一台</span></li><li><b>PL1</b>：X 8-5（b）串 PL1<br><span class="ln">用到：指示燈（停止燈）。X 沒動作時亮</span></li><li><b>TH-RY</b>：X、MC 那兩條回線經過 95-96；BZ 經過 97-98<br><span class="ln">用到：過載。過載時全部停、蜂鳴器響</span></li></ul>`},
    {title:'動作說明（自己按按看）',dia:LDC.flick,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪裡有電（紅色是進線、藍色是回線）、哪些線圈通電。</p><ol class="lsteps"><li><b>送電</b>：X 沒動作，X 8-5（b）通，PL1 亮。</li>
 <li><b>按 PB2</b>：X、FR 通電，PL2 亮；X 1-3 自保持；X 8-5 打開，PL1 滅；<b>X 8-6 接通</b>，下面 FR 的接點才有電。</li>
 <li>FR 通電後 <b>8-6（a）先接通</b> → MC2 動作、PL4 亮；FR 8-5（b）打開，MC1 不動。</li>
@@ -162,7 +162,7 @@ LCOURSE.push(
    prac:{qs:[
     {type:'choice',dia:LDC.flick,q:'MC1 和 MC2 為什麼會輪流動作？',opts:['X 一直在吸放','FR 的 8-5、8-6 輪流接通','TH-RY 一直跳脫','PB2 被按住'],ans:1,why:'FR 通電後 8-5、8-6 照設定時間輪流導通。'}]}},
   {id:'2-7',title:'2-7 交通號誌燈號控制',pages:[
-   {title:'交通號誌燈號控制',dia:LDC.traffic,html:`<ul class="lul"><li>PB1 停止、PB2 啟動；X 用 1-3 自保持；FR、X 一起通電</li><li>X 8-6 接通後，FR 8-5、8-6 輪流給左右兩邊供電</li><li>左邊：T1、MC1 通電；T1 8-5 → PL1（時間到前亮）、T1 8-6 → PL2（時間到後亮）</li><li>右邊：T2、MC2；T2 8-5 → PL3、T2 8-6 → PL4</li></ul>`},
+   {title:'交通號誌燈號控制',dia:LDC.traffic,html:`<p>拆開來看（FR 設 6 秒、T1、T2 設 3 秒）：</p><ul class="lul lblk"><li><b>X 那條</b>：PB1（b）串（PB2 並 X 1-3），下面並 FR 線圈和 X 線圈<br><span class="ln">用到：停止＋自保持。X 自保持，FR 跟著一起通電</span></li><li><b>X 8-6 → FR 兩組接點</b>：X 8-6（a）串在最上面，FR 8-5、8-6 輪流給左右兩邊供電<br><span class="ln">用到：順序＋閃爍接點。左右兩邊一次只有一邊有電</span></li><li><b>左邊（FR 8-5）</b>：T1 線圈、MC1 線圈並在一起；T1 8-5（b）→ PL1，T1 8-6（a）→ PL2<br><span class="ln">用到：計時器當條件（通電延時）。這邊一有電，PL1 先亮；T1 時間到，換 PL2 亮</span></li><li><b>右邊（FR 8-6）</b>：T2、MC2 並在一起；T2 8-5 → PL3，T2 8-6 → PL4<br><span class="ln">用到：計時器當條件（通電延時）。跟左邊一樣，輪到右邊有電時換 PL3、PL4</span></li><li><b>TH-RY 95-96</b>：兩條回線都經過積熱電驛的 b 接點<br><span class="ln">用到：過載。過載時全部停</span></li></ul>`},
    {title:'動作說明（自己按按看）',dia:LDC.traffic,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪裡有電（紅色是進線、藍色是回線）、哪些線圈通電。</p><ol class="lsteps"><li><b>按 PB2</b>：X、FR 通電；X 1-3 自保持；<b>X 8-6 接通</b>，下面 FR 的接點才有電。</li>
 <li>FR <b>8-6 先接通</b>：T2、MC2 通電；T2 還沒到時間，<b>T2 8-5（b）通 → PL3 亮</b>。</li>
 <li><b>T2 3 秒到</b>：T2 8-5 打開，PL3 滅；T2 8-6 接通，<b>PL4 亮</b>。</li>

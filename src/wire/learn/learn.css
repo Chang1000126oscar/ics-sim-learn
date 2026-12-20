@@ -258,3 +258,12 @@ body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
 .lsimd .ldn.ldon:not(.k-lamp) .lsk{fill:#ff6b6b}
 
 .lsiml[hidden]{display:none!important}
+
+/* 拆積木：每一塊一條，下面小字寫用到的規則和為什麼 */
+.lblk li{margin-bottom:8px}.lblk li .ln{display:block;margin-top:2px;line-height:1.5}
+/* Chang 2026-12-20 改選比較圖 D：通電的器具＝灰底＋紅框、白字 */
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldf,.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .lsf{fill:#495057;stroke:#e03131;stroke-width:2.6px;filter:none}
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldc{fill:#fff}
+.lsimd .ldn.ldon .lsx{stroke:#fff;color:#fff}.lsimd .ldn.ldon text.lsx{fill:#fff!important}
+.lsimd .ldn.ldon:not(.k-lamp) .lsk{fill:#fff}
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz){color:#e03131}
