@@ -249,3 +249,12 @@ body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
 .lsimd .ldn.k-lamp.lmr{color:#e03131}.lsimd .ldn.k-lamp.lmr .ldf{fill:#e03131;stroke:#ff8787;filter:drop-shadow(0 0 6px rgba(240,62,62,.9))}
 .lsimd .ldn.k-lamp.lmg{color:#2f9e44}.lsimd .ldn.k-lamp.lmg .ldf{fill:#2f9e44;stroke:#8ce99a;filter:drop-shadow(0 0 6px rgba(55,178,77,.9))}
 .lsimd .ldn.k-lamp.ldon .ldc{fill:#fff}
+
+/* Chang 2026-12-20 選定（比較圖 A）：通電的器具只亮外框——不填色、外框加粗變紅、名稱變紅、不發光；燈維持紅燈綠燈 */
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz){color:#ff6b6b}
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldf,.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .lsf{fill:none;stroke:#ff6b6b;stroke-width:3px;filter:none}
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldc{fill:#ff6b6b}
+.lsimd .ldn.ldon .lsx{stroke:#ff6b6b;color:#ff6b6b}.lsimd .ldn.ldon text.lsx{fill:#ff6b6b!important}
+.lsimd .ldn.ldon:not(.k-lamp) .lsk{fill:#ff6b6b}
+
+.lsiml[hidden]{display:none!important}
