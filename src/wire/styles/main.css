@@ -227,3 +227,4 @@ svg text{font-family:var(--font-body)}
 .auxw .bx{stroke:#9aa3aa}
 .dev.skin:has(> .auxw) > rect.cs{fill:#dfe3e6}
 .pk.pkw{fill:#e3e7ea;stroke:#b5bdc3;stroke-width:.8}/* 士林上掛輔助接點的螺絲凹槽是白的 */
+.auxw .auxl{font:700 7.5px var(--font-mono);fill:#495057}
