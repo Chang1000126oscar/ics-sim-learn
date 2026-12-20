@@ -73,7 +73,7 @@ function lrnSchoolB(plug){const m=JSON.parse(JSON.stringify(LSCH_BASE));let nid=
 function lrnDoorMap(tags){const T=M.els.find(e=>e.type==='tbd'&&e.props.tag==='TB3');if(!T||!tags||!tags.length)return '';
   const rows=tags.map(tg=>{const e=M.els.find(x=>x.props&&x.props.tag===tg);if(!e)return '';const L=[];M.wires.forEach(w=>{const o=w.a[0]===e.id&&w.b[0]===T.id?[w.a[1],w.b[1]]:w.b[0]===e.id&&w.a[0]===T.id?[w.b[1],w.a[1]]:null;if(o)L.push(o);});
     if(!L.length)return '';L.sort((p,q)=>parseInt(p[1])-parseInt(q[1]));return `<li><b>${lrnEsc(tg)}</b>　${L.map(([t,k])=>`${lrnEsc(t)} → TB3-${parseInt(k)}`).join('、')}</li>`;}).join('');
-  return rows?`<details class="ldoor"${LRN.doorOpen?' open':''}><summary>門上器具接到 TB3 的哪一格（點一下展開／收起）</summary><ul class="lul">${rows}</ul></details>`:'';}
+  return rows?`<details class="ldoor" open><summary>門上器具接到 TB3 的哪一格</summary><ul class="lul">${rows}</ul></details>`:'';}
 
 LCOURSE.push(
  {id:'2',title:'電路組合',secs:[
