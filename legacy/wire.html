@@ -3731,7 +3731,7 @@ function LSYMG(kind,std,flat){/* flat：第 1 章符號頁（橫放），文字�
   else if(base==='frcoil'){s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`;
     if(!flat)s+=`<text x="0" y="0.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃爍</text>`;/* 電路圖：轉回直的後字是正的 */
     else{const t=`<text x="0" y="-4" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃</text><text x="0" y="4.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">爍</text>`;
-      return `<g stroke="currentColor" stroke-linecap="round" fill="none"><g transform="rotate(-90)">${s}</g></g><g transform="scale(1,-1)">${t}</g>`;}/* 符號頁：方框是直的，字直著寫（LSYM 會整組上下鏡像，這裡先鏡像回來） */}
+      return `<g stroke="currentColor" stroke-linecap="round" fill="none"><g transform="rotate(-90)">${s}</g></g><g transform="rotate(180)">${t}</g>`;}/* 符號頁：方框是直的，字直著寫（LSYM 會整組轉 180 度，這裡先轉回來） */}
   else if(base==='heat'){s+=L(0,-30,0,-14)+L(0,14,0,30)+`<rect x="-6" y="-14" width="12" height="28" stroke-width="1.5" class="lsf"/>`+P('M0 -14V-6H3V6H0V14',1.2);}
   else if(base==='lamp'){s+=L(0,-30,0,-10)+L(0,10,0,30)+`<circle cx="0" cy="0" r="10" stroke-width="1.6" class="lsf"/>`+L(-7.07,-7.07,7.07,7.07,1.3)+L(7.07,-7.07,-7.07,7.07,1.3);}
   else if(base==='bz'){const y1=f(-6+Math.sqrt(81-16));/* 腳在 x=±4 碰到圓弧的高度 */
@@ -3776,7 +3776,7 @@ const LJIN=k=>/coil$|^(lamp|bz)$/.test(k);
 function LSYM(kind,tag,std){
   const inside=std==='jis'&&LJIN(kind);
   const t=tag&&!inside?`<text x="0" y="26" text-anchor="middle" class="lst">${tag}</text>`:'';
-  return `<svg class="lsym" viewBox="-36 -30 72 62" aria-hidden="true">${std==='jis'?LSYMJ(kind,inside?tag:''):`<g transform="scale(1,-1)">${LSYMG(kind,std,1)}</g>`/* 歐規橫放時上下鏡像：操作記號在上面，不會壓到下面的名稱（IEC 允許鏡像） */}${t}</svg>`;
+  return `<svg class="lsym" viewBox="-36 -30 72 62" aria-hidden="true">${std==='jis'?LSYMJ(kind,inside?tag:''):`<g transform="rotate(180)">${LSYMG(kind,std,1)}</g>`/* 歐規橫放＝IEC 直的圖順時針轉 90 度：固定端在左、可動片往右上翹、操作記號在上面（一般課本的畫法，Chang 2026-12-20 指正） */}${t}</svg>`;
 }
 
 /* 底座腳位圖：照模擬器裡器具端子的實際位置畫，線圈、共點、a、b 用不同顏色 */
