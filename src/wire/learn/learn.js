@@ -3,8 +3,8 @@
    不存檔、不動到使用者的復原紀錄；離開就換回原本的電路。 */
 /* LRN_ONLY：這個倉庫（ics-sim-learn）只做教學：一進去就是教學，盤面是空的，不讀也不寫使用者的存檔 */
 const LRN_ONLY=true;
-const LRN={open:false,sec:0,step:0,prac:true,sbx:null,bkey:null,qi:0,picks:[],hint:0,res:[],done:false,msg:null,keep:{},an:null,bres:null};
-(function(){try{LRN.prac=localStorage.getItem('lrn-prac')!=='0';}catch(e){}})();
+const LRN={open:false,sec:0,step:0,prac:true,sbx:null,bkey:null,qi:0,picks:[],hint:0,res:[],done:false,msg:null,keep:{},an:null,bres:null,pass:{}};
+(function(){try{LRN.prac=LRN_ONLY||localStorage.getItem('lrn-prac')!=='0';}catch(e){}})();
 
 /* 教學器具板上：commit 只進教學板自己的復原紀錄，不寫存檔 */
 const lrnCommit0=commit;
@@ -87,7 +87,15 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(!bd)lrnLeaveBoard();
   if(bd&&bd.kind==='anim'){const p=c.page;LRN.an={all:JSON.parse(JSON.stringify(p.anim.model().wires)),i:0,play:false,t:null,cap:p.anim.cap||{},spd:1};}
   if(!LRN_ONLY)try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
-  lrnMark();lrnRender();}
+  lrnMark();lrnRender();if(LRN.bkey){try{fit();}catch(e){}dirty=true;}}
+/* 這一步做完了沒（教學版：做完才能往下） */
+function lrnKey(c){return LRN.sec+':'+(c.cur.k==='prac'?'p':c.cur.i);}
+function lrnStepDone(c){const k=lrnKey(c);if(LRN.pass[k])return true;const p=c.page;
+  if(c.cur.k==='prac')return LRN.done;
+  if(p&&p.anim)return !!(LRN.an&&LRN.an.i>=LRN.an.all.length);
+  if(p&&p.build)return !!(LRN.bres&&LRN.bres.ok);
+  return true;}
+function lrnNeed(c){if(c.cur.k==='prac')return '練習全部答對才能往下';const p=c.page;if(p&&p.anim)return '動畫看完才能往下';if(p&&p.build)return '按「檢查」全部通過才能往下';return '';}
 function lrnNextQ(){const c=lrnCur(),n=c.x.s.prac.qs.length;LRN.picks=[];LRN.hint=0;LRN.msg=null;if(LRN.qi<n-1)LRN.qi++;else LRN.done=true;lrnMark();lrnRender();}
 
 /* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
@@ -123,11 +131,14 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
       else h+=`<p class="ln">已點 ${LRN.picks.length} / 2 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
       if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
-      h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}<button class="btn" data-l="skip">跳過這題</button></div>`;}}
+      h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}${LRN_ONLY?'':'<button class="btn" data-l="skip">跳過這題</button>'}</div>`;}}
   document.getElementById('lrnBody').innerHTML=h;
   const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
+  const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
+  const lock=LRN_ONLY&&!done;document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
+  const hasBoard=!!LRN.bkey;document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);
   document.getElementById('lrnPos').textContent=cur.k==='prac'?'練習':`${cur.i+1} / ${x.s.pages.length}`;
-  document.getElementById('lrnPrev').disabled=LRN.sec===0&&LRN.step===0;document.getElementById('lrnNext').disabled=last;
+  document.getElementById('lrnPrev').disabled=LRN.sec===0&&LRN.step===0;document.getElementById('lrnNext').disabled=last||lock;
   document.getElementById('lrnNext').textContent=cur.k==='page'&&cur.i===x.s.pages.length-1&&st.length>x.s.pages.length?'開始練習 ›':'下一步 ›';
   document.getElementById('lrnPrac').checked=LRN.prac;}
 
@@ -147,7 +158,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   w.innerHTML=`<div class="lrnHd" id="lrnHd"><b>配線教學</b><select id="lrnSec" aria-label="章節">${lrnSecs().map(({c,s},i)=>`<option value="${i}">第 ${c.id} 章 ${lrnEsc(c.title)}・${lrnEsc(s.title)}</option>`).join('')}</select>
 <div class="ltit" id="lrnTit"></div><button class="lx" id="lrnMin" aria-label="縮小" title="縮小">–</button><button class="lx" id="lrnX" aria-label="關閉" title="關閉">×</button></div>
 <div class="lrnBody" id="lrnBody"></div>
-<div class="lrnFt"><label class="lsw"><input type="checkbox" id="lrnPrac"><span>做練習</span></label><span class="lpos" id="lrnPos"></span>
+<div class="lrnFt"><label class="lsw"><input type="checkbox" id="lrnPrac"><span>做練習</span></label><span class="lneed" id="lrnNeed"></span><span class="lpos" id="lrnPos"></span>
 <button class="btn" id="lrnPrev">‹ 上一步</button><button class="btn pri" id="lrnNext">下一步 ›</button></div>`;
   document.body.appendChild(w);
   b.onclick=()=>lrnOpen(!LRN.open);
@@ -155,7 +166,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   document.getElementById('lrnMin').onclick=()=>{w.classList.toggle('min');document.getElementById('lrnMin').textContent=w.classList.contains('min')?'□':'–';};
   document.getElementById('lrnSec').onchange=e=>lrnGo(+e.target.value,0);
   document.getElementById('lrnPrev').onclick=()=>lrnGo(LRN.sec,LRN.step-1);
-  document.getElementById('lrnNext').onclick=()=>lrnGo(LRN.sec,LRN.step+1);
+  document.getElementById('lrnNext').onclick=()=>{const c=lrnCur();if(LRN_ONLY&&!lrnStepDone(c))return;lrnGo(LRN.sec,LRN.step+1);};
   document.getElementById('lrnPrac').onchange=e=>{LRN.prac=e.target.checked;try{localStorage.setItem('lrn-prac',LRN.prac?'1':'0');}catch(err){}
     const c=lrnCur();if(c&&c.cur.k==='prac'&&!LRN.prac){lrnGo(LRN.sec+1,0);}else lrnRender();};
   const body=document.getElementById('lrnBody');

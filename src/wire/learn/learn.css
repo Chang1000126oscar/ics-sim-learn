@@ -85,12 +85,45 @@ body.lrn-build #pal,body.lrn-build #fileBtn{pointer-events:none;opacity:.4}
 @media (max-width:820px){#lrn{left:8px!important;right:8px;top:auto!important;bottom:56px;width:auto;max-height:55vh}.lrnHd{cursor:default}}
 
 /* 只有教學（ics-sim-learn）：右邊固定是教學，器具清單、屬性欄、檔案都拿掉 */
-body.lrn-only #lrnSec,body.lrn-only .lrnHd>b,body.lrn-only #pal,body.lrn-only #side,body.lrn-only .fm,body.lrn-only #savedAt,body.lrn-only #lrnBtn,body.lrn-only #lrnX,body.lrn-only #lrnMin{display:none!important}
+body.lrn-only .lsw,body.lrn-only .mbar,body.lrn-only #lrnSec,body.lrn-only .lrnHd>b,body.lrn-only #pal,body.lrn-only #side,body.lrn-only .fm,body.lrn-only #savedAt,body.lrn-only #lrnBtn,body.lrn-only #lrnX,body.lrn-only #lrnMin{display:none!important}
 body.lrn-only #app{grid-template-columns:minmax(0,1fr) 400px}
 body.lrn-only #lrn{position:static;grid-column:2;grid-row:2;width:auto;height:100%;max-height:none;min-height:0;box-shadow:none;z-index:auto}
 body.lrn-only #stage{grid-column:1;grid-row:2}
-body.lrn-only.lrn-lock header .seg,body.lrn-only.lrn-lock #rtools,body.lrn-only.lrn-lock #undo,body.lrn-only.lrn-lock #redo,body.lrn-only.lrn-lock #trash{visibility:hidden}
-@media (max-width:820px){body.lrn-only #app{grid-template-columns:minmax(0,1fr)}body.lrn-only #lrn{position:fixed;left:8px;right:8px;bottom:8px;max-height:58vh}}
+body.lrn-only.lrn-lock header{display:none!important}
+body.lrn-only.lrn-lock #trash,body.lrn-only .viewsw,body.lrn-only #stepTg{display:none!important}
+body.lrn-only.lrn-lock #app{grid-template-rows:minmax(0,1fr)}
+body.lrn-only.lrn-lock #stage,body.lrn-only.lrn-lock #lrn{grid-row:1}
 .ltit{display:none}
 body.lrn-only .ltit{display:flex;flex-direction:column;flex:1;min-width:0;font-weight:700;font-size:14px;line-height:1.3}
 body.lrn-only .ltit span{font-weight:500;font-size:12.5px;color:var(--muted)}
+
+.lneed{font-size:12px;color:var(--red);margin-left:auto;text-align:right}
+.lneed:empty{display:none}
+.lneed:not(:empty)+.lpos{margin-left:8px}
+/* 教學版：看說明的頁面只顯示教學（不顯示盤面），內容放大置中 */
+body.lrn-only.lrn-read header,body.lrn-only.lrn-read #stage{display:none!important}
+body.lrn-only.lrn-read #app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+body.lrn-only.lrn-read #lrn{grid-column:1;grid-row:1;width:min(820px,100%);justify-self:center}
+body.lrn-only.lrn-read .lrnBody{font-size:15.5px;padding:18px 22px}
+body.lrn-only.lrn-read .lrnBody h3{font-size:20px}
+body.lrn-only.lrn-read .lsym{width:130px;height:108px}
+body.lrn-only.lrn-read .lpin svg{width:170px}
+body.lrn-only.lrn-read .lpl{font-size:14px}
+body.lrn-only.lrn-read .ltit{font-size:16px}
+/* 手機：有盤面時上面盤面、下面教學 */
+@media (max-width:820px){
+ body.lrn-only #app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) minmax(0,58%)!important}
+ body.lrn-only.lrn-lock #app{grid-template-rows:minmax(0,1fr) minmax(0,58%)!important}
+ body.lrn-only.lrn-build #app{grid-template-rows:auto minmax(0,1fr) minmax(0,42%)!important}
+ body.lrn-only.lrn-lock #stage{grid-row:1!important}
+ body.lrn-only.lrn-lock #lrn{grid-row:2!important}
+ body.lrn-only #lrn{position:static!important;grid-column:1!important;grid-row:3!important;left:auto;right:auto;bottom:auto;max-height:none!important;height:100%}
+ body.lrn-only #stage{grid-row:2}
+ body.lrn-only.lrn-read #app{grid-template-rows:minmax(0,1fr)!important}
+ body.lrn-only.lrn-read #lrn{grid-row:1!important;width:100%}
+ body.lrn-only.lrn-read .lrnBody{padding:14px 14px;font-size:15px}
+ body.lrn-only .lrnFt{flex-wrap:wrap}
+ body.lrn-only .lneed{flex-basis:100%;order:-1;text-align:left;margin:0}
+ body.lrn-only .lrnFt .btn{min-height:40px}
+ body.lrn-only .lrnFt #lrnNext{margin-left:auto}
+}
