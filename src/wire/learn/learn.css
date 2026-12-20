@@ -277,3 +277,10 @@ body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
  body.lrn-anim .ldwrap .ldia{width:820px!important;max-width:none!important}
  body.lrn-anim .lanim .ldesc{font-size:14px}
 }
+/* Chang 2026-12-20：盤面佔太大、說明擠在右邊看不出想說什麼——電腦版說明區加寬（照螢幕寬度給） */
+@media (min-width:821px){
+ body.lrn-only #app{grid-template-columns:minmax(0,1fr) clamp(440px,40vw,720px)}
+ body.lrn-only.lrn-anim #app{grid-template-columns:minmax(0,1fr) clamp(520px,45vw,820px)}
+ body.lrn-only.lrn-read #lrn{width:min(960px,100%)}
+ body.lrn-only #lrn .lrnBody{font-size:15px}
+}
