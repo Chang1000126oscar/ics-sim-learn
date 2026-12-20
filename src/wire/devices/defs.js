@@ -125,7 +125,8 @@ aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({
   terms:el=>{const P=auxPairs(el);return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,72,22);},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
   draw(el,s){const {w,h}=DEF.aux.size(el);const hh=auxHost(el);const a=!!(hh&&S(hh.id).act);
-   return R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);}},
+   const g=R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);
+   return hh&&hh.props&&hh.props.brand==='shihlin'?`<g class="auxw">${g}</g>`:g;}},/* 士林上掛輔助接點 AP 是白色外殼（Chang 2026-12-20） */
 auxs:{name:'輔助接點 APS-11（側掛，裝在 MC 左邊）',g:1,tag:'AS',size:()=>({w:46,h:176}),
   terms:el=>{const P=auxPairs(el),r=[];P.forEach(([x,y],i)=>{r.push({id:x,x:14,y:14+i*26,vx:-1},{id:y,x:14,y:162-i*26,vx:-1});});return r;},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},

@@ -231,6 +231,11 @@ svg text{font-family:var(--font-body)}
 @media (prefers-reduced-motion:reduce){#pal,#side{transition:none}}
 @media (max-width:820px){.palhead .sheetx{position:static}.psearch{padding:8px 12px}.hud{left:10px;right:10px;bottom:62px}#savedAt{order:-1}header .seg:first-of-type{order:-2}header::after{content:"";order:-1;flex-basis:100%;height:0}.viewsw button{min-height:28px}}
 @media (prefers-reduced-motion:reduce){.wire.short .wv{animation:none}}
+
+/* 士林上掛輔助接點：白色外殼、深色字（Chang 2026-12-20） */
+.auxw{--ink:#1b2227;--muted:#5d6972;--board:#eef0f2;--pocket:#c9ced3}
+.auxw .bx{stroke:#9aa3aa}
+.dev.skin:has(> .auxw) > rect.cs{fill:#dfe3e6}
 </style>
 
 <div id="app">
@@ -698,7 +703,8 @@ aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({
   terms:el=>{const P=auxPairs(el);return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,72,22);},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
   draw(el,s){const {w,h}=DEF.aux.size(el);const hh=auxHost(el);const a=!!(hh&&S(hh.id).act);
-   return R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);}},
+   const g=R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);
+   return hh&&hh.props&&hh.props.brand==='shihlin'?`<g class="auxw">${g}</g>`:g;}},/* 士林上掛輔助接點 AP 是白色外殼（Chang 2026-12-20） */
 auxs:{name:'輔助接點 APS-11（側掛，裝在 MC 左邊）',g:1,tag:'AS',size:()=>({w:46,h:176}),
   terms:el=>{const P=auxPairs(el),r=[];P.forEach(([x,y],i)=>{r.push({id:x,x:14,y:14+i*26,vx:-1},{id:y,x:14,y:162-i*26,vx:-1});});return r;},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
