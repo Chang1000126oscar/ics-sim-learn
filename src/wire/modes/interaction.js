@@ -49,7 +49,7 @@ function operate(el,down,sub){const s=S(el.id),t=el.type;
 let hoverT=null,toastT=null;
 function toast(s,bad){rt.toast={s,bad};renderHud();clearTimeout(toastT);toastT=setTimeout(()=>{rt.toast=null;renderHud();},bad?4000:2200);}
 function covered(el){return (el.type==='sk8'||el.type==='sk11')&&!!mountedOn(el);}
-function coveredT(el,t){if(el.type==='thr'&&/^L[123]$/.test(t))return true;if(el.type==='mc'&&/^T[123]$/.test(t)&&mountedOn(el,'bottom'))return true;return false;}
+function coveredT(el,t){if(el.type==='thr'&&/^L[123]$/.test(t))return true;if(el.type==='mc'&&/^T[123]$/.test(t)&&mountedOn(el,'bottom'))return true;if(el.type==='mc'&&/^2[12]$/.test(t)&&auxShlOn(el))return true;/* 士林上掛輔助接點蓋住 21、22：要接得先拆掉輔助接點（Chang 2026-12-20） */return false;}
 function nearTerm(p,R){let best=null,bd=R||Math.max(13,11/view.z);for(const el of M.els)if(!covered(el))for(const q of termsOf(el)){if(coveredT(el,q.id))continue;const tp=termPos(el,q.id);const d=Math.hypot(tp.x-p.x,tp.y-p.y);if(d<bd){bd=d;best={el:el.id,t:q.id};}}return best;}
 function tname(q){const el=byId[q.el];if(!el)return '';if(/^tb[rd]?$/.test(el.type)){const i=parseInt(q.t);return `${el.props.tag} ${tbLbl(el,i)} ${q.t.endsWith('a')?(el.type!=='tb'?'上':'左'):(el.type!=='tb'?'下':'右')}`;}const tt=termsOf(el).find(x=>x.id===q.t);return `${el.props.tag} ${tt?tLbl(el,tt):q.t}`;}
 function nearTermD(p,R){let best=null,bd=R;for(const el of M.els)if(!covered(el))for(const q of termsOf(el)){if(coveredT(el,q.id))continue;const tp=termPos(el,q.id);const d=Math.hypot(tp.x-p.x,tp.y-p.y);if(d<bd){bd=d;best={el:el.id,t:q.id};}}return best?{q:best,d:bd}:null;}

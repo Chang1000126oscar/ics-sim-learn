@@ -226,3 +226,4 @@ svg text{font-family:var(--font-body)}
 .auxw{--ink:#1b2227;--muted:#5d6972;--board:#eef0f2;--pocket:#c9ced3}
 .auxw .bx{stroke:#9aa3aa}
 .dev.skin:has(> .auxw) > rect.cs{fill:#dfe3e6}
+.pk.pkw{fill:#e3e7ea;stroke:#b5bdc3;stroke-width:.8}/* 士林上掛輔助接點的螺絲凹槽是白的 */

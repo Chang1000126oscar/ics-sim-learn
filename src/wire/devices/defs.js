@@ -121,8 +121,8 @@ mtr:{name:'三相感應電動機',g:3,tag:'M',size:()=>({w:170,h:180}),
   draw(el,s){const st=s.run===1?(s.dir>0?'正轉':'反轉'):s.run===2?'欠相':'停止';const a=s.ang*Math.PI/180;
    return R(24,1,122,44,4)+L('M70 45V55M100 45V55')+`<circle class="${s.run===1?'onf':'bx'}" cx="85" cy="108" r="54"/>`+L(`M${85+30*Math.cos(a)} ${108+30*Math.sin(a)}L${85+46*Math.cos(a)} ${108+46*Math.sin(a)}`,s.run===1?'onl':'bm')
    +TX(85,88,esc(el.props.tag),'tg',' font-size="11"')+TX(85,116,'M','tg',' font-size="22"')+TX(85,132,'3~','nt')+TX(85,176,st,s.run===1?'tg ont':s.run===2?'tg redt':'nt',' font-size="12"')+tlabels(el);}},
-aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({w:20+auxPairs(el).length*22,h:84}),
-  terms:el=>{const P=auxPairs(el);return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,72,22);},
+aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({w:20+auxPairs(el).length*22,h:auxShl(el)?131:84}),/* 士林：上下拉長，蓋住 MC 的 21、22（Chang 2026-12-20） */
+  terms:el=>{const P=auxPairs(el);return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,auxShl(el)?119:72,22);},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
   draw(el,s){const {w,h}=DEF.aux.size(el);const hh=auxHost(el);const a=!!(hh&&S(hh.id).act);
    const g=R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);
@@ -130,9 +130,8 @@ aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({
    /* 士林上掛輔助接點（照 Chang 拍的實物，2026-12-20）：白色外殼，比 MC 中間那塊還寬，整個蓋住（右邊 NO/NC 那些字也蓋掉，13/14/21/22 螺絲在上下不受影響）；
       上下各一排螺絲；中間凸起的平台是整塊動作件，MC 吸下去時整塊壓下去；每組接點之間有分隔線 */
    const o=mountOff(el,hh),HW=baseSize(hh).w,L=Math.max(0,o.ox-3),Rr=Math.max(0,HW-(o.ox+w)-3),X0=-L,W0=w+L+Rr;
-   const n=auxPairs(el).length;let d='';for(let i=1;i<n;i++){const x=10+22*i;d+=`M${x} ${20+(a?2:0)}V${64+(a?2:0)}`;/* 分隔線跟著平台一起壓下 */}
-   const py=a?2:0;
-   return `<g class="auxw"><rect x="${X0+1}" y="1" width="${W0-2}" height="${h-2}" rx="4" class="bx"/><g class="auxp"><rect x="${X0+5}" y="${20+py}" width="${W0-10}" height="44" rx="2" fill="${a?'#e3e7ea':'#f8f9fa'}" stroke="#aab2b8" stroke-width="1"/><path d="${d}" stroke="#aab2b8" stroke-width="1" fill="none"/><g transform="translate(0 ${py})">${tlabels(el)}</g></g></g>`;}},
+   const py=a?2:0;const n=auxPairs(el).length;let d='';for(let i=1;i<n;i++){const x=10+22*i;d+=`M${x} ${22+py}V${h-22+py}`;/* 分隔線跟著平台一起壓下 */}
+   return `<g class="auxw"><rect x="${X0+1}" y="1" width="${W0-2}" height="${h-2}" rx="4" class="bx"/><g class="auxp"><rect x="${X0+5}" y="${22+py}" width="${W0-10}" height="${h-44}" rx="2" fill="${a?'#e3e7ea':'#f8f9fa'}" stroke="#aab2b8" stroke-width="1"/><path d="${d}" stroke="#aab2b8" stroke-width="1" fill="none"/><g transform="translate(0 ${py})">${tlabels(el)}</g></g></g>`;}},
 auxs:{name:'輔助接點 APS-11（側掛，裝在 MC 左邊）',g:1,tag:'AS',size:()=>({w:46,h:176}),
   terms:el=>{const P=auxPairs(el),r=[];P.forEach(([x,y],i)=>{r.push({id:x,x:14,y:14+i*26,vx:-1},{id:y,x:14,y:162-i*26,vx:-1});});return r;},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},

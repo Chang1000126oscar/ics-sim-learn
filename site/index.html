@@ -236,6 +236,7 @@ svg text{font-family:var(--font-body)}
 .auxw{--ink:#1b2227;--muted:#5d6972;--board:#eef0f2;--pocket:#c9ced3}
 .auxw .bx{stroke:#9aa3aa}
 .dev.skin:has(> .auxw) > rect.cs{fill:#dfe3e6}
+.pk.pkw{fill:#e3e7ea;stroke:#b5bdc3;stroke-width:.8}/* 士林上掛輔助接點的螺絲凹槽是白的 */
 </style>
 
 <div id="app">
@@ -699,8 +700,8 @@ mtr:{name:'三相感應電動機',g:3,tag:'M',size:()=>({w:170,h:180}),
   draw(el,s){const st=s.run===1?(s.dir>0?'正轉':'反轉'):s.run===2?'欠相':'停止';const a=s.ang*Math.PI/180;
    return R(24,1,122,44,4)+L('M70 45V55M100 45V55')+`<circle class="${s.run===1?'onf':'bx'}" cx="85" cy="108" r="54"/>`+L(`M${85+30*Math.cos(a)} ${108+30*Math.sin(a)}L${85+46*Math.cos(a)} ${108+46*Math.sin(a)}`,s.run===1?'onl':'bm')
    +TX(85,88,esc(el.props.tag),'tg',' font-size="11"')+TX(85,116,'M','tg',' font-size="22"')+TX(85,132,'3~','nt')+TX(85,176,st,s.run===1?'tg ont':s.run===2?'tg redt':'nt',' font-size="12"')+tlabels(el);}},
-aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({w:20+auxPairs(el).length*22,h:84}),
-  terms:el=>{const P=auxPairs(el);return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,72,22);},
+aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({w:20+auxPairs(el).length*22,h:auxShl(el)?131:84}),/* 士林：上下拉長，蓋住 MC 的 21、22（Chang 2026-12-20） */
+  terms:el=>{const P=auxPairs(el);return colTerms(P.map(q=>q[0]),P.map(q=>q[1]),21,12,auxShl(el)?119:72,22);},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
   draw(el,s){const {w,h}=DEF.aux.size(el);const hh=auxHost(el);const a=!!(hh&&S(hh.id).act);
    const g=R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);
@@ -708,9 +709,8 @@ aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({
    /* 士林上掛輔助接點（照 Chang 拍的實物，2026-12-20）：白色外殼，比 MC 中間那塊還寬，整個蓋住（右邊 NO/NC 那些字也蓋掉，13/14/21/22 螺絲在上下不受影響）；
       上下各一排螺絲；中間凸起的平台是整塊動作件，MC 吸下去時整塊壓下去；每組接點之間有分隔線 */
    const o=mountOff(el,hh),HW=baseSize(hh).w,L=Math.max(0,o.ox-3),Rr=Math.max(0,HW-(o.ox+w)-3),X0=-L,W0=w+L+Rr;
-   const n=auxPairs(el).length;let d='';for(let i=1;i<n;i++){const x=10+22*i;d+=`M${x} ${20+(a?2:0)}V${64+(a?2:0)}`;/* 分隔線跟著平台一起壓下 */}
-   const py=a?2:0;
-   return `<g class="auxw"><rect x="${X0+1}" y="1" width="${W0-2}" height="${h-2}" rx="4" class="bx"/><g class="auxp"><rect x="${X0+5}" y="${20+py}" width="${W0-10}" height="44" rx="2" fill="${a?'#e3e7ea':'#f8f9fa'}" stroke="#aab2b8" stroke-width="1"/><path d="${d}" stroke="#aab2b8" stroke-width="1" fill="none"/><g transform="translate(0 ${py})">${tlabels(el)}</g></g></g>`;}},
+   const py=a?2:0;const n=auxPairs(el).length;let d='';for(let i=1;i<n;i++){const x=10+22*i;d+=`M${x} ${22+py}V${h-22+py}`;/* 分隔線跟著平台一起壓下 */}
+   return `<g class="auxw"><rect x="${X0+1}" y="1" width="${W0-2}" height="${h-2}" rx="4" class="bx"/><g class="auxp"><rect x="${X0+5}" y="${22+py}" width="${W0-10}" height="${h-44}" rx="2" fill="${a?'#e3e7ea':'#f8f9fa'}" stroke="#aab2b8" stroke-width="1"/><path d="${d}" stroke="#aab2b8" stroke-width="1" fill="none"/><g transform="translate(0 ${py})">${tlabels(el)}</g></g></g>`;}},
 auxs:{name:'輔助接點 APS-11（側掛，裝在 MC 左邊）',g:1,tag:'AS',size:()=>({w:46,h:176}),
   terms:el=>{const P=auxPairs(el),r=[];P.forEach(([x,y],i)=>{r.push({id:x,x:14,y:14+i*26,vx:-1},{id:y,x:14,y:162-i*26,vx:-1});});return r;},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
@@ -1961,7 +1961,7 @@ function hostOf(el){const h=el&&el.props&&el.props.host!=null?byId[el.props.host
 function mountedOn(h,slot){return M.els.find(e=>e!==h&&e.props&&e.props.host===h.id&&canMount(e)&&hostOf(e)===h&&(!slot||slotOf(e)===slot));}
 function canMount(el){return el.type==='aux'||el.type==='auxs'||el.type==='thr'||!!(el.props&&el.props.plug&&PLUG[el.type]);}
 function hostTypeOf(el){return el.type==='aux'||el.type==='auxs'||el.type==='thr'?'mc':PLUG[el.type];}
-function mountOff(el,h){if(el.type==='thr'&&h.type==='thb'){const z=baseSize(el),b=baseSize(h);return {ox:Math.round((b.w-z.w)/2),oy:b.h-z.h-2};}if(el.type==='thr'){const kt=scOf(el),hT=DEF.mc.terms(h).find(q=>q.id==='T1'),tL=DEF.thr.terms(el).find(q=>q.id==='L1');return {ox:Math.round(hT.x-tL.x),oy:Math.round(hT.y-tL.y)};}if(el.type==='aux'&&mcTab(h)){const k=scOf(h),G=mcTab(h);return {ox:Math.round(G.cx*k-baseSize(el).w/2),oy:Math.round((G.fy0-4)*k)};}if(el.type==='aux'){const k=scOf(h);if(mcModel(h).st==='iec'){const g=iecGeo(h);return {ox:Math.round(g.cx*k-baseSize(el).w/2),oy:Math.round((g.fy0-4)*k)};}if(mcModel(h).st==='teco')return {ox:Math.round(56*k-baseSize(el).w/2),oy:Math.round(82*k)};const [kx,ky]=scXY(h);return {ox:Math.round((62+mcOff(h))*kx-baseSize(el).w/2),oy:Math.round(84*ky)};}if(el.type==='auxs')return {ox:-baseSize(el).w+2,oy:Math.round(34*scXY(h)[1])};const sp=pspec(el.type,h);return {ox:sp.ox,oy:sp.oy};}
+function mountOff(el,h){if(el.type==='thr'&&h.type==='thb'){const z=baseSize(el),b=baseSize(h);return {ox:Math.round((b.w-z.w)/2),oy:b.h-z.h-2};}if(el.type==='thr'){const kt=scOf(el),hT=DEF.mc.terms(h).find(q=>q.id==='T1'),tL=DEF.thr.terms(el).find(q=>q.id==='L1');return {ox:Math.round(hT.x-tL.x),oy:Math.round(hT.y-tL.y)};}if(el.type==='aux'&&mcTab(h)){const k=scOf(h),G=mcTab(h);return {ox:Math.round(G.cx*k-baseSize(el).w/2),oy:Math.round((G.fy0-4)*k)};}if(el.type==='aux'){const k=scOf(h);if(mcModel(h).st==='iec'){const g=iecGeo(h);return {ox:Math.round(g.cx*k-baseSize(el).w/2),oy:Math.round((g.fy0-4)*k)};}if(mcModel(h).st==='teco')return {ox:Math.round(56*k-baseSize(el).w/2),oy:Math.round(82*k)};const [kx,ky]=scXY(h);return {ox:Math.round((62+mcOff(h))*kx-baseSize(el).w/2),oy:Math.round(84*ky)-(h.props&&h.props.brand==='shihlin'?23:0)};}if(el.type==='auxs')return {ox:-baseSize(el).w+2,oy:Math.round(34*scXY(h)[1])};const sp=pspec(el.type,h);return {ox:sp.ox,oy:sp.oy};}
 function placeOn(el,h){const o=mountOff(el,h),z=baseSize(el),c=[[o.ox,o.oy],[o.ox+z.w,o.oy],[o.ox,o.oy+z.h],[o.ox+z.w,o.oy+z.h]].map(([x,y])=>rotLocal(h,x,y));
   el.x=h.x+Math.min(...c.map(q=>q.x));el.y=h.y+Math.min(...c.map(q=>q.y));el.rot=h.rot||0;}
 function syncMounts(except){M.els.forEach(e=>{if(e.id===except||!canMount(e))return;const h=hostOf(e);if(h)placeOn(e,h);else if(e.props.host!=null&&!byId[e.props.host])e.props.host=null;});}
@@ -1973,6 +1973,7 @@ function tryMount(el){if(!canMount(el))return false;const z=sizeOf(el),cx=el.x+z
   const h=M.els.find(e=>(e.type===ht||(el.type==='thr'&&e.type==='thb'))&&e!==el&&near(e));
   if(h&&el.type==='thr'&&!thFits(el,h)){toast(thNoFit(el,h),true);if(el.props.host!=null)el.props.host=null;return false;}
   if(h&&el.type==='auxs'&&miLeft(h)){toast(`${h.props.tag} 左側裝了機械互鎖，不能側掛`,true);if(el.props.host!=null)el.props.host=null;return false;}
+  if(h&&el.type==='aux'&&h.props&&h.props.brand==='shihlin'&&M.wires.some(w=>(w.a[0]===h.id&&/^2[12]$/.test(w.a[1]))||(w.b[0]===h.id&&/^2[12]$/.test(w.b[1])))){toast(`${h.props.tag} 的 21、22 有接線，士林的上掛輔助接點會蓋住 21、22，要先拆掉那幾條線`,true);if(el.props.host!=null)el.props.host=null;return false;}
   if(h){const o=mountedOn(h,slotOf(el));if(o&&o!==el){toast(`${h.props.tag} 上面已經有 ${o.props.tag}`,true);el.props.host=null;return false;}el.props.host=h.id;placeOn(el,h);toast(el.type==='thr'&&thCross(el,h)?`${el.props.tag}（${BRN[thBrand(el)]}）裝到 ${h.props.tag}（${BRN[mcModel(h).b]}）：不同品牌混用，實際上不一定插得剛好`:/^aux|thr/.test(el.type)?`${el.props.tag} 裝到 ${h.props.tag}`:`${el.props.tag} 插上 ${h.props.tag}`);return true;}
   if(el.props.host!=null){const old=byId[el.props.host];el.props.host=null;if(old)toast(/^aux|thr/.test(el.type)?`${el.props.tag} 從 ${old.props.tag} 拆下`:`${el.props.tag} 從 ${old.props.tag} 拔出`);}return false;}
 /* IEC 款積熱電驛：跟 MC 一樣寬（45 mm）；插腳間距＝同品牌 MC 主接點間距，才插得上去。95～98 一排在中間（推的） */
@@ -2052,6 +2053,9 @@ function plugFace(el,s,W,HF){const cx=W/2,t=el.type,p=el.props,h=hostOf(el),nar=
 const AUXT={'2a2b':[['53','54','a'],['61','62','b'],['71','72','b'],['83','84','a']],'1a1b':[['53','54','a'],['61','62','b']],'2a':[['53','54','a'],['83','84','a']],'2b':[['61','62','b'],['71','72','b']],'4a':[['53','54','a'],['63','64','a'],['73','74','a'],['83','84','a']],'3a1b':[['53','54','a'],['61','62','b'],['73','74','a'],['83','84','a']]};
 const AUXNM={'2a':'AP-20','1a1b':'AP-11','2b':'AP-02','4a':'AP-40','3a1b':'AP-31','2a2b':'AP-22'};
 const AUXS={'1a1b':[['53','54','a'],['61','62','b']],'2a':[['53','54','a'],['63','64','a']],'2b':[['51','52','b'],['61','62','b']]};
+/* 士林 MC 上的上掛輔助接點（白色、比較大，會蓋住 MC 的 21、22） */
+function auxShl(el){const h=el&&el.type==='aux'&&el.props&&el.props.host!=null?byId[el.props.host]:null;return !!(h&&h.type==='mc'&&h.props&&h.props.brand==='shihlin');}
+function auxShlOn(mc){return !!(mc&&mc.type==='mc'&&mc.props&&mc.props.brand==='shihlin'&&M.els.some(e=>e.type==='aux'&&e.props&&e.props.host===mc.id));}
 function auxPairs(el){if(el.type==='auxs')return AUXS[el.props.type]||AUXS['1a1b'];return AUXT[el.props.type]||AUXT['2a2b'];}
 function auxHost(el){const h=el.props.host!=null&&typeof byId!=='undefined'?byId[el.props.host]:null;return h&&h.type==='mc'?h:null;}
 function defaultProps(type){const p={tag:''};if(typeof PLUG!=='undefined'&&PLUG[type])p.plug=true;
@@ -2859,7 +2863,7 @@ function render0(){
     const sk=!SKIN_EX.has(el.type);for(const t of termsOf(el)){const k=KEY(el.id,t.id);let ring='';
       if((wc[k]||0)>2)ring+=`<circle cx="${t.x}" cy="${t.y}" r="10" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="3 2"/>`;
       if(pending&&pending.el===el.id&&pending.t===t.id)ring+=`<circle cx="${t.x}" cy="${t.y}" r="9.5" fill="none" stroke="var(--steel)" stroke-width="2.2"/>`;
-      const tp=termPos(el,t.id);const vis=!covered(el)&&!coveredT(el,t.id),ovis=!coveredT(el,t.id);const blade=el.type==='thr'&&/^L[123]$/.test(t.id);terms+=(t.pin||blade)?ring:(sk?(q=>`<rect class="pk" x="${t.x-q}" y="${t.y-q}" width="${2*q}" height="${2*q}" rx="${3*(t.ss||1)}"/>`)(10*(t.ss||1)):'')/* 螺絲底下的黑框跟著螺絲大小（Chang：UK 型黑框太大） */+screw(t,SILVER.has(el.type))+(ovis?'':ring);if(ovis&&!t.pin){if((wc[k]||0)>0){const sv=screw(t,SILVER.has(el.type));scrMap[k]={el,sv,p:tp,low:!!t.low};scr+=sv;}scr+=ring;}else if(!t.pin&&el.type==='mc'&&/^T[123]$/.test(t.id)&&coveredT(el,t.id))scr+=screw(t,SILVER.has(el.type));if(!covered(el)&&!coveredT(el,t.id))hit+=`<circle class="term" data-el="${el.id}" data-t="${esc(t.id)}" cx="${tp.x}" cy="${tp.y}" r="11"><title>${esc(tname({el:el.id,t:t.id}))}</title></circle>`;}
+      const tp=termPos(el,t.id);const vis=!covered(el)&&!coveredT(el,t.id),ovis=!coveredT(el,t.id);const blade=el.type==='thr'&&/^L[123]$/.test(t.id);terms+=(t.pin||blade)?ring:(sk?(q=>`<rect class="pk${el.type==='aux'&&auxShl(el)?' pkw':''}" x="${t.x-q}" y="${t.y-q}" width="${2*q}" height="${2*q}" rx="${3*(t.ss||1)}"/>`)(10*(t.ss||1)):'')/* 螺絲底下的黑框跟著螺絲大小（Chang：UK 型黑框太大） */+screw(t,SILVER.has(el.type))+(ovis?'':ring);if(ovis&&!t.pin){if((wc[k]||0)>0){const sv=screw(t,SILVER.has(el.type));scrMap[k]={el,sv,p:tp,low:!!t.low};scr+=sv;}scr+=ring;}else if(!t.pin&&el.type==='mc'&&/^T[123]$/.test(t.id)&&coveredT(el,t.id))scr+=screw(t,SILVER.has(el.type));if(!covered(el)&&!coveredT(el,t.id))hit+=`<circle class="term" data-el="${el.id}" data-t="${esc(t.id)}" cx="${tp.x}" cy="${tp.y}" r="11"><title>${esc(tname({el:el.id,t:t.id}))}</title></circle>`;}
     const selc=(sel&&sel.el===el.id)||multi.has(el.id)?`<rect class="selbox" x="-6" y="-6" width="${w+12}" height="${hh+12}" rx="8"/>`:'';
     const op=OPR(el,rt.mode).map(r=>`<rect class="opr" data-op="${el.id}"${r[4]?` data-sub="${r[4]}"`:''} x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="4"/>`).join('');
     if(scr)scrH+=`<g transform="translate(${el.x} ${el.y})"><g transform="${rotT(el)}"><g${devStyle(el)}>${scr}</g></g></g>`;
@@ -3396,7 +3400,7 @@ function operate(el,down,sub){const s=S(el.id),t=el.type;
 let hoverT=null,toastT=null;
 function toast(s,bad){rt.toast={s,bad};renderHud();clearTimeout(toastT);toastT=setTimeout(()=>{rt.toast=null;renderHud();},bad?4000:2200);}
 function covered(el){return (el.type==='sk8'||el.type==='sk11')&&!!mountedOn(el);}
-function coveredT(el,t){if(el.type==='thr'&&/^L[123]$/.test(t))return true;if(el.type==='mc'&&/^T[123]$/.test(t)&&mountedOn(el,'bottom'))return true;return false;}
+function coveredT(el,t){if(el.type==='thr'&&/^L[123]$/.test(t))return true;if(el.type==='mc'&&/^T[123]$/.test(t)&&mountedOn(el,'bottom'))return true;if(el.type==='mc'&&/^2[12]$/.test(t)&&auxShlOn(el))return true;/* 士林上掛輔助接點蓋住 21、22：要接得先拆掉輔助接點（Chang 2026-12-20） */return false;}
 function nearTerm(p,R){let best=null,bd=R||Math.max(13,11/view.z);for(const el of M.els)if(!covered(el))for(const q of termsOf(el)){if(coveredT(el,q.id))continue;const tp=termPos(el,q.id);const d=Math.hypot(tp.x-p.x,tp.y-p.y);if(d<bd){bd=d;best={el:el.id,t:q.id};}}return best;}
 function tname(q){const el=byId[q.el];if(!el)return '';if(/^tb[rd]?$/.test(el.type)){const i=parseInt(q.t);return `${el.props.tag} ${tbLbl(el,i)} ${q.t.endsWith('a')?(el.type!=='tb'?'上':'左'):(el.type!=='tb'?'下':'右')}`;}const tt=termsOf(el).find(x=>x.id===q.t);return `${el.props.tag} ${tt?tLbl(el,tt):q.t}`;}
 function nearTermD(p,R){let best=null,bd=R;for(const el of M.els)if(!covered(el))for(const q of termsOf(el)){if(coveredT(el,q.id))continue;const tp=termPos(el,q.id);const d=Math.hypot(tp.x-p.x,tp.y-p.y);if(d<bd){bd=d;best={el:el.id,t:q.id};}}return best?{q:best,d:bd}:null;}
