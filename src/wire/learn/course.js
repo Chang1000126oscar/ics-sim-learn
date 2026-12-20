@@ -77,17 +77,14 @@ function LSYM(kind,tag,std){
 function LPIN(o){const ty=(typeof PLUG!=='undefined'&&PLUG[o.type])||o.type,d=DEF[ty];if(!d)return '';const el={id:0,type:ty,props:defaultProps(ty)};
   const ts=d.terms(el),z=d.size(el),role={};(o.coil||[]).forEach(t=>role[t]='c');(o.g||[]).forEach(([c,a,b])=>{role[c]='m';if(a)role[a]='a';if(b)role[b]='b';});
   let h=`<rect x="2" y="2" width="${z.w-4}" height="${z.h-4}" rx="10" class="lpbase"/><circle cx="${z.w/2}" cy="${z.h/2}" r="${Math.min(z.w,z.h)*.16}" class="lpk"/>`;
-  if(o.links===2){/* 11P 記法（照 Chang 的圖）：共點先拉到中間的分岔點，再分到 b（實線）和 a（虛線），比較不亂 */const P2={};ts.forEach(t=>P2[t.id]=t);const cx=z.w/2,cy=z.h/2;
-    (o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;const bottom=C.y>cy+z.h*.3,J=bottom?{x:C.x,y:cy+z.h*.08}:{x:cx-z.w*.02,y:cy-z.h*.06},y3=bottom?'':' y';
-      h+=`<line x1="${C.x}" y1="${C.y}" x2="${J.x}" y2="${J.y}" class="lplk b${y3}"/>`;
-      if(b2&&P2[b2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b${y3}"/>`;
-      if(a2&&P2[a2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[a2].x}" y2="${P2[a2].y}" class="lplk a${y3}"/>`;
-      h+=`<circle cx="${J.x}" cy="${J.y}" r="3.5" class="lpj${y3}"/>`;});}
-  else if(o.links){/* 記法：共點連到正上面的 b（實線），再彎到旁邊的 a（虛線） */const P2={};ts.forEach(t=>P2[t.id]=t);(o.g||[]).forEach(([c,a2,b2])=>{const C=P2[c];if(!C)return;
-    if(b2&&P2[b2])h+=`<line x1="${C.x}" y1="${C.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b"/>`;
-    if(a2&&P2[a2]){const A=P2[a2],my=(C.y+A.y)/2;h+=o.links===2?`<line x1="${C.x}" y1="${C.y}" x2="${A.x}" y2="${A.y}" class="lplk a"/>`:`<path d="M${C.x} ${C.y}C${C.x} ${my} ${A.x} ${my} ${A.x} ${A.y}" class="lplk a"/>`;}});}
+  if(o.links){/* 記法（照 Chang 的圖）：共點先延伸一段到分岔點，再分到 b（實線）和 a（虛線）；每一組不同顏色 */const P2={};ts.forEach(t=>P2[t.id]=t);const cx=z.w/2,cy=z.h/2,GC=['#d0453a','#e0b400','#4f8fd6'];
+    (o.g||[]).forEach(([c,a2,b2],gi)=>{const C=P2[c];if(!C)return;const col=GC[gi%GC.length],bottom=C.y>cy+z.h*.3,J=bottom?{x:C.x,y:cy+z.h*.08}:{x:cx-z.w*.02,y:cy-z.h*.06},st=`style="stroke:${col}"`;
+      h+=`<line x1="${C.x}" y1="${C.y}" x2="${J.x}" y2="${J.y}" class="lplk b" ${st}/>`;
+      if(b2&&P2[b2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[b2].x}" y2="${P2[b2].y}" class="lplk b" ${st}/>`;
+      if(a2&&P2[a2])h+=`<line x1="${J.x}" y1="${J.y}" x2="${P2[a2].x}" y2="${P2[a2].y}" class="lplk a" ${st}/>`;
+      h+=`<circle cx="${J.x}" cy="${J.y}" r="3.5" style="fill:${col}"/>`;});}
   ts.forEach(t=>{const r=role[t.id]||'n';h+=`<circle cx="${t.x}" cy="${t.y}" r="12" class="lp${r}"/><text x="${t.x}" y="${t.y}" class="lpt">${t.id}</text>`;});
-  const lg=[(o.coil?`<span class="lgc">線圈 ${o.coil.join('-')}</span>`:'')].concat((o.g||[]).map(([c,a,b])=>`<span><i class="lgm">${c} 共點</i>${a?` <i class="lga">${c}-${a} ${o.an||'a'}</i>`:''}${b?` <i class="lgb">${c}-${b} ${o.bn||'b'}</i>`:''}</span>`)).join('');
+  const lg=[(o.coil?`<span class="lgc">線圈 ${o.coil.join('-')}</span>`:'')].concat((o.g||[]).map(([c,a,b],gi)=>`<span${o.links?` style="border-left:4px solid ${['#d0453a','#e0b400','#4f8fd6'][gi%3]};padding-left:5px"`:''}><i class="lgm">${c} 共點</i>${a?` <i class="lga">${c}-${a} ${o.an||'a'}</i>`:''}${b?` <i class="lgb">${c}-${b} ${o.bn||'b'}</i>`:''}</span>`)).join('');
   return `<div class="lpin${o.links?' big':''}"><svg viewBox="-12 -12 ${z.w+24} ${z.h+24}" aria-hidden="true">${h}</svg><div class="lpl"><b>${o.name||''}</b>${lg}</div></div>`;}
 
 const LCOURSE=[
@@ -153,7 +150,7 @@ const LCOURSE=[
 <p class="ln">線圈通電，兩組一起動作：a 接通、b 斷開。</p>`},
    {title:'8P 的記法',pins:[{type:'ry8',name:'8P 記法',coil:['2','7'],g:[['8','6','5'],['1','3','4']],links:1}],
     html:`<ol class="lsteps"><li>下面<b>左右兩隻（7、2）</b>一定是<b>線圈</b>。</li><li>下面<b>中間兩隻（8、1）</b>是<b>共點</b>。</li>
-<li>從中間拆成左右兩半，就是<b>兩組</b>接點。</li><li>共點<b>正上面</b>那隻是 <b>b</b>（8→5、1→4，實線）；<b>旁邊</b>那隻是 <b>a</b>（8→6、1→3，虛線）。</li></ol>
+<li>從中間拆成左右兩半，就是<b>兩組</b>接點。</li><li>共點<b>正上面</b>那隻是 <b>b</b>（8→5、1→4，實線）；<b>旁邊</b>那隻是 <b>a</b>（8→6、1→3，虛線）。每一組用不同顏色。</li></ol>
 <p class="ln">這樣就背起來了。計時器的線圈也是 2-7，接點一樣兩組（8、1 共點）。</p>`},
    {title:'限時電驛 T（ON DELAY）',pins:[{type:'tmr',name:'限時電驛（ON DELAY）',coil:['2','7'],g:[['8','6','5'],['1','3','4']],an:'限時 a',bn:'限時 b'}],
     html:`<p><b>線圈 2-7</b>。線圈通電後開始計時，<b>時間到了接點才動作</b>；線圈斷電，接點馬上復歸。</p>
@@ -172,9 +169,9 @@ const LCOURSE=[
 <p class="ln">以上是學校用的器具腳位。有的廠牌、型號會不同，詳見元器件之接線圖。</p>`},
    {title:'11P 的記法',pins:[{type:'ry11',name:'11P 記法',coil:['2','10'],g:[['11','9','8'],['1','4','5'],['3','6','7']],links:2}],
     html:`<p>跟 8P 差不多：</p>
-<ol class="lsteps"><li>下面<b>左右兩隻（10、2）</b>是<b>線圈</b>。</li><li>下面<b>中間兩隻（11、1）</b>和右邊的 <b>3</b> 是<b>共點</b>，一共三組。</li>
-<li><b>11、1</b>：<b>往上直直</b>那隻是 <b>b</b>（11→8、1→5，實線）；<b>旁邊</b>那隻是 <b>a</b>（11→9、1→4，虛線）。</li>
-<li><b>3</b>（黃線）：斜穿過中間到對角的 <b>7 是 b</b>，<b>6 是 a</b>。</li></ol>`}],
+<ol class="lsteps"><li>下面<b>左右兩隻（10、2）</b>是<b>線圈</b>。</li><li>共點有三個：<b>11、1、3</b>，一共三組（圖上每一組不同顏色）。</li>
+<li>同一組裡，<b>離共點遠的那隻是 b</b>，另一隻是 <b>a</b>。</li>
+<li>哪幾隻是同一組<b>只能用記的</b>：<b>11 → 8、9</b>　<b>1 → 5、4</b>　<b>3 → 7、6</b>。</li></ol>`}],
    prac:{
     board:()=>build((T,W)=>{[['ry8','X'],['tmr','T'],['fr','FR']].forEach(([t,g],i)=>T('sk8',g,i*200,0,{lrnAs:t}));}),
     qs:[
