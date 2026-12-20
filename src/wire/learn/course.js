@@ -10,29 +10,36 @@
    LSYMG 回傳線條群組（給電路圖用），LSYM 包成一個小圖 */
 function LSYMG(kind,std){
   if(std==='jis')return LSYMJ(kind);
+  /* 歐規＝IEC 60617（2026-12-20 查 IEC 官方資料庫 library.iec.ch 逐一對過）。
+     下面座標照 IEC 圖的方向寫：電從上往下（引線在 x=0，y -30～30），操作記號在左邊；
+     最後整組轉 -90 度變成橫的（給第 1 章符號頁），電路圖再轉 +90 度轉回直的，剛好跟 IEC 圖一樣。
+     接點：S00227 a、S00229 b（沒有端點小圓圈）；按鈕 S00254（推的操作記號 S00171＝E 字形＋虛線）；
+     積熱 S00120（熱效應記號）；限時 S00243～S00246（傘形＝降落傘：弧口朝接點＝通電延時，弧背朝接點＝斷電延時，a、b 都一樣）；
+     線圈 S00305（長方形，長邊跟電線垂直）；通電延時線圈 S00312（旁邊一格打 ×）、斷電延時線圈 S00311（旁邊一格塗黑）；
+     指示燈 S00965（圓圈打 ×）；蜂鳴器 S00973（半圓，平的那邊朝上，兩隻腳從圓弧那邊出來）。
+     閃爍電驛線圈：IEC 沒有專用符號（推的：一般線圈裡畫方波）；閃爍接點就畫一般 a、b。 */
   const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w||1.6}"/>`;
   const P=(d,w,dash,fill)=>`<path d="${d}" stroke-width="${w||1.4}"${dash?` stroke-dasharray="${dash}"`:''} fill="${fill||'none'}"/>`;
-  const D=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.2" class="lsd"/>`;
-  const leads=(g)=>L(-30,0,-g,0)+L(g,0,30,0);
+  const f=v=>(+v.toFixed(2));
   let s='';const k=kind.split('-'),base=k[k.length-1],deco=k.length>1?k[0]:'';
   if(base==='a'||base==='b'){
-    s+=leads(12)+D(-12,0)+D(12,0);
-    if(base==='a')s+=L(-12,0,9,-13,2.6);else s+=L(12,0,12,-9,1.6)+L(-12,0,15,-10,2.6);
-    const st='M0 -6V';
-    if(deco==='pb')s+=P(st+'-19',1.3,'2 2')+P('M-7 -19H7',1.6);
-    else if(deco==='th')s+=P(st+'-15',1.3,'2 2')+P('M-8 -15H-3V-21H3V-15H8',1.4);
-    /* 限時：兩條豎桿從可動片拉到傘面、剛好碰到（Chang 2026-12-20）；通電延時傘面朝上凸、斷電延時朝下凸 */
-    else if(deco==='tm'||deco==='to'){const by=x=>base==='a'?-13*(x+12)/21:-10*(x+12)/27,u=deco==='tm',Y=u?-12:-20,h=Math.sqrt(25-3.24);
-      s+=P(`M-1.8 ${by(-1.8).toFixed(2)}V${(u?Y-h:Y+h).toFixed(2)}M1.8 ${by(1.8).toFixed(2)}V${(u?Y-h:Y+h).toFixed(2)}`,1.3)+P(`M-5 ${Y}A5 5 0 0 ${u?1:0} 5 ${Y}`,1.4);}
-    /* IEC 沒有閃爍接點的專用符號：閃爍是標在線圈上，接點畫一般 a、b 接點 */
-  }else if(base==='coil'){s+=leads(17)+`<rect x="-17" y="-10" width="34" height="20" rx="2" stroke-width="1.6" class="lsf"/>`;}
-  /* IEC 60617 的時間電驛線圈：通電延時（slow-operating）＝旁邊加一格打 ×；斷電延時（slow-releasing）＝旁邊加一格塗黑；閃爍＝線圈裡畫方波 */
-  else if(base==='oncoil'||base==='offcoil'){s+=L(-30,0,-20,0)+L(20,0,30,0)+`<rect x="-8" y="-10" width="28" height="20" rx="1.5" stroke-width="1.6" class="lsf"/><rect x="-20" y="-10" width="12" height="20" stroke-width="1.6" class="${base==='offcoil'?'lsk':'lsf'}"/>`+(base==='oncoil'?L(-20,-10,-8,10,1.3)+L(-8,-10,-20,10,1.3):'');/* 鏡像：記號格在左邊（Chang 2026-12-20） */}
-  else if(base==='frcoil'){s+=leads(17)+`<rect x="-17" y="-10" width="34" height="20" rx="2" stroke-width="1.6" class="lsf"/>`+P('M-11 4H-6V-4H-1V4H4V-4H9V4H11',1.3);}
-  else if(base==='heat'){s+=leads(15)+`<rect x="-15" y="-7" width="30" height="14" rx="1" stroke-width="1.5" class="lsf"/>`+P('M-12 0l3 -4l4 8l4 -8l4 8l4 -8l3 4',1.2);}
-  else if(base==='lamp'){s+=leads(11)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf"/>`+L(-7.5,-7.5,7.5,7.5,1.3)+L(7.5,-7.5,-7.5,7.5,1.3);}
-  else if(base==='bz'){s+=L(-30,0,-9,0)+L(1,0,30,0)+P('M-9 -10V10A10 10 0 0 0 -9 -10Z',1.6,'','var(--panel)');}
-  return `<g stroke="currentColor" stroke-linecap="round" fill="none">${s}</g>`;
+    const A=base==='a',bx0=0,by0=12,tx=A?-7:8,ty=A?-12:-15;/* 可動片：下面那端固定，往上斜（a 往左、b 往右越過擋片） */
+    const bx=y=>bx0+(tx-bx0)*(by0-y)/(by0-ty);/* 可動片在高度 y 的 x */
+    s+=L(0,-30,0,-12)+L(0,12,0,30)+L(bx0,by0,tx,ty,1.8);
+    if(!A)s+=L(0,-12,7,-12,1.6);/* b 接點上面的擋片 */
+    if(deco==='pb'){s+=P(`M-19 0H${f(bx(0))}`,1.2,'2.4 2')+P('M-15 -5H-19V5H-15',1.5);}
+    else if(deco==='th'){s+=P(`M-15 0H${f(bx(0))}`,1.2,'2.4 2')+P('M-20 -8V-3.5H-15V3.5H-20V8',1.5);}
+    else if(deco==='tm'||deco==='to'){const r=6,h=1.4,on=deco==='tm',cx=on?-15:-21,ax=on?cx-Math.sqrt(r*r-h*h):cx+Math.sqrt(r*r-h*h);
+      s+=P(`M${f(ax)} ${-h}H${f(bx(-h))}M${f(ax)} ${h}H${f(bx(h))}`,1.2)+P(on?`M${cx} ${-r}A${r} ${r} 0 0 0 ${cx} ${r}`:`M${cx} ${-r}A${r} ${r} 0 0 1 ${cx} ${r}`,1.5);}
+  }else if(base==='coil'||base==='oncoil'||base==='offcoil'){
+    s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`;
+    if(base!=='coil')s+=`<rect x="-14" y="-7" width="7" height="14" stroke-width="1.4" class="${base==='offcoil'?'lsk':'lsf'}"/>`+(base==='oncoil'?L(-14,-7,-7,7,1.1)+L(-7,-7,-14,7,1.1):'');}
+  else if(base==='frcoil'){s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`+P('M-10 3H-6V-3H-2V3H2V-3H6V3H10',1.2);}
+  else if(base==='heat'){s+=L(0,-30,0,-14)+L(0,14,0,30)+`<rect x="-6" y="-14" width="12" height="28" stroke-width="1.5" class="lsf"/>`+P('M0 -14V-6H3V6H0V14',1.2);}
+  else if(base==='lamp'){s+=L(0,-30,0,-10)+L(0,10,0,30)+`<circle cx="0" cy="0" r="10" stroke-width="1.6" class="lsf"/>`+L(-7.07,-7.07,7.07,7.07,1.3)+L(7.07,-7.07,-7.07,7.07,1.3);}
+  else if(base==='bz'){const y1=f(-6+Math.sqrt(81-16));/* 腳在 x=±4 碰到圓弧的高度 */
+    s+=P('M-9 -6H9A9 9 0 0 1 -9 -6Z',1.6,'','var(--panel)')+P(`M0 -30V-13H-14V14H-4V${y1}`,1.6)+P(`M4 ${y1}V14H0V30`,1.6);}
+  return `<g stroke="currentColor" stroke-linecap="round" fill="none"><g transform="rotate(-90)">${s}</g></g>`;
 }
 /* 日規（學校白板的畫法）：
    電驛／MC 接點＝兩片平行板（a），b 再加一條斜線；按鈕、限時、閃爍、積熱的接點＝兩個小圓＋可動片，旁邊加記號
@@ -72,7 +79,7 @@ const LJIN=k=>/coil$|^(lamp|bz)$/.test(k);
 function LSYM(kind,tag,std){
   const inside=std==='jis'&&LJIN(kind);
   const t=tag&&!inside?`<text x="0" y="26" text-anchor="middle" class="lst">${tag}</text>`:'';
-  return `<svg class="lsym" viewBox="-36 -30 72 62" aria-hidden="true">${std==='jis'?LSYMJ(kind,inside?tag:''):LSYMG(kind,std)}${t}</svg>`;
+  return `<svg class="lsym" viewBox="-36 -30 72 62" aria-hidden="true">${std==='jis'?LSYMJ(kind,inside?tag:''):`<g transform="scale(1,-1)">${LSYMG(kind,std)}</g>`/* 歐規橫放時上下鏡像：操作記號在上面，不會壓到下面的名稱（IEC 允許鏡像） */}${t}</svg>`;
 }
 
 /* 底座腳位圖：照模擬器裡器具端子的實際位置畫，線圈、共點、a、b 用不同顏色 */

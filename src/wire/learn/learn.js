@@ -179,10 +179,10 @@ function lrnBuildCheck(){const p=lrnCur().page;if(rt.mode!=='edit')setMode('edit
 
 /* ---- 畫小窗 ---- */
 /* 歐規先隱藏（Chang 2026-12-20：先只教日規，歐規留著之後再拿出來改）；改成 true 就會出現歐規那一排和電路圖的切換按鈕 */
-const LRN_IEC=false;
+const LRN_IEC=true;/* 歐規已照 IEC 60617 修正，打開（Chang 2026-12-20） */
 function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)return '';
   const sd=LRN_IEC?['iec','jis']:['jis'],nm={iec:'歐規',jis:'日規'};
-  if(one)return `<div class="lsyms">${list.map(([k,t,d])=>`<figure>${LSYM(k,t,d||sd[0])}</figure>`).join('')}</div>`;
+  if(one)return `<div class="lsyms">${list.map(([k,t,d])=>`<figure>${LSYM(k,t,d||'jis')/* 練習題、單一符號維持日規（說明文字是照日規寫的） */}</figure>`).join('')}</div>`;
   /* 有寫名稱（第三格）的頁面：符號下面寫名稱，日規線圈圓圈裡還是寫器具名稱 */
   const cap=list.some(x=>x[2])?`<div class="lsrow lscap">${LRN_IEC?'<span class="lstd"></span>':''}${list.map(x=>`<figure>${lrnEsc(x[2]||'')}</figure>`).join('')}</div>`:'';
   return `<div class="lsyms two">${sd.map(d=>`<div class="lsrow${d==='jis'?' lsj':''}">${LRN_IEC?`<span class="lstd">${nm[d]}</span>`:''}${list.map(([k,t,c])=>`<figure>${LSYM(k,c&&!(d==='jis'&&LJIN(k))?'':t,d)}</figure>`).join('')}</div>${cap}`).join('')}</div>`;}
@@ -195,7 +195,7 @@ function lrnSimBox(p){if(!LRN.sm||LRN.sm.key!==lrnSimKey()){if(LRN.sm&&LRN.sm.iv
   const S=LRN.sm.S,ns=S.E.filter(e=>e.n).map(e=>e.n),pbs=[...new Map(ns.filter(n=>ldsDeco(n.k)==='pb').map(n=>[n.t,n])).values()].sort((a,b)=>a.t.localeCompare(b.t,'zh',{numeric:true})),th=ns.some(n=>ldsDeco(n.k)==='th');
   return `<div class="lsim"><div class="lsimc">${pbs.map(n=>`<button class="btn lsb ${ldsBase(n.k)==='b'?'r':'g'}" data-pb="${lrnEsc(n.t)}">${lrnEsc(n.t)}<small>${ldsBase(n.k)==='b'?'b':'a'}</small></button>`).join('')}${th?`<button class="btn lsb o" data-trip="1">${S.trip?'TH-RY 復歸':'TH-RY 過載'}</button>`:''}<button class="btn" data-l="simr">重來</button></div>
 <p class="ln">按住按鈕＝按下去；放開＝手放開。圖上：<i style="color:#2f9e44;font-style:normal;font-weight:700">綠色接點</i>＝接通，<i style="color:#e03131;font-style:normal;font-weight:700">紅色</i>＝線圈通電／燈亮。</p>
-<div class="ldwrap lsimd" title="點一下放大"></div><div class="lsimt"></div><div class="lsiml"></div></div>`;}
+${LRN_IEC?`<div class="ldstd" role="group" aria-label="符號"><button class="btn${LD.std==='iec'?' pri':''}" data-std="iec">歐規</button><button class="btn${LD.std==='jis'?' pri':''}" data-std="jis">日規</button></div>`:''}<div class="ldwrap lsimd" title="點一下放大"></div><div class="lsimt"></div><div class="lsiml"></div></div>`;}
 function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelector('#lrnBody .lsim');if(!b)return;const S=sm.S;
   /* 圖只畫一次，之後只換 class：接點用 CSS 動起來、有電的線變紅（F1 那邊）、回線變藍 */const D=b.querySelector('.lsimd');if(!D.firstChild){LD.hl=null;LD.hlN=null;D.innerHTML=LDIA(sm.spec);}
   const T=ldsReach(S,0),B=ldsReach(S,1),any=Object.values(S.on).some(Boolean),ne=S.E.filter(e=>e.n);
