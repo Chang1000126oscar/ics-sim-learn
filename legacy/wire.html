@@ -366,7 +366,6 @@ const XP=(function(){
   window.addEventListener('message',e=>{const m=e.data;if(!m)return;
     if(m.type==='caps')hasDl=!!m.dl;
     if(m.type==='dlr'&&wait[m.id]){wait[m.id](m);delete wait[m.id];}});
-  let capsOk=false;window.addEventListener('message',e=>{if(e.data&&e.data.type==='caps')capsOk=true;});
   const ask=()=>{try{parent!==window&&parent.postMessage({type:'capsq'},'*');}catch(e){}};ask();[500,1500,3000,6000,10000].forEach(t=>setTimeout(()=>{if(!hasDl)ask();},t));
   function anchor(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
   function save(name,blob){
@@ -1127,7 +1126,7 @@ function OPR0(el,mode){if(STRUCT.has(el.type))return [];if(el.type==='auxs')retu
 function nfbDraw(el,s,w,poles,kind){const cx=w/2;const y=s.tripped?128:s.on?104:152;
   return R(1,1,w-2,248,6)+L(`M1 40H${w-1}M1 210H${w-1}`,'bm')+TX(cx,62,esc(el.props.tag),'tg',' font-size="11"')+TX(cx,76,(kind||'NFB')+' '+poles,'nt')+R(cx-13,98,26,80,4,'bl')+R(cx-11,y,22,24,2,s.on&&!s.tripped?'onf':'bl')+TX(cx,y+15.5,s.tripped?'TRIP':s.on?'ON':'OFF',s.tripped?'nt redt':s.on?'nt ont':'nt',' font-size="7.5"')
   +tlabels(el);}
-const PKW={aux:'輔助接點 正面',auxs:'輔助接點 側掛',sk8:'底座 socket 8p',sk8p:'底座 socket 8p P2CF-08 軌道式 大',sk11:'底座 socket 11p',tmr:'計時器 timer H3 on delay',tmrf:'計時器 timer H3-TF off delay 斷電延時',tmrs:'計時器 timer off delay 斷電延時 訊號 長時間',tmr11:'計時器 timer',fr:'閃爍 H3-FK flicker',ydt:'計時器 星三角 timer',fr:'計時器 閃爍',twin:'計時器 閃爍',cnt:'計數 counter',ry8:'繼電器 relay',ry11:'繼電器 relay',ry14:'繼電器 relay',kp:'繼電器 relay 栓鎖',ratchet:'繼電器 relay',ssr:'繼電器 relay',mc:'接觸器 電磁 mc',ms:'接觸器 電磁 過載',thr:'過載 熱動 ol',eocr:'過載 ol',e3:'過載 ol',nfb1:'斷路器 開關 無熔絲',nfb2:'斷路器 開關 無熔絲',nfb3:'斷路器 開關 無熔絲',nfb4:'斷路器 開關 無熔絲',pb:'按鈕 pb',pb2:'按鈕 pb',pbs:'按鈕 pb',pend:'按鈕 pb',pl:'指示燈 燈',tower:'指示燈 燈',mtr:'馬達 motor',mtr6:'馬達 motor 星三角',mtr1:'馬達 motor',mtr2:'馬達 motor',dcm:'馬達 motor',tb:'端子 端子台',tbd:'端子 端子台 組合式 軌道 TS35 DK 接地 PE 中性 N',ems2:'緊急停止 兩腳 2P 1b EMS emergency stop',tbu:'歐規端子台 歐式 UK 箱型 端子 軌道 TS35 Phoenix 管型 ferrule',tbsu:'歐規 固定座 擋塊 擋板 E/UK UK end stop clamp',tbs:'固定座 擋塊 擋板 端子台 end stop clamp TS35',tbr:'端子 端子台 軌道 TS15',pe:'端子 接地'};
+const PKW={aux:'輔助接點 正面',auxs:'輔助接點 側掛',sk8:'底座 socket 8p',sk8p:'底座 socket 8p P2CF-08 軌道式 大',sk11:'底座 socket 11p',tmr:'計時器 timer H3 on delay',tmrf:'計時器 timer H3-TF off delay 斷電延時',tmrs:'計時器 timer off delay 斷電延時 訊號 長時間',tmr11:'計時器 timer',fr:'閃爍 H3-FK flicker 計時器',ydt:'計時器 星三角 timer',twin:'計時器 閃爍',cnt:'計數 counter',ry8:'繼電器 relay',ry11:'繼電器 relay',ry14:'繼電器 relay',kp:'繼電器 relay 栓鎖',ratchet:'繼電器 relay',ssr:'繼電器 relay',mc:'接觸器 電磁 mc',ms:'接觸器 電磁 過載',thr:'過載 熱動 ol',eocr:'過載 ol',e3:'過載 ol',nfb1:'斷路器 開關 無熔絲',nfb2:'斷路器 開關 無熔絲',nfb3:'斷路器 開關 無熔絲',nfb4:'斷路器 開關 無熔絲',pb:'按鈕 pb',pb2:'按鈕 pb',pbs:'按鈕 pb',pend:'按鈕 pb',pl:'指示燈 燈',tower:'指示燈 燈',mtr:'馬達 motor',mtr6:'馬達 motor 星三角',mtr1:'馬達 motor',mtr2:'馬達 motor',dcm:'馬達 motor',tb:'端子 端子台',tbd:'端子 端子台 組合式 軌道 TS35 DK 接地 PE 中性 N',ems2:'緊急停止 兩腳 2P 1b EMS emergency stop',tbu:'歐規端子台 歐式 UK 箱型 端子 軌道 TS35 Phoenix 管型 ferrule',tbsu:'歐規 固定座 擋塊 擋板 E/UK UK end stop clamp',tbs:'固定座 擋塊 擋板 端子台 end stop clamp TS35',tbr:'端子 端子台 軌道 TS15',pe:'端子 接地'};
 /* 英文／別名搜尋關鍵字（給不打中文的人，也收常見俗稱） */
 Object.assign(PKW,{board:'mounting plate panel 安裝板',opanel:'operation panel door 面板 門板',rail:'DIN rail TS35 aluminum 導軌',srail:'DIN rail steel 導軌',duct:'wiring duct trunking 配線槽',
  src3:'3 phase power supply three phase source',src4:'3 phase 4 wire power supply neutral',src1:'single phase power supply',xf:'control transformer 變壓器',pt:'potential transformer voltage transformer VT',sps:'power supply SMPS DC 24V',
@@ -1177,7 +1176,6 @@ function boardDraw(el,kind){const {w,h}=baseSize(el),op=kind==='op',gid='bdg'+el
   if(op)(el.props.holes||[]).forEach(q=>{const hr=(q.d||22)*1.4;g+=`<circle cx="${q.x}" cy="${q.y}" r="${hr+2.5}" fill="#d9dcde" stroke="#b5babe" stroke-width="1"/><circle cx="${q.x}" cy="${q.y}" r="${hr}" fill="#111417"/><path d="M${q.x-hr*.7} ${q.y-hr*.6}A${hr} ${hr} 0 0 1 ${q.x+hr*.7} ${q.y-hr*.6}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>`;});
   if(op&&holeMode===el.id)g+=`<rect x="6" y="46" width="${w-12}" height="${h-52}" rx="5" fill="none" stroke="var(--on)" stroke-width="2" stroke-dasharray="8 5"/>`;
   return g;}
-/* 螺絲只鎖在完整的孔：第一個和最後一個完整的孔（被切到的缺口不算） */
 /* 螺絲只鎖在完整的孔：第一個和最後一個完整的孔（被切到的缺口不算） */
 const railSl=el=>railT(el).mm<20?{L:10,H:4,P:20,o:4}:{L:15,H:5.8,P:25,o:6};
 function railScrewX(w,el){const q=railSl(el),F=[];for(let x=q.o;x+q.L<=w;x+=q.P)F.push(x);return F.length>1?[F[0],F[F.length-1]]:F;}
@@ -1287,6 +1285,8 @@ function railXing(P,x1,x2,y1,y2){const inR=q=>q.x>x1&&q.x<x2&&q.y>y1&&q.y<y2;let
       else if(b.y<a.y){if(a.y>=y2&&b.y<y2)st='B';if(a.y>y1&&b.y<=y1){if(st==='B')return true;st=null;}}}
     else if(Math.abs(a.y-b.y)<.5){if(!(a.y>y1&&a.y<y2))continue;if(b.x<=x1||b.x>=x2)st=null;else if(a.x<=x1||a.x>=x2)st='E';}}
   return false;}
+/* 一條路線會不會跨過任何軌道（跟 railCross 同一套判斷） */
+function pathRailX(P){if(!P||P.length<2)return false;return M.els.some(r=>{if(!isRail(r))return false;const z=sizeOf(r);return railV(r)?railXing(P.map(q=>({x:q.y,y:q.x})),r.y,r.y+z.h,r.x,r.x+z.w):railXing(P,r.x,r.x+z.w,r.y,r.y+z.h);});}
 function railCross(){const out=new Set(),rails=M.els.filter(isRail);if(!rails.length)return out;
   for(const w of M.wires){const P=wirePts(w);if(!P||P.length<2)continue;
     if(rails.some(r=>{const z=sizeOf(r);return railV(r)?railXing(P.map(q=>({x:q.y,y:q.x})),r.y,r.y+z.h,r.x,r.x+z.w):railXing(P,r.x,r.x+z.w,r.y,r.y+z.h);}))out.add(w.id);}
@@ -2203,14 +2203,14 @@ function wireBefore(x,w){return M.wires.indexOf(x)<M.wires.indexOf(w);}
 function lowWirePaths(w){const out=[];['a','b'].forEach(e=>{const E=byId[w[e][0]];if(!E)return;const T=termsOf(E).find(t=>t.id===w[e][1]);if(!T||!T.over)return;
   M.wires.forEach(x=>{if(x===w||LOWW.has(x.id)||!wireBefore(x,w))return;const f=x.a[0]===E.id&&x.a[1]===T.over?'a':x.b[0]===E.id&&x.b[1]===T.over?'b':null;if(!f)return;
     LOWW.add(x.id);let P;try{P=wirePts(x);}finally{LOWW.delete(x.id);}if(P&&P.length>2)out.push({e,P:f==='a'?P:P.slice().reverse()});});});return out;}
-function routeAround(w,a,b,noHi){
+function routeAround(w,a,b,noHi,HO){
   /* 95→97、96→98：上排壓接端子一結束就往外側轉，沿著本體外面下來，從下面繞回進下排 */
   if(!noHi&&w.a[0]===w.b[0]){const E=byId[w.a[0]],ha=termHi(E,w.a[1]),hb=termHi(E,w.b[1]);if(E&&(ha||hb)&&!(ha&&hb)&&Math.round(a.dy||0)===Math.round(b.dy||0)&&a.dy&&!a.dx&&Math.abs(a.x-b.x)<12){
     const U=ha?a:b,D=ha?b:a,eu=ha?'a':'b',ed=ha?'b':'a',sg=Math.sign(U.dy),k=scOf(E),his=termsOf(E).filter(t=>t.over).map(t=>termPos(E,t.id)).filter(Boolean),xs=his.map(q=>q.x);
     const isLeft=U.x<=Math.min(...xs)+1,sx=isLeft?Math.min(...xs)-18*k-10:Math.max(...xs)+16*k+10,yU=U.y+sg*(lugLen(w,eu)+2),yD=D.y+sg*(lugLen(w,ed)+8);
     /* 同一行上下（95→97、96→98）：上層那顆直直往下，從下層螺絲正上方壓過去，到下層端子底下再 U 型繞回來插進去（Chang 2026-12-19） */
     if(Math.abs(U.x-D.x)<3){const P=[{x:U.x,y:U.y},{x:D.x,y:yD},{x:D.x,y:D.y}];return ha?P:P.reverse();}
-    const P=[{x:U.x,y:U.y},{x:U.x,y:yU},{x:sx,y:yU},{x:sx,y:yD},{x:D.x,y:yD},{x:D.x,y:D.y}];return ha?P:P.reverse();}}if(!noHi&&(termHi(byId[w.a[0]],w.a[1])||termHi(byId[w.b[0]],w.b[1]))){const R1=routeAround(w,a,b,2),R2=routeAround(w,a,b,1);if(!R1||!R2)return R1||R2;if(w.a[0]===w.b[0]&&Math.round(a.dx||0)===Math.round(b.dx||0)&&Math.round(a.dy||0)===Math.round(b.dy||0)&&Math.abs((b.x-a.x)*(a.dy||0)-(b.y-a.y)*(a.dx||0))<14)return R1;const cost=P=>{let c=0;for(let i=0;i<P.length-1;i++)c+=Math.abs(P[i+1].x-P[i].x)+Math.abs(P[i+1].y-P[i].y);return c+40*(P.length-2);};return cost(R1)<=cost(R2)?R1:R2;}
+    const P=[{x:U.x,y:U.y},{x:U.x,y:yU},{x:sx,y:yU},{x:sx,y:yD},{x:D.x,y:yD},{x:D.x,y:D.y}];return ha?P:P.reverse();}}if(!noHi&&(termHi(byId[w.a[0]],w.a[1])||termHi(byId[w.b[0]],w.b[1]))){const R1=routeAround(w,a,b,2,HO),R2=routeAround(w,a,b,1,HO);if(!R1||!R2)return R1||R2;if(w.a[0]===w.b[0]&&Math.round(a.dx||0)===Math.round(b.dx||0)&&Math.round(a.dy||0)===Math.round(b.dy||0)&&Math.abs((b.x-a.x)*(a.dy||0)-(b.y-a.y)*(a.dx||0))<14)return R1;const cost=P=>{let c=0;for(let i=0;i<P.length-1;i++)c+=Math.abs(P[i+1].x-P[i].x)+Math.abs(P[i+1].y-P[i].y);return c+40*(P.length-2);};return cost(R1)<=cost(R2)?R1:R2;}
   const HI=(E,t)=>noHi===2&&termHi(E,t);const MG=12,BEND=40;/* MG＝繞開器具的最小空隙；轉彎點用 LANE_MG */const Ea=byId[w.a[0]],Eb=byId[w.b[0]];if(!Ea||!Eb)return null;
   const stubL=(E,t,e)=>{const R=bodyRects(E).find(r=>t.x>=r[0]-4&&t.x<=r[2]+4&&t.y>=r[1]-4&&t.y<=r[3]+4);const dx=t.dx||0,dy=t.dy||0;let d=0;if(R)d=dx>0?R[2]-t.x:dx<0?t.x-R[0]:dy>0?R[3]-t.y:dy<0?t.y-R[1]:0;return Math.max(lugLen(w,e),Math.min(d+LANE_MG,(d+nextBody(E,t))/2));};
   let la=Math.max(HI(Ea,w.a[1])?lugLen(w,'a'):stubL(Ea,a,'a'),hiLen(w,'a'));const lb=Math.max(HI(Eb,w.b[1])?lugLen(w,'b'):stubL(Eb,b,'b'),hiLen(w,'b')),SB={x:b.x+(b.dx||0)*lb,y:b.y+(b.dy||0)*lb};let lbb=lb;{const adx=Math.round(a.dx||0),ady=Math.round(a.dy||0);if(!(HI(Ea,w.a[1])||HI(Eb,w.b[1]))&&adx===Math.round(b.dx||0)&&ady===Math.round(b.dy||0)&&(adx||ady)){const perp=Math.abs((b.x-a.x)*ady-(b.y-a.y)*adx);if(perp<14){const ab=(b.x-a.x)*adx+(b.y-a.y)*ady;
@@ -2223,8 +2223,10 @@ function routeAround(w,a,b,noHi){
   const LWP=lowWirePaths(w);LWP.forEach(({e,P})=>{const t=e==='a'?a:b,dx=Math.round(t.dx||0),dy=Math.round(t.dy||0);if(!(dx||dy))return;const A=P[0],B=P[1];
     if(Math.sign(Math.round(B.x-A.x))!==dx||Math.sign(Math.round(B.y-A.y))!==dy)return;const need=(B.x-t.x)*dx+(B.y-t.y)*dy+14;if(e==='a')la=Math.max(la,need);else lbb=Math.max(lbb,need);});
   let SA={x:a.x+(a.dx||0)*la,y:a.y+(a.dy||0)*la};if(lbb!==lb){SB.x=b.x+(b.dx||0)*lbb;SB.y=b.y+(b.dy||0)*lbb;}
-  const bx1=Math.min(SA.x,SB.x)-260,bx2=Math.max(SA.x,SB.x)+260,by1=Math.min(SA.y,SB.y)-260,by2=Math.max(SA.y,SB.y)+260;
-  const RS=[],RR=[];M.els.forEach(E=>{if(STRUCT.has(E.type)||E.type==='duct')return;bodyRects(E).forEach(r=>{if(r[2]<bx1||r[0]>bx2||r[3]<by1||r[1]>by2)return;RR.push(r);RS.push([r[0]-MG,r[1]-MG,r[2]+MG,r[3]+MG]);});});
+  let bx1=Math.min(SA.x,SB.x)-260,bx2=Math.max(SA.x,SB.x)+260,by1=Math.min(SA.y,SB.y)-260,by2=Math.max(SA.y,SB.y)+260;
+  /* 兩頭在軌道的兩側（例如底座下排接到上面的保險絲）：一定要從軌道的端頭繞過去，搜尋範圍放大到軌道兩端外面 */M.els.forEach(r=>{if(!isRail(r))return;const z=sizeOf(r),x1=r.x,y1=r.y,x2=r.x+z.w,y2=r.y+z.h;if(railV(r)){if(Math.max(SA.x,SB.x)>x2&&Math.min(SA.x,SB.x)<x1&&y2>by1&&y1<by2){by1=Math.min(by1,y1-60);by2=Math.max(by2,y2+60);}}else if(Math.max(SA.y,SB.y)>y2&&Math.min(SA.y,SB.y)<y1&&x2>bx1&&x1<bx2){bx1=Math.min(bx1,x1-60);bx2=Math.max(bx2,x2+60);}});
+  /* HO（後備用）：線頭器具裝在別的器具上（輔助接點裝在 MC 前面）時，底下那顆主體不算障礙，跟 bodyCross 不算主體一致 */const HX=new Set(HO?[Ea.props&&Ea.props.host,Eb.props&&Eb.props.host].filter(v=>v!=null):[]);
+  const RS=[],RR=[];M.els.forEach(E=>{if(STRUCT.has(E.type)||E.type==='duct'||HX.has(E.id))return;bodyRects(E).forEach(r=>{if(r[2]<bx1||r[0]>bx2||r[3]<by1||r[1]>by2)return;RR.push(r);RS.push([r[0]-MG,r[1]-MG,r[2]+MG,r[3]+MG]);});});
   /* 別條線的壓接端子也是障礙：線不能從別人的端子上壓過去 */
   const LZ=[];M.wires.forEach(x=>{if(x===w||!wireBefore(x,w))return;['a','b'].forEach(e=>{const q=x[e];if((q[0]===w.a[0]&&q[1]===w.a[1])||(q[0]===w.b[0]&&q[1]===w.b[1]))return;const E=byId[q[0]];if(!E||termLowAux(E,q[1]))return;if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===q[1])||{}).over===w[f][1]))return;const t=termPos(E,q[1]);if(!t||!(t.dx||t.dy))return;if(t.x<bx1||t.x>bx2||t.y<by1||t.y>by2)return;const L=lugLen(x,e)+3,h=7,ex=t.x+(t.dx||0)*L,ey=t.y+(t.dy||0)*L;LZ.push([Math.min(t.x,ex)-((t.dy||0)?h:0),Math.min(t.y,ey)-((t.dx||0)?h:0),Math.max(t.x,ex)+((t.dy||0)?h:0),Math.max(t.y,ey)+((t.dx||0)?h:0)]);});});
   auxZones(w).forEach(z=>LZ.push(z.r));
@@ -2232,10 +2234,12 @@ function routeAround(w,a,b,noHi){
   /* 只管器具旁邊那一段（貼著器具邊緣繞的）；離開器具以後各走各的 */
   LWP.forEach(({e,P})=>{const X=elBox(byId[w[e][0]]),R=60,h=7,c0=X[0]-R,c1=X[1]-R,c2=X[2]+R,c3=X[3]+R;for(let i=1;i<P.length-2;i++){const A=P[i],B=P[i+1],r=[Math.max(c0,Math.min(A.x,B.x)-h),Math.max(c1,Math.min(A.y,B.y)-h),Math.min(c2,Math.max(A.x,B.x)+h),Math.min(c3,Math.max(A.y,B.y)+h)];if(r[0]<r[2]&&r[1]<r[3])LZ.push(r);}});
   const ES=earlierSegs(w);
-  const key=[noHi||0,a.x,a.y,b.x,b.y,SA.x,SA.y,SB.x,SB.y].map(v=>Math.round(v)).join(',')+'|'+RS.concat(LZ).map(r=>r.map(Math.round).join(',')).join(';')+'|'+ES.map(([C,D])=>[C.x,C.y,D.x,D.y].map(Math.round).join(',')).join(';')+'|'+TZA.map(r=>r.map(Math.round).join(',')).join(';');const ck=w.id+':'+(noHi||0),c=ROUTE_C.get(ck);if(c&&c.k===key)return c.P&&c.P.map(q=>({...q}));
+  const key=[noHi||0,a.x,a.y,b.x,b.y,SA.x,SA.y,SB.x,SB.y].map(v=>Math.round(v)).join(',')+'|'+RS.concat(LZ).map(r=>r.map(Math.round).join(',')).join(';')+'|'+ES.map(([C,D])=>[C.x,C.y,D.x,D.y].map(Math.round).join(',')).join(';')+'|'+TZA.map(r=>r.map(Math.round).join(',')).join(';')+'|'+M.els.filter(isRail).map(r=>{const z=sizeOf(r);return [r.x,r.y,z.w,z.h].map(Math.round).join(',');}).join(';');const ck=w.id+':'+(noHi||0)+(HO?'h':''),c=ROUTE_C.get(ck);if(c&&c.k===key)return c.P&&c.P.map(q=>({...q}));
   const inside=(q)=>RR.some(r=>q.x>r[0]&&q.x<r[2]&&q.y>r[1]&&q.y<r[3]);
-  const segFree=(A,B)=>{const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);return !RR.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])&&!LZ.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1]);};
-  const AXC=[],HS=[];M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if((w.a[0]===E.id&&w.a[1]===t.id)||(w.b[0]===E.id&&w.b[1]===t.id))return;if(['a','b'].some(f=>w[f][0]===E.id&&(termsOf(E).find(x=>x.id===w[f][1])||{}).over===t.id))return;const q=termPos(E,t.id);if(!q||q.x<bx1||q.x>bx2||q.y<by1||q.y>by2)return;(termLowAux(E,t.id)?AXC:HS).push(q);});});
+  /* 軌道：線不能從軌道一邊穿到另一邊（railCross 會擋送電）；橫的軌道不能有直線段經過、直的軌道不能有橫線段經過。起點／終點本來就在軌道上的那條不管（跟以前一樣） */let RLB=[];
+  const segFree=(A,B)=>{const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);return !RR.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])&&!LZ.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])&&!RLB.some(b=>b.v?(ly===hy&&ly>b.y1&&ly<b.y2&&lx<b.x2&&hx>b.x1):(lx===hx&&lx>b.x1&&lx<b.x2&&ly<b.y2&&hy>b.y1));};
+  const AXC=[],HS=[];M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{/* 被蓋住的螺絲（MC 的 T 端子插了 TH-RY）、插腳不是會擋線的螺絲 */if(t.pin||coveredT(E,t.id))return;if((w.a[0]===E.id&&w.a[1]===t.id)||(w.b[0]===E.id&&w.b[1]===t.id))return;if(['a','b'].some(f=>w[f][0]===E.id&&(termsOf(E).find(x=>x.id===w[f][1])||{}).over===t.id))return;const q=termPos(E,t.id);if(!q||q.x<bx1||q.x>bx2||q.y<by1||q.y>by2)return;(termLowAux(E,t.id)?AXC:HS).push(q);});});
+  /* 不能在螺絲頭上轉彎（bodyCross 會判紅）：轉角離螺絲 11 以內就不轉；被蓋住的、墊高下層那顆不算，跟檢查一致 */const CTS=[];M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if(termLowAux(E,t.id)||t.pin||coveredT(E,t.id))return;const q=termPos(E,t.id);if(q&&q.x>=bx1-12&&q.x<=bx2+12&&q.y>=by1-12&&q.y<=by2+12)CTS.push(q);});});const CBC=new Map(),cornerBad=(x,y)=>{const k=x+','+y;let v=CBC.get(k);if(v===undefined){v=CTS.some(q=>Math.abs(q.x-x)<11&&Math.abs(q.y-y)<11);CBC.set(k,v);}return v;};
   const hsF=(A,B)=>!HS.some(q=>q.x>Math.min(A.x,B.x)-8&&q.x<Math.max(A.x,B.x)+8&&q.y>Math.min(A.y,B.y)-8&&q.y<Math.max(A.y,B.y)+8);
   const soft=(A,B)=>{let c=0;AXC.forEach(q=>{const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);if(q.x>lx-12&&q.x<hx+12&&q.y>ly-12&&q.y<hy+12)c+=80;});const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);RS.forEach(r=>{if(lx===hx){if(lx>r[0]+.5&&lx<r[2]-.5)c+=Math.max(0,Math.min(hy,r[3])-Math.max(ly,r[1]));}else if(ly>r[1]+.5&&ly<r[3]-.5)c+=Math.max(0,Math.min(hx,r[2])-Math.max(lx,r[0]));});TZA.forEach(r=>{if(lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])c+=70;});return c*3+segOverlap(A,B,ES)*4;};
   let preA=[],postB=[],dA={x:Math.round(a.dx||0),y:Math.round(a.dy||0)},dB={x:-Math.round(b.dx||0),y:-Math.round(b.dy||0)};
@@ -2243,19 +2247,25 @@ function routeAround(w,a,b,noHi){
   const lzF=(A,B)=>!LZ.some(r=>Math.min(A.x,B.x)<r[2]&&Math.max(A.x,B.x)>r[0]&&Math.min(A.y,B.y)<r[3]&&Math.max(A.y,B.y)>r[1]);
   if(HI(Ea,w.a[1])&&inside(SA)){const e=esc(SA,SB,dA);if(e&&!lzF(SA,e.p))return null;if(e){preA=[{...SA}];SA=e.p;dA=e.d;}}
   if(HI(Eb,w.b[1])&&inside(SB)){const e=esc(SB,SA,{x:-dB.x,y:-dB.y});if(e&&!lzF(SB,e.p))return null;if(e){postB=[{...SB}];SB.x=e.p.x;SB.y=e.p.y;dB={x:9,y:9};}}
+  RLB=M.els.filter(isRail).map(r=>{const z=sizeOf(r);return {v:railV(r),x1:r.x,y1:r.y,x2:r.x+z.w,y2:r.y+z.h};}).filter(b=>![SA,SB].some(q=>q.x>b.x1&&q.x<b.x2&&q.y>b.y1&&q.y<b.y2));
   let P=null;
   if(!inside(SA)&&!inside(SB)&&segFree(a,SA)||true){
     const sn=(v,A,B)=>Math.abs(v-A)<8?A:Math.abs(v-B)<8?B:v;const xs=[...new Set([SA.x,SB.x,SA.x-14,SA.x+14,SB.x-14,SB.x+14,...RS.flatMap(r=>[r[0],r[2]]),...LZ.flatMap(r=>[r[0]-6,r[2]+6]),...AXC.concat(HS).flatMap(q=>[q.x-16,q.x+16]),...ES.filter(([C,D])=>Math.abs(C.x-D.x)<.5).flatMap(([C])=>[C.x-LANE_GAP,C.x+LANE_GAP])].map(v=>Math.round(sn(v,SA.x,SB.x)*2)/2))].filter(v=>v>=bx1&&v<=bx2).sort((p,q)=>p-q),ys=[...new Set([SA.y,SB.y,SA.y-14,SA.y+14,SB.y-14,SB.y+14,...RS.flatMap(r=>[r[1],r[3]]),...LZ.flatMap(r=>[r[1]-6,r[3]+6]),...AXC.concat(HS).flatMap(q=>[q.y-16,q.y+16,q.y+36]),...ES.filter(([C,D])=>Math.abs(C.y-D.y)<.5).flatMap(([C])=>[C.y-LANE_GAP,C.y+LANE_GAP])].map(v=>Math.round(sn(v,SA.y,SB.y)*2)/2))].filter(v=>v>=by1&&v<=by2).sort((p,q)=>p-q);
     const ix=v=>xs.indexOf(Math.round(v*2)/2),iy=v=>ys.indexOf(Math.round(v*2)/2),si=[ix(SA.x),iy(SA.y)],ti=[ix(SB.x),iy(SB.y)];
     if(si[0]>=0&&si[1]>=0&&ti[0]>=0&&ti[1]>=0&&!inside(SA)&&!inside(SB)){
       const D=[[1,0],[-1,0],[0,1],[0,-1]],d0=D.findIndex(d=>d[0]===dA.x&&d[1]===dA.y),dEnd=D.findIndex(d=>d[0]===dB.x&&d[1]===dB.y);
-      const W=xs.length,best=new Map(),open=[[0,0,si[0],si[1],d0,null]];const H=(i,j)=>Math.abs(xs[i]-SB.x)+Math.abs(ys[j]-SB.y);let found=null,it=0;
-      while(open.length&&it++<40000){let mi=0;for(let q=1;q<open.length;q++)if(open[q][0]<open[mi][0])mi=q;const cur=open.splice(mi,1)[0];const [f,g,i,j,d,par]=cur;
+      /* 待走清單用二元堆積（以前每一步都線性找最小再 splice，線一多要跑幾十秒）；同分時先放進去的先走，所以走出來的路線跟以前完全一樣 */
+      const W=xs.length,best=new Map(),open=[];let oseq=0;const oLess=(p,q)=>p[0]<q[0]||(p[0]===q[0]&&p[6]<q[6]);
+      const oPush=e=>{e[6]=oseq++;open.push(e);let k=open.length-1;while(k>0){const u=(k-1)>>1;if(!oLess(open[k],open[u]))break;const t=open[k];open[k]=open[u];open[u]=t;k=u;}};
+      const oPop=()=>{const top=open[0],lst=open.pop();if(open.length){open[0]=lst;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<open.length&&oLess(open[l],open[m]))m=l;if(r<open.length&&oLess(open[r],open[m]))m=r;if(m===k)break;const t=open[k];open[k]=open[m];open[m]=t;k=m;}}return top;};
+      oPush([0,0,si[0],si[1],d0,null]);
+      /* 每一段格線的代價（能不能走、靠近螺絲／舊線加多少分）只跟那一段有關：同一段從不同方向走過來不用重算 */const EC=new Map(),eCost=(i,j,nd,A,B)=>{const k=(j*W+i)*4+nd;let v=EC.get(k);if(v===undefined){v=(!segFree(A,B)||!hsF(A,B))?-1:soft(A,B);EC.set(k,v);}return v;};const H=(i,j)=>Math.abs(xs[i]-SB.x)+Math.abs(ys[j]-SB.y);let found=null,it=0;
+      /* 上限從 40000 提高：以前線性找最小，放寬會卡住；改成堆積後很快，大盤面（學校盤面）才找得到繞開器具的路 */while(open.length&&it++<1000000){const cur=oPop();const [f,g,i,j,d,par]=cur;
         const kk=(j*W+i)*4+d;if(best.has(kk)&&best.get(kk)<=g)continue;best.set(kk,g);
         if(found&&f>=found[1])break;if(i===ti[0]&&j===ti[1]&&!(dEnd>=0&&d>=0&&D[d][0]===-D[dEnd][0]&&D[d][1]===-D[dEnd][1])){const gg=g+(dEnd>=0&&d!==dEnd?BEND:0);if(!found||gg<found[1])found=[0,gg,i,j,d,par];continue;}
-        for(let nd=0;nd<4;nd++){const ni=i+D[nd][0],nj=j+D[nd][1];if(ni<0||nj<0||ni>=W||nj>=ys.length)continue;if(d>=0&&D[nd][0]===-D[d][0]&&D[nd][1]===-D[d][1])continue;
-          const A={x:xs[i],y:ys[j]},B={x:xs[ni],y:ys[nj]};if(!segFree(A,B)||!hsF(A,B))continue;let ng=g+Math.abs(A.x-B.x)+Math.abs(A.y-B.y)+soft(A,B)+(d>=0&&nd!==d?BEND:0)+(D[nd][0]*dA.x+D[nd][1]*dA.y===0?.05*Math.abs((A.x-SA.x)*dA.x+(A.y-SA.y)*dA.y):0);
-          open.push([ng+H(ni,nj),ng,ni,nj,nd,cur]);}}
+        for(let nd=0;nd<4;nd++){const ni=i+D[nd][0],nj=j+D[nd][1];if(ni<0||nj<0||ni>=W||nj>=ys.length)continue;if(d>=0&&D[nd][0]===-D[d][0]&&D[nd][1]===-D[d][1])continue;if(d>=0&&nd!==d&&cornerBad(xs[i],ys[j]))continue;
+          const A={x:xs[i],y:ys[j]},B={x:xs[ni],y:ys[nj]};const ev=eCost(i,j,nd,A,B);if(ev<0)continue;let ng=g+Math.abs(A.x-B.x)+Math.abs(A.y-B.y)+ev+(d>=0&&nd!==d?BEND:0)+(D[nd][0]*dA.x+D[nd][1]*dA.y===0?.05*Math.abs((A.x-SA.x)*dA.x+(A.y-SA.y)*dA.y):0);
+          oPush([ng+H(ni,nj),ng,ni,nj,nd,cur]);}}
       if(found){const pts=[];for(let n=found;n;n=n[5])pts.push({x:xs[n[2]],y:ys[n[3]]});pts.reverse();const Q=[{x:a.x,y:a.y},...preA,...pts,...postB,{x:b.x,y:b.y}];for(let i=1;i<Q.length;i++){if(Math.abs(Q[i].x-Q[i-1].x)<2.5){if(i===Q.length-1)Q[i-1].x=Q[i].x;else Q[i].x=Q[i-1].x;}if(Math.abs(Q[i].y-Q[i-1].y)<2.5){if(i===Q.length-1)Q[i-1].y=Q[i].y;else Q[i].y=Q[i-1].y;}}P=simplify(Q);}}}
   ROUTE_C.set(ck,{k:key,P});return P&&P.map(q=>({...q}));}
 function bodyCross(w,P0,early){const P=P0||wirePts(w);if(!P||P.length<2)return 0;let n=0;const ea=w.a[0],eb=w.b[0],ha=byId[ea]&&byId[ea].props.host,hb=byId[eb]&&byId[eb].props.host;
@@ -2266,7 +2276,7 @@ function bodyCross(w,P0,early){const P=P0||wirePts(w);if(!P||P.length<2)return 0
       if(lx<=hx&&ly<=hy){n++;break hit;}}}});
   n+=auxHit(w,P);
   /* 不能在螺絲頭上轉彎（線壓過去可以，但轉角落在螺絲上是假的） */
-  if(P.length>2){const C=P.slice(1,-1);M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if(termLowAux(E,t.id))return;const q=termPos(E,t.id);if(!q)return;if(C.some(c=>Math.abs(c.x-q.x)<11&&Math.abs(c.y-q.y)<11))n++;});});}
+  if(P.length>2){const C=P.slice(1,-1);M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if(termLowAux(E,t.id)||t.pin||coveredT(E,t.id))return;const q=termPos(E,t.id);if(!q)return;if(C.some(c=>Math.abs(c.x-q.x)<11&&Math.abs(c.y-q.y)<11))n++;});});}
   /* 壓過別條線的壓接端子也算（墊高端子往下壓過它正下方那顆除外） */
   M.wires.forEach(x=>{if(x===w||(early&&!wireBefore(x,w)))return;['a','b'].forEach(e=>{const q=x[e];if((q[0]===w.a[0]&&q[1]===w.a[1])||(q[0]===w.b[0]&&q[1]===w.b[1]))return;const E=byId[q[0]];if(!E)return;
     if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===w[f][1])||{}).over===q[1]))return;if(termLowAux(E,q[1]))return;/* 輔助接點疊在 MC 前面：它的線經過底下那顆 MC 的端子（A2 之類）是從前面過去，不算壓到（Chang 2026-12-20） */if(E.id===ha||E.id===hb)return;if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===q[1])||{}).over===w[f][1]))return;const t=termPos(E,q[1]);if(!t||!(t.dx||t.dy))return;const L=lugLen(x,e),h=4,ex=t.x+(t.dx||0)*L,ey=t.y+(t.dy||0)*L;
@@ -2689,7 +2699,7 @@ function wirePtsRaw(w){const a=termPos(byId[w.a[0]],w.a[1]),b=termPos(byId[w.b[0
     let ES=null;const ovl=P=>{if(!ES)ES=earlierSegs(w);return pathOverlap(P,ES)>8;};
     const dirP=P=>{if(!P||P.length<2)return false;const sg=(A,B)=>({x:Math.sign(Math.round(B.x-A.x)),y:Math.sign(Math.round(B.y-A.y))}),f=sg(P[0],P[1]),l=sg(P[P.length-2],P[P.length-1]);
       return f.x===Math.sign(Math.round(a.dx||0))&&f.y===Math.sign(Math.round(a.dy||0))&&l.x===-Math.sign(Math.round(b.dx||0))&&l.y===-Math.sign(Math.round(b.dy||0));};
-    let TZ=null;const good=P=>{if(!TZ)TZ=termZones(w,4);return !bodyCross(w,P,1)&&!pathUgly(w,P,a,b)&&!zoneHit(P,TZ);};
+    let TZ=null;const good=P=>{if(!TZ)TZ=termZones(w,4);return !bodyCross(w,P,1)&&!pathUgly(w,P,a,b)&&!zoneHit(P,TZ)&&!pathRailX(P);};
     /* 候選：照規則那條 → 不往外排（貼器具邊緣那格）→ 舊的走法；不壓器具最優先，其次不疊在舊線上 */
     const strip=t=>{const q={...t};delete q.st;delete q.mid;delete q.xm;delete q.ym2;return q;};
     const C=[dirOK?P0:null];if(LN){const P1=autoPts(Object.assign(strip(a),LN.base.a),Object.assign(strip(b),LN.base.b),0);C.push(dirP(P1)?P1:null);const P2=autoPts(strip(a),strip(b),0);C.push(dirP(P2)?P2:null);}
@@ -2697,9 +2707,12 @@ function wirePtsRaw(w){const a=termPos(byId[w.a[0]],w.a[1]),b=termPos(byId[w.b[0
     const R=routeAround(w,a,b);if(R&&good(R)&&!ovl(R))return R;
     /* 都有問題：挑問題最小的（壓器具＞壓到螺絲位置＞難看＞疊在舊線上），一樣就挑短的 */
     const L=P=>{let n=0;for(let i=0;i<P.length-1;i++)n+=Math.abs(P[i+1].x-P[i].x)+Math.abs(P[i+1].y-P[i].y);return n;};
-    const score=P=>{if(!TZ)TZ=termZones(w,4);if(!ES)ES=earlierSegs(w);return bodyCross(w,P,1)*1e6+(zoneHit(P,TZ)?1e4:0)+(pathUgly(w,P,a,b)?2e3:0)+pathOverlap(P,ES)*5+L(P)+P.length*10;};
+    const score=P=>{if(!TZ)TZ=termZones(w,4);if(!ES)ES=earlierSegs(w);return bodyCross(w,P,1)*1e6+(pathRailX(P)?5e5:0)+(zoneHit(P,TZ)?1e4:0)+(pathUgly(w,P,a,b)?2e3:0)+pathOverlap(P,ES)*5+L(P)+P.length*10;};
     const all=C.filter(Boolean);if(R)all.push(R);for(const o of [30,-30,60,-60,100,-100,160,-160]){const P=autoPts(Object.assign({},a),Object.assign({},b),o);if(dirP(P)&&P.length<=P0.length+2)all.push(P);}
-    let best=P0,bs=Infinity;all.forEach(P=>{const v=score(P);if(v<bs){bs=v;best=P;}});return best;}
+    let best=P0,bs=Infinity;all.forEach(P=>{const v=score(P);if(v<bs){bs=v;best=P;}});
+    /* 最好的還是壓到器具或跨軌道（不能送電）：再試一次「裝在別的器具上的，底下主體不算障礙」的繞法；原本就合格的線不會走到這裡，路線不變 */
+    if(bodyCross(w,best,1)||pathRailX(best)){const R2=routeAround(w,a,b,0,1);if(R2){const v=score(R2);if(v<bs){bs=v;best=R2;}}}
+    return best;}
   const P=[{x:a.x,y:a.y},...w.pts.map(q=>({x:q.x,y:q.y})),{x:b.x,y:b.y}];const n=P.length;const al=(p,q)=>Math.abs(p.x-q.x)<.5||Math.abs(p.y-q.y)<.5;if(!al(a,P[1])){if(a.dy!==0)P[1].x=a.x;else P[1].y=a.y;}if(!al(b,P[n-2])){if(b.dy!==0)P[n-2].x=b.x;else P[n-2].y=b.y;}return simplify(ortho(P,a.dy!==0));}
 function simplify(P){let Q=[P[0]];for(let i=1;i<P.length;i++){const q=P[i],l=Q[Q.length-1];if(Math.abs(q.x-l.x)<.5&&Math.abs(q.y-l.y)<.5&&i<P.length-1)continue;Q.push(q);}
   let ch=true;while(ch){ch=false;for(let i=1;i<Q.length-1;i++){const a=Q[i-1],b=Q[i],c=Q[i+1];/* 往下再對折往上（95→97 跳線）不是直線：折回去的點要留著 */if((b.x-a.x)*(c.x-b.x)+(b.y-a.y)*(c.y-b.y)<-.25)continue;if((Math.abs(a.x-b.x)<.5&&Math.abs(b.x-c.x)<.5)||(Math.abs(a.y-b.y)<.5&&Math.abs(b.y-c.y)<.5)){Q.splice(i,1);ch=true;break;}}}
@@ -2884,11 +2897,11 @@ function render0(){
       OV.sort((p,q)=>p[0]-q[0]).forEach(x=>ov+=x[1]);wh+=ov;}
   setH(gWire,wh);
   {let w2='',s2='',dX='',dS='',w4D='';const PW=new Set();const sk=Object.keys(scrMap),lifted=new Map(),WP=[];if(sk.length)for(const w of M.wires){if(!wHtml[w.id])continue;const ka=KEY(w.a[0],w.a[1]),kb=KEY(w.b[0],w.b[1]);const P=dispPts(w);if(!P)continue;
-    const E0=P[0],E1=P[P.length-1],atEnd=c=>Math.hypot(c.x-E0.x,c.y-E0.y)<3||Math.hypot(c.x-E1.x,c.y-E1.y)<3;WP.push([w,P,atEnd]);let pass=termHi(byId[w.a[0]],w.a[1])||termHi(byId[w.b[0]],w.b[1]);for(const k of sk){const c=scrMap[k].p,own=k===ka||k===kb||atEnd(c);if(own){const ok=k===ka||atEnd(c)&&Math.hypot(c.x-E0.x,c.y-E0.y)<3?kb:ka;if(scrMap[k].low&&!termsOf(scrMap[k].el).some(t=>t.over)&&String(ok).split(':')[0]===String(k).split(':')[0]&&termLow(ok)===false){pass=true;break;}continue;}for(let i=0;i<P.length-1&&!pass;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let u=L2?((c.x-a.x)*dx+(c.y-a.y)*dy)/L2:0;u=Math.max(0,Math.min(1,u));if(Math.hypot(a.x+u*dx-c.x,a.y+u*dy-c.y)<6)pass=true;}if(pass)break;}
+    const E0=P[0],E1=P[P.length-1],atEnd=c=>Math.hypot(c.x-E0.x,c.y-E0.y)<3||Math.hypot(c.x-E1.x,c.y-E1.y)<3;let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;for(const q of P){if(q.x<bx0)bx0=q.x;if(q.x>bx1)bx1=q.x;if(q.y<by0)by0=q.y;if(q.y>by1)by1=q.y;}const BB=[bx0,by0,bx1,by1];/* 線的外框：外框外面的螺絲不可能碰到這條線，不用逐段算 */WP.push([w,P,atEnd,BB]);let pass=termHi(byId[w.a[0]],w.a[1])||termHi(byId[w.b[0]],w.b[1]);for(const k of sk){const c=scrMap[k].p,own=k===ka||k===kb||atEnd(c);if(own){const ok=k===ka||atEnd(c)&&Math.hypot(c.x-E0.x,c.y-E0.y)<3?kb:ka;if(scrMap[k].low&&!termsOf(scrMap[k].el).some(t=>t.over)&&String(ok).split(':')[0]===String(k).split(':')[0]&&termLow(ok)===false){pass=true;break;}continue;}if(c.x<bx0-6||c.x>bx1+6||c.y<by0-6||c.y>by1+6)continue;for(let i=0;i<P.length-1&&!pass;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let u=L2?((c.x-a.x)*dx+(c.y-a.y)*dy)/L2:0;u=Math.max(0,Math.min(1,u));if(Math.hypot(a.x+u*dx-c.x,a.y+u*dy-c.y)<6)pass=true;}if(pass)break;}
     if(pass&&DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]))){dX+=wHtml[w.id];PW.add(w.id);sk.filter(k=>atEnd(scrMap[k].p)||k===ka||k===kb).forEach(k=>{const q=scrMap[k];if(q)dS+=`<g transform="translate(${q.el.x} ${q.el.y})"><g transform="${rotT(q.el)}"><g${devStyle(q.el)}>${q.sv}</g></g></g>`;});}
     else if(pass){w2+=wHtml[w.id];PW.add(w.id);sk.filter(k=>(atEnd(scrMap[k].p)||k===ka||k===kb)&&!lifted.has(k)).forEach(k=>{const q=scrMap[k];if(q)lifted.set(k,q.p),s2+=`<g transform="translate(${q.el.x} ${q.el.y})"><g transform="${rotT(q.el)}"><g${devStyle(q.el)}>${q.sv}</g></g></g>`;});}}
   // 被抬上來的螺絲，不能蓋住從它上面經過的其他線：這些線再畫一次在螺絲上面
-  let w3='',ci=0;if(lifted.size)for(const [lk,c] of lifted.entries()){let cw='';for(const [w,P,atEnd] of WP){if(atEnd(c)||KEY(w.a[0],w.a[1])===lk||KEY(w.b[0],w.b[1])===lk)continue;let hit=false;for(let i=0;i<P.length-1&&!hit;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let u=L2?((c.x-a.x)*dx+(c.y-a.y)*dy)/L2:0;u=Math.max(0,Math.min(1,u));if(Math.hypot(a.x+u*dx-c.x,a.y+u*dy-c.y)<11)hit=true;}if(hit)cw+=wHtml[w.id];}
+  let w3='',ci=0;if(lifted.size)for(const [lk,c] of lifted.entries()){let cw='';for(const [w,P,atEnd,BB] of WP){if(atEnd(c)||KEY(w.a[0],w.a[1])===lk||KEY(w.b[0],w.b[1])===lk)continue;if(c.x<BB[0]-11||c.x>BB[2]+11||c.y<BB[1]-11||c.y>BB[3]+11)continue;let hit=false;for(let i=0;i<P.length-1&&!hit;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let u=L2?((c.x-a.x)*dx+(c.y-a.y)*dy)/L2:0;u=Math.max(0,Math.min(1,u));if(Math.hypot(a.x+u*dx-c.x,a.y+u*dy-c.y)<11)hit=true;}if(hit)cw+=wHtml[w.id];}
     if(cw){ci++;w3+=`<clipPath id="lsc${ci}"><rect x="${c.x-11}" y="${c.y-11}" width="22" height="22"/></clipPath><g clip-path="url(#lsc${ci})">${cw}</g>`;}}
   setH(gWire2,w2);let pl='';if(PW.size){const gl=document.getElementById('gLug');if(gl)LUGH=(lugOrder().map(w=>PW.has(w.id)||(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0])))?'':lugSvg(w)).join(''));lugOrder().forEach(w=>{if(PW.has(w.id)&&!(DRG&&(DRG.has(w.a[0])||DRG.has(w.b[0]))))pl+=lugSvg(w);});}{const gl=document.getElementById('gLug');if(gl&&LUGH!=null)setH(gl,LUGH);LUGH=null;}/* 墊高端子（95/96）的線往下壓過正下方那顆（97/98）：在那顆螺絲上面再畫一次這條線 */
   /* 疊在器具上面的附件（MC 上的輔助接點）：它的線往下經過主體（MC）的端子，是從那些螺絲前面過去，線要畫在螺絲上面（Chang 2026-12-19「圖層」） */
@@ -3214,8 +3227,8 @@ function renderStat0(){
   const coils=M.els.filter(e=>['mc','ms','ry8','ry11','ry14','tmr','tmrf','tmrs','tmr11','ydt','fr','twin','kp','ratchet','ssr','cnt','ar','fls','tc'].includes(e.type));const mt=M.els.filter(e=>e.type==='mtr'||e.type==='mtr6'||e.type==='mtr1'||e.type==='mtr2');
   let chips=coils.map(e=>{const s=S(e.id);const on=/^tmr/.test(e.type)||e.type==='ydt'||e.type==='ar'||e.type==='cnt'?(s.en||s.out):s.act;const x=e.type==='tmr'&&s.out?'↑':e.type==='ydt'?(s.d?' Δ':s.y?' Y':''):e.type==='cnt'?' '+(s.cnt||0)+'/'+(+e.props.n||1):e.type==='ar'?(s.o1?' 1':s.o2?' 2':''):'';return `<span class="chip${on?' on':''}">${esc(e.props.tag)}${x}</span>`;}).join('');
   chips+=mt.map(e=>{const s=S(e.id);return `<span class="chip${s.run===1?' on':s.run===2?' hot':''}">${esc(e.props.tag)} ${s.run===1?(s.dir>0?'正':'反'):s.run===2?'欠相':'停'}</span>`;}).join('');
-  statSec.innerHTML=`<h2>狀態</h2><div class="chips">${chips||'<span class="sub">還沒有線圈或馬達。</span>'}</div>
-   <h2 style="margin-top:14px">動作說明</h2><div class="story">${rt.story.slice(-8).reverse().map(g=>`<div class="sg"><div class="sh"><time>${g.t}s</time>${esc(g.h)}</div><ol>${g.items.map(i=>`<li class="${i.w?'w':''}">${esc(i.s)}</li>`).join('')||'<li class="sub">沒有引起其他動作</li>'}</ol></div>`).join('')||'<p class="sub">送電後，每次操作（按按鈕、切開關、手壓）會在這裡寫出接下來發生的連鎖動作和原因。打開右上角「逐步執行」可以一步一步看。</p>'}</div>`;
+  setH(statSec,`<h2>狀態</h2><div class="chips">${chips||'<span class="sub">還沒有線圈或馬達。</span>'}</div>
+   <h2 style="margin-top:14px">動作說明</h2><div class="story">${rt.story.slice(-8).reverse().map(g=>`<div class="sg"><div class="sh"><time>${g.t}s</time>${esc(g.h)}</div><ol>${g.items.map(i=>`<li class="${i.w?'w':''}">${esc(i.s)}</li>`).join('')||'<li class="sub">沒有引起其他動作</li>'}</ol></div>`).join('')||'<p class="sub">送電後，每次操作（按按鈕、切開關、手壓）會在這裡寫出接下來發生的連鎖動作和原因。打開右上角「逐步執行」可以一步一步看。</p>'}</div>`);
 }
 function renderHud(){if(RCACHE)return renderHud0();RCACHE={t:new Map(),s:new Map()};try{return renderHud0();}finally{RCACHE=null;}}
 function renderHud0(){const m=[];
@@ -3225,7 +3238,7 @@ function renderHud0(){const m=[];
   if(rt.mode==='run'){if(rt.shorts)m.push(`<span class="bad">短路 ${rt.shorts} 次</span>`);if(rt.killed)m.push('<span class="bad">電源短路停電</span>');if(rt.chatter)m.push('<span class="bad">電路振盪</span>');}
   if(rt.mode==='edit'){const nbc=bodyCrossCount();if(nbc)m.push(`<span class="bad">${nbc} 條線從器具或別條線的端子上面壓過去（紅色），要繞開才能送電</span>`);const nb2=bendBadCount();if(nb2)m.push(`<span class="bad">${nb2} 條線在壓接端子還沒結束就轉彎（紅色），線要拉直到端子後面才能彎</span>`);const ne=exitBadCount();if(ne)m.push(`<span class="bad">${ne} 條線出線方向不對（紅色：往隔壁螺絲或器具內側拉），只能往外面空的那邊走</span>`);const nw=lugWarnCount();if(nw)m.push(`<span class="bad" style="border-color:#d08a12;color:#b0730c">${nw} 條線的端子孔比螺絲大（橘色），鎖得上但不合規格</span>`);const nl=lugBadCount();if(nl)m.push(`<span class="bad">${nl} 條線的端子跟螺絲不合，或同一顆螺絲歐規日規混壓（紅色），不能送電</span>`);}
   if(rt.mode==='edit'&&rt.xrail)m.push(`<span class="bad">${rt.xrail} 條線跨過軌道（紅色），不能送電</span>`);
-  hud.innerHTML=m.join('');}
+  setH(hud,m.join(''));}
 function refreshPanels(){renderInsp();renderMeter();renderStat();renderHud();if(scrOpen)scrRender();}
 
 /* ---------- history & storage ---------- */
@@ -3337,7 +3350,7 @@ function operate(el,down,sub){const s=S(el.id),t=el.type;
     else if(t==='pbs'||t==='pend'){if(sub)s.pk=sub;}
     else if(t==='pull'){s.pressed=!s.pressed;}
     else if(t==='door'||t==='px2'||t==='reed'||t==='flow'||t==='pir'||t==='cds'||t==='tsw24')s.tog=!s.tog;
-    else if(t==='iso'||t==='ks'){s.on=!s.on;if(rt.mode==='run')log(`${el.props.tag} ${s.on?'ON':'OFF'}`);}
+    else if(t==='iso'){s.on=!s.on;if(rt.mode==='run')log(`${el.props.tag} ${s.on?'ON':'OFF'}`);}/* 閘刀開關走下面自己的分支（記錄「投入／拉開」），以前被這行先接走了 */
     else if(t==='dt'){const p=s.pos||0;if(p===0){s.pos=s.last===1?2:1;}else{s.last=p;s.pos=0;}}
     else if(t==='pb2'){if(sub==='on')s.pOn=true;else if(sub==='off')s.pOff=true;}
     else if(t==='key'||t==='px3')s.tog=!s.tog;
@@ -3662,8 +3675,12 @@ document.getElementById('ioLoad').onclick=()=>{const m=document.getElementById('
 
 /* loop */
 let last=performance.now(),frameN=0;
+/* 送電時每一格都整張重畫很吃 CPU（大盤面一次 15～25 ms）：器具狀態沒變就不重畫；蜂鳴器、電鈴響的時候外觀會跟著時間動，照樣每格畫 */
+let RUNSIG='';
+function runSig(){let anim=false;for(const e of M.els){if((e.type==='bz'||e.type==='bell')&&S(e.id).on){anim=true;break;}}
+  return (anim?performance.now():'')+'|'+rt.killed+'|'+rt.shorts+'|'+(rt.wburn?rt.wburn.size:0)+'|'+(rt.whot?rt.whot.size:0)+'|'+wireView+'|'+JSON.stringify(rt.d);}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;frameN++;
-  if(rt.mode==='run'){if(!rt.paused)solve(dt);dirty=true;if(frameN%6===0){renderStat();renderHud();const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}}
+  if(rt.mode==='run'){if(!rt.paused)solve(dt);{const sg=runSig();if(sg!==RUNSIG){RUNSIG=sg;dirty=true;}}if(frameN%6===0){renderStat();renderHud();const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}}
   else if(rt.meter&&dirty){const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}
   if(statDirty&&rt.mode!=='run'){renderStat();statDirty=false;}
   if(dirty){render();dirty=false;ovDirty=false;}else if(ovDirty){renderOver();ovDirty=false;}
@@ -3903,7 +3920,7 @@ function ldSize(n){
   return {w:1,pre:ldLoad(n)?0:1,post:0,term:ldLoad(n)};
 }
 /* 每個符號照畫的順序編號（LD.nodes），動畫時 LD.hl(第幾個) 回傳 'cur'（正在接）或 'done'（接好了）來上色 */
-function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i):'';return `<g class="ldn${c?' ld'+c:''}">${ldSym0(n,x,y)}</g>`;}
+function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i,n):'';return `<g class="ldn${c?' ld'+c:''}">${ldSym0(n,x,y)}</g>`;}
 function ldSym0(n,x,y){/* 中心 (x,y)，直的 */
   const {RH}=LD;
   if(ldLoad(n)&&LD.std==='iec'){return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,'iec')}</g>`+(/coil$/.test(n.k)?`<text x="${x+16}" y="${y+4}" class="ldt">${n.t||''}</text>`:`<text x="${x+15}" y="${y+4}" class="ldt">${n.t||''}</text>`)+(n.p?`<text x="${x+15}" y="${y+16}" class="ldp">${n.p}</text>`:'');}
@@ -3944,6 +3961,57 @@ function LDIA(spec){LD.nodes=[];
   const L=lines.map(([a,b,c,d])=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}"/>`).join('');
   return `<svg class="ldia" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-width:${W.toFixed(0)}px" role="img" aria-label="${spec.title||'電路圖'}"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round">${bus}${L}${svg}</g></svg>`;
 }
+/* ---------- 配線教學：電路圖動作模擬（第 2 章，Chang 2026-12-20：加入動作、更詳細） ----------
+   直接用電路圖（LDIA 的 rungs/via）算：哪些接點通、哪些線圈通電，圖上即時上色，旁邊記下每一步為什麼。
+   接點：pb 按鈕（按著才動作）、th 積熱（過載才動作）、tm 通電延時（通電滿 sec 秒才動作）、to 斷電延時（通電馬上動作，斷電後 sec 秒才復歸）、
+         fr 閃爍（通電後 a 先通，每 sec 秒換一次）、其他 a/b＝跟著同名線圈（瞬時）。
+   時間：spec.sim={T1:3,FR:6}（秒），沒寫的計時器 3 秒、FR 1 秒。 */
+function ldsGraph(spec){let nid=2;const E=[],nn=()=>nid++,W=(a,b)=>{if(a!==b)E.push({w:1,a,b});};
+  function seq(s,a,end){for(let i=0;i<s.length;i++){const it=s[i];
+      if(it.par){const z=ldSize(it);
+        if(z.term){const rest=s.slice(i+1),J=rest.length?nn():end;it.par.forEach(b=>{const o=seq(b,a,J);W(o,J);});if(!rest.length)return end;return post(rest,J,end);}
+        const out=nn();it.par.forEach(b=>W(seq(b,a,out),out));a=out;continue;}
+      const m=nn();E.push({n:it,a,b:m});if(ldLoad(it))return post(s.slice(i+1),m,end);a=m;}
+    return a;}
+  function post(rest,a,end){rest.forEach(it=>{const m=nn();E.push({n:it,a,b:m});a=m;});W(a,end);return end;}
+  const vn={};(spec.via||[]).forEach(v=>{const x=nn();v.r.forEach(r=>vn[r]=x);E.push({n:v.c,a:x,b:1});});
+  spec.rungs.forEach((r,i)=>{const end=vn[i]!=null?vn[i]:1;W(seq(r,0,end),end);});
+  return E;}
+const ldsBase=k=>(k||'').split('-').pop(),ldsDeco=k=>(k||'').includes('-')?k.split('-')[0]:'';
+function ldsNew(spec){return {spec,E:ldsGraph(spec),why:{},t:0,pr:new Set(),trip:false,on:{},ton:{},toff:{},ever:{},log:[],last:null};}
+function ldsSec(S,t,fr){const v=(S.spec.sim||{})[t];return v!=null?v:fr?1:3;}
+function ldsAct(S,n){const t=n.t,d=ldsDeco(n.k);
+  if(d==='pb')return S.pr.has(t);
+  if(d==='th')return S.trip;
+  if(d==='tm')return !!S.on[t]&&S.ton[t]>=ldsSec(S,t)-1e-9;
+  if(d==='to')return !!S.on[t]||(S.ever[t]&&S.toff[t]<ldsSec(S,t)-1e-9);
+  if(d==='fr')return !!S.on[t]&&Math.floor(S.ton[t]/ldsSec(S,t,1)+1e-9)%2===0;
+  return !!S.on[t];}
+function ldsClosed(S,n){if(ldLoad(n))return false;const a=ldsAct(S,n);return ldsBase(n.k)==='b'?!a:a;}
+/* 從 F1（節點 0）、F2（節點 1）各自走得到哪些點（不能穿過負載）；par 記怎麼走過來的 */
+function ldsReach(S,from){const seen=new Map([[from,null]]),q=[from];while(q.length){const x=q.shift();S.E.forEach(e=>{if(e.n&&ldLoad(e.n))return;if(!(e.w||ldsClosed(S,e.n)))return;
+    [[e.a,e.b],[e.b,e.a]].forEach(([p,r])=>{if(p===x&&!seen.has(r)){seen.set(r,{from:x,e});q.push(r);}});});}return seen;}
+function ldsPath(R,x){const L=[];let c=R.get(x);while(c){if(c.e.n)L.unshift(c.e.n);c=R.get(c.from);}return L;}
+function ldsSolve(S){let ch=true,k=0,res={};while(ch&&k++<12){ch=false;const T=ldsReach(S,0),B=ldsReach(S,1);res={};
+    S.E.forEach(e=>{if(!e.n||!ldLoad(e.n))return;const on=(T.has(e.a)&&B.has(e.b))||(T.has(e.b)&&B.has(e.a));res[e.n.t]=res[e.n.t]||(on?{p:ldsPath(T,T.has(e.a)?e.a:e.b).concat(ldsPath(B,B.has(e.b)?e.b:e.a).reverse())}:null);});
+    Object.keys(res).forEach(t=>{const v=!!res[t];if(!!S.on[t]!==v){S.on[t]=v;ch=true;if(v){S.ton[t]=0;S.ever[t]=1;(S.why=S.why||{})[t]=res[t];}else S.toff[t]=0;}});}
+  return res;}
+const ldsNm=n=>{const d=ldsDeco(n.k),b=ldsBase(n.k);return `${n.t} ${d==='tm'?'通電延時 ':d==='to'?'斷電延時 ':d==='fr'?'閃爍 ':''}${b}${n.p?'（'+n.p+'）':''}`;};
+/* 推進時間＋記下變化 */
+function ldsStep(S,dt,cause){const before=ldsSnap(S);if(dt){S.t+=dt;Object.keys(S.on).forEach(t=>{if(S.on[t])S.ton[t]=(S.ton[t]||0)+dt;else S.toff[t]=(S.toff[t]||0)+dt;});}
+  ldsSolve(S);const after=ldsSnap(S),ev=[];
+  Object.keys(after.l).forEach(t=>{if(before.l[t]!==after.l[t]){const n=S.E.find(e=>e.n&&e.n.t===t&&ldLoad(e.n)).n,lamp=n.k==='lamp',bz=n.k==='bz';
+    ev.push(after.l[t]?`${t} ${lamp?'亮':bz?'響':'線圈通電'}${S.why[t]&&S.why[t].p.length?`：經過 ${S.why[t].p.map(ldsNm).join(' → ')}`:''}`:`${t} ${lamp?'滅':bz?'停':'線圈斷電（復歸）'}`);}});
+  const cc=[];S.E.forEach(e=>{if(!e.n||ldLoad(e.n))return;const k=S.E.indexOf(e);if(before.c[k]!==after.c[k]&&!/^pb|^th/.test(e.n.k))cc.push(`${ldsNm(e.n)} ${after.c[k]?'接通':'打開'}`);});
+  const uniq=[...new Set(cc)];
+  if(cause||ev.length||uniq.length)S.log.unshift({t:S.t,h:cause||'',items:ev.concat(uniq)});S.log=S.log.slice(0,12);}
+function ldsSnap(S){const l={},c={};S.E.forEach((e,k)=>{if(!e.n)return;if(ldLoad(e.n))l[e.n.t]=!!S.on[e.n.t];else c[k]=ldsClosed(S,e.n);});return {l,c};}
+/* 圖上上色：負載通電 on、接點接通 cl */
+function ldsHl(S){return (i,n)=>{if(!n)return '';if(ldLoad(n))return S.on[n.t]?'on':'';return ldsClosed(S,n)?'cl':'';};}
+function ldsTimers(S){const out=[];const seen=new Set();S.E.forEach(e=>{const n=e.n;if(!n)return;const d=ldsDeco(n.k);if(!/tm|to|fr/.test(d)||seen.has(n.t+d))return;seen.add(n.t+d);const s=ldsSec(S,n.t,d==='fr');
+    if(d==='tm'&&S.on[n.t])out.push(`${n.t} 通電延時 ${Math.min(S.ton[n.t],s).toFixed(1)} / ${s} 秒`);
+    if(d==='to'&&!S.on[n.t]&&S.ever[n.t]&&S.toff[n.t]<s)out.push(`${n.t} 斷電延時 ${S.toff[n.t].toFixed(1)} / ${s} 秒`);
+    if(d==='fr'&&S.on[n.t])out.push(`${n.t} 每 ${s} 秒換一次`);});return out;}
 /* ---------- 配線教學：學校盤面與六個電路的配線（第 3 章動畫用） ----------
    盤面＝Chang 給的學校盤面（docs/盤面/學校盤面.txt）：門上的按鈕、燈、蜂鳴器都已經接到 TB3，電源已經接到 TB1。
    互鎖＝Chang 自己配的（docs/盤面/互鎖_Chang配線.txt）；其他五個照 Chang 的配線步驟由 Claude 配（docs/配線教學.txt）：
@@ -4120,7 +4188,7 @@ const LDC={
    [lc('a','X','8-6'),lpar([lc('fr-b','FR','8-5'),lpar([lc('coil','MC1')],[lc('lamp','PL3')])],[lc('fr-a','FR','8-6'),lpar([lc('coil','MC2')],[lc('lamp','PL4')])])],
    [lc('b','X','8-5'),lc('lamp','PL1')]],
    via:[{r:[0],c:LTHA},{r:[1,2],c:LTHB}]},
- traffic:{title:'交通號誌燈號控制',rungs:[
+ traffic:{sim:{FR:6},title:'交通號誌燈號控制',rungs:[
    [lc('pb-b','PB1'),lpar([lc('a','X','1-3')],[lc('pb-a','PB2')]),lpar([lc('frcoil','FR')],[lc('coil','X')])],
    [lc('a','X','8-6'),lpar(
      [lc('fr-b','FR','8-5'),lpar([lc('oncoil','T1')],[lc('coil','MC1')],[lc('tm-b','T1','8-5'),lc('lamp','PL1')],[lc('tm-a','T1','8-6'),lc('lamp','PL2')])],
@@ -4146,22 +4214,38 @@ function lrnBoardB(list){return build((T,W)=>{const s=T('src1','AC220',0,0),f1=T
     else{const e=T(t,g,x,y,p);const z=sizeOf(e);x+=z.w+40;rowH=Math.max(rowH,z.h);}
     if(x>760){x=0;y+=rowH+60;rowH=0;}});});}
 
+/* 第 3 章自己接：用 3-3 動畫同一個學校盤面（Chang 2026-12-20）。門上的按鈕、燈已經接到 TB3，電源接到 TB1；
+   再先接好 R → TB1 → F3（圖上的 F1）、F2 → TB1 → T 兩條，學生從保險絲下面開始接。
+   要插底座的器具（plug:[[類型, 名稱, 要插的底座, props]]）先放在那個底座正下方、盤面外面，接完底座的線再拖上去插 */
+const LRN_SCH_NOTE=`<p class="ln">用的是 3-3 動畫同一個學校盤面：門上的按鈕、燈已經接到門邊的端子台 TB3，盤內要接 TB3 的內側；電源已經接到 F3（圖上的 F1）、F2，從保險絲下面開始接。</p>`;
+function lrnSchoolB(plug){const m=JSON.parse(JSON.stringify(LSCH_BASE));let nid=Math.max(...m.els.map(e=>e.id),...m.wires.map(w=>w.id))+1;
+  const tag=t=>m.els.find(e=>e.props&&e.props.tag===t),bd=m.els.find(e=>e.type==='board'),by=bd.y+bd.props.h+40;
+  (plug||[]).forEach(([type,tg,sk,pr])=>{const h=tag(sk);m.els.push({id:nid++,type,x:h.x,y:by,props:Object.assign(defaultProps(type),{tag:tg,host:null},pr||{})});});
+  const base=m.wires.length,res=lrnSchRes(m),lug=id=>{const e=m.els.find(q=>q.id===id);return (e.type==='tb'||e.type==='tbd')?{std:'jp',sh:'Y',m:'4'}:{std:'jp',sh:'Y',m:'3.5'};};
+  [[1,'TB1.3b','F3.1'],[2,'F2.1','TB1.1b']].forEach(([no,x,y])=>{const a=res(x),b=res(y);m.wires.push({id:nid++,a,b,c:'y',sz:'1.25',lug:{a:lug(a[0]),b:lug(b[0])},no:String(no)});});
+  lrnSchRoute(m,base);return {els:m.els,wires:m.wires};}
+/* 門上器具接到 TB3 的哪一格（自己接的頁面列出來，盤內要接 TB3 內側同一號） */
+function lrnDoorMap(tags){const T=M.els.find(e=>e.type==='tbd'&&e.props.tag==='TB3');if(!T||!tags||!tags.length)return '';
+  const rows=tags.map(tg=>{const e=M.els.find(x=>x.props&&x.props.tag===tg);if(!e)return '';const L=[];M.wires.forEach(w=>{const o=w.a[0]===e.id&&w.b[0]===T.id?[w.a[1],w.b[1]]:w.b[0]===e.id&&w.a[0]===T.id?[w.b[1],w.a[1]]:null;if(o)L.push(o);});
+    if(!L.length)return '';L.sort((p,q)=>parseInt(p[1])-parseInt(q[1]));return `<li><b>${lrnEsc(tg)}</b>　${L.map(([t,k])=>`${lrnEsc(t)} → TB3-${parseInt(k)}`).join('、')}</li>`;}).join('');
+  return rows?`<details class="ldoor" open><summary>門上器具接到 TB3 的哪一格</summary><ul class="lul">${rows}</ul></details>`:'';}
+
 LCOURSE.push(
  {id:'2',title:'電路組合',secs:[
   {id:'2-1',title:'2-1 電路是組合出來的',pages:[
    {title:'串聯、並聯',html:`<p>控制電路其實都是 <b>a 接點、b 接點</b>組合出來的，只要記住兩件事：</p>
 <p><b>串聯＝每個條件都要成立</b>才會通。<br><b>並聯＝其中一個成立</b>就會通。</p>
 <p>所以：<b>串 a 接點＝啟動條件</b>（要它動作才通）；<b>串 b 接點＝停止條件</b>（它一動作就斷）。</p>`},
-   {title:'寸動 → 自保持',dia:LDR.jog,html:`<p>按鈕 a 接點串線圈：按著才動，手一放就停，這叫<b>寸動</b>。</p>`},
-   {title:'自保持',dia:LDR.hold,html:`<p>在啟動按鈕旁邊<b>並聯自己的 a 接點</b>：MC1 一吸合，自己的 a 接點接通，手放開也會一直吸著。這就是<b>自保持</b>。</p>
+   {title:'寸動 → 自保持',dia:LDR.jog,sim:true,html:`<p>按鈕 a 接點串線圈：按著才動，手一放就停，這叫<b>寸動</b>。</p>`},
+   {title:'自保持',dia:LDR.hold,sim:true,html:`<p>在啟動按鈕旁邊<b>並聯自己的 a 接點</b>：MC1 一吸合，自己的 a 接點接通，手放開也會一直吸著。這就是<b>自保持</b>。</p>
 <p class="ln">口訣：線圈上面串啟動的 a 接點，再並聯一個自己的 a 接點。</p>`},
-   {title:'停止、過載',dia:LDR.ol,html:`<p>要停下來，就在最上面<b>串一個 b 接點</b>（停止按鈕）：按下去電路斷開，自保持跟著解除。</p>
+   {title:'停止、過載',dia:LDR.ol,sim:true,html:`<p>要停下來，就在最上面<b>串一個 b 接點</b>（停止按鈕）：按下去電路斷開，自保持跟著解除。</p>
 <p>TH-RY 的 <b>95-96（b 接點）</b>也串在回路上，過載跳脫時一樣會停。</p>`},
-   {title:'多處啟動、多處停止',dia:LDR.multi,html:`<p>停止按鈕<b>串聯</b>：任何一個按下去都會停。<br>啟動按鈕<b>並聯</b>：任何一個按下去都會啟動。</p>`},
-   {title:'指示燈',dia:LDR.lamp,html:`<p><b>運轉燈</b>：並在線圈旁邊，或串 MC 的 a 接點。<br><b>停止燈</b>：串 MC 的 b 接點，MC 沒動作時亮。</p>`},
-   {title:'互鎖、順序',dia:LDR.inter,html:`<p><b>互鎖</b>：在對方線圈前面串<b>自己的 b 接點</b>。MC1 動作時，MC1 的 b 打開，MC2 就啟動不了，反過來也一樣。</p>
+   {title:'多處啟動、多處停止',dia:LDR.multi,sim:true,html:`<p>停止按鈕<b>串聯</b>：任何一個按下去都會停。<br>啟動按鈕<b>並聯</b>：任何一個按下去都會啟動。</p>`},
+   {title:'指示燈',dia:LDR.lamp,sim:true,html:`<p><b>運轉燈</b>：並在線圈旁邊，或串 MC 的 a 接點。<br><b>停止燈</b>：串 MC 的 b 接點，MC 沒動作時亮。</p>`},
+   {title:'互鎖、順序',dia:LDR.inter,sim:true,html:`<p><b>互鎖</b>：在對方線圈前面串<b>自己的 b 接點</b>。MC1 動作時，MC1 的 b 打開，MC2 就啟動不了，反過來也一樣。</p>
 <p><b>順序</b>：在後面那台的回路<b>串前一台的 a 接點</b>，前一台沒動作，後一台就啟動不了。</p>`},
-   {title:'計時器當條件',dia:LDR.timer,html:`<p>計時器的接點也只是 a、b 接點，只是會<b>晚一點才動作</b>。</p>
+   {title:'計時器當條件',dia:LDR.timer,sim:true,html:`<p>計時器的接點也只是 a、b 接點，只是會<b>晚一點才動作</b>。</p>
 <p>例如：X 自保持的同時讓 T 通電，時間到 T 的 8-6 接通，MC1 才動作＝<b>延時啟動</b>。</p>`}],
    prac:{qs:[
     {type:'choice',q:'兩個 a 接點串聯，線圈什麼時候會通電？',opts:['其中一個動作就會','兩個都動作才會','兩個都不動作才會','永遠不會'],ans:1,why:'串聯＝每個條件都要成立。'},
@@ -4172,36 +4256,72 @@ LCOURSE.push(
     {type:'choice',q:'要 MC1 動作後才能啟動 MC2，MC2 的回路要串什麼？',opts:['MC1 的 a 接點','MC1 的 b 接點','MC2 的 b 接點','TH-RY 的 97-98'],ans:0,why:'串前一台的 a 接點，前一台有動作才接通。'}]}},
   {id:'2-2',title:'2-2 互鎖電路',pages:[
    {title:'互鎖電路',dia:LDC.lock,html:`<p>拆開來看：</p><ul class="lul"><li>PB1 停止（兩台共用）</li><li>MC1：PB2 啟動＋自保持＋<b>串 MC2 的 b</b>（互鎖）</li><li>MC2：PB3 啟動＋自保持＋<b>串 MC1 的 b</b>（互鎖）</li><li>PL1：MC1 b 串 MC2 b（兩台都沒動作才亮）</li><li>PL2：MC1 a；PL3：MC2 a</li><li>全部經過 O.L（TH-RY 95-96）</li></ul>`},
-   {title:'動作說明',html:`<ol class="lsteps"><li>送電，PL1 亮。</li><li>按 PB2，MC1 動作，PL2 亮、PL1 滅。</li><li>MC1 動作中按 PB3，MC2 不會動作（互鎖）。</li><li>按 PB1，MC1 復歸，PL1 亮。</li><li>按 PB3，MC2 動作，PL3 亮；這時按 PB2，MC1 不會動作。</li><li>過載時 O.L 斷開，全部停止。</li></ol>`}],
+   {title:'動作說明（自己按按看）',dia:LDC.lock,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪些接點接通（綠）、哪些線圈通電（紅），旁邊「動作過程」會寫出為什麼。</p><ol class="lsteps"><li><b>送電</b>：MC1、MC2 都沒動作，它們的 b 接點都是通的，PL1（串 MC1 b、MC2 b）亮。</li>
+<li><b>按 PB2</b>：電經過 PB1（b）→ PB2（a）→ MC2（b）→ MC1 線圈 → O.L 95-96，MC1 通電。</li>
+<li>MC1 動作後：並在 PB2 旁邊的 <b>MC1 a 接通＝自保持</b>，放開 PB2 還是吸著；另一個 MC1 a 接通，PL2 亮；MC1 b 打開，PL1 滅。</li>
+<li>MC2 那條也串了 <b>MC1 b</b>，現在是打開的＝<b>互鎖</b>：這時按 PB3，MC2 不會動作。</li>
+<li><b>按 PB1</b>：b 接點打開，整條斷電，MC1 復歸，自保持解除，PL2 滅、PL1 亮。</li>
+<li><b>按 PB3</b>：MC2 動作並自保持，PL3 亮；換成 MC2 b 打開，MC1 啟動不了。</li>
+<li><b>過載</b>：O.L 95-96 打開，兩台都停。</li></ol>`}],
    prac:{qs:[
     {type:'choice',dia:LDC.lock,q:'為什麼 MC1 動作時，按 PB3 MC2 不會動？',opts:['PB3 是 b 接點','MC2 的線圈前面串了 MC1 的 b 接點','PL1 滅了','PB1 被按住'],ans:1,why:'MC1 動作，它的 b 接點打開，MC2 的回路就斷了。'},
     {type:'choice',q:'PL1 什麼時候會亮？',opts:['MC1 動作時','MC2 動作時','MC1、MC2 都沒動作時','過載時'],ans:2,why:'PL1 串 MC1 b 和 MC2 b，兩台都沒動作才通。'}]}},
   {id:'2-3',title:'2-3 順序電路（追次控制）',pages:[
    {title:'順序電路',dia:LDC.seq,html:`<ul class="lul"><li>MC1：PB1 停止、PB2 啟動＋自保持</li><li>MC2：PB3 停止、<b>PB4 串 MC1 的 a</b>（MC1 有動作才能啟動 MC2）＋自保持</li><li><b>MC2 的 a 並在 PB1 外面</b>：MC2 動作中按 PB1 也停不了 MC1</li><li>PL1：MC1 b；PL2 並 MC1；PL3 並 MC2</li></ul>`},
-   {title:'動作說明',html:`<ol class="lsteps"><li>送電時 PL1 亮。</li><li>按 PB2，MC1 激磁，PL2 亮、PL1 滅。MC1 有動作，才能啟動 MC2。</li><li>按 PB4，MC2 激磁，PL3 亮。</li><li>停止時，要先停 MC2，才能停 MC1。</li><li>按 PB3 時，MC2 復歸，PL3 滅。</li><li>按 PB1 時，MC1 復歸，PL2 滅、PL1 亮。</li></ol>`}],
+   {title:'動作說明（自己按按看）',dia:LDC.seq,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪些接點接通（綠）、哪些線圈通電（紅），旁邊「動作過程」會寫出為什麼。</p><ol class="lsteps"><li><b>送電</b>：MC1 沒動作，MC1 b 通，PL1 亮。</li>
+<li><b>先按 PB4 試試看</b>：PB4 後面串了 MC1 a，MC1 沒動作是斷的，MC2 不會動作——一定要先啟動 MC1。</li>
+<li><b>按 PB2</b>：PB1（b）→ PB2（a）→ MC1 線圈，MC1 動作；MC1 a 自保持；PL2（並在 MC1 線圈旁）亮；MC1 b 打開，PL1 滅。</li>
+<li><b>按 PB4</b>：PB3（b）→ PB4（a）→ MC1 a（已經通了）→ MC2 線圈，MC2 動作；並在旁邊的 MC2 a 自保持；PL3 亮。</li>
+<li>MC2 另一個 a 並在 PB1、PB2 外面：這時<b>按 PB1</b>，電從 MC2 a 繞過去，<b>MC1 停不了</b>。</li>
+<li>所以要<b>先按 PB3</b>：MC2 復歸、PL3 滅，MC2 a 打開。</li>
+<li><b>再按 PB1</b>：MC1 復歸，PL2 滅、PL1 亮。</li></ol>`}],
    prac:{qs:[
     {type:'choice',dia:LDC.seq,q:'MC1 沒動作時按 PB4，MC2 為什麼不會動？',opts:['PB4 壞了','PB4 後面串了 MC1 的 a 接點','PB3 是 b 接點','PL1 亮著'],ans:1,why:'MC1 沒動作，它的 a 接點是斷開的。'},
     {type:'choice',q:'MC2 運轉中按 PB1，MC1 為什麼不會停？',opts:['MC2 的 a 接點並聯在 PB1 外面','PB1 是 a 接點','MC1 自保持','PL2 亮著'],ans:0,why:'MC2 的 a 接通，電從旁邊繞過 PB1，所以要先停 MC2。'}]}},
   {id:'2-4',title:'2-4 故障警報電路',pages:[
    {title:'故障警報電路',dia:LDC.alarm,html:`<ul class="lul"><li>MC1：PB1 停止、PB2 啟動＋自保持，經過 TH-RY 95-96</li><li>X1：經過 TH-RY 97-98，<b>過載時 X1 動作</b></li><li>X2：MC1 a 讓它動作，X2 1-3 自保持，PB3（b）讓它復歸</li><li>BZ：X1 1-3 串 X2 8-6（過載而且 X2 還在）</li><li>PL3：X2 1-4 串 X1 8-6（過載而且已經按過 PB3）</li><li>PL1：MC1 b</li></ul>`},
-   {title:'動作說明',html:`<ol class="lsteps"><li>送電時，PL1 亮。</li><li>按 PB2 時，MC1 激磁、PL2 亮、PL1 滅、X2 動作。</li><li>TH-RY 過載，X1 動作、BZ 響、PL2 滅、MC1 復歸、PL1 亮。</li><li>按 PB3，BZ 停響、X2 復歸、PL3 亮。</li><li>TH-RY 復歸，PL3 滅、PL1 亮、X1 復歸，重新恢復正常操作。</li><li>MC1 動作時，可按 PB1 停止；停止時 MC1 復歸、PL2 滅、PL1 亮。</li></ol>`}],
+   {title:'動作說明（自己按按看）',dia:LDC.alarm,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪些接點接通（綠）、哪些線圈通電（紅），旁邊「動作過程」會寫出為什麼。</p><ol class="lsteps"><li><b>送電</b>：MC1 b 通，PL1 亮。X1 那條經過 TH-RY 97-98（a），沒過載是斷的。</li>
+<li><b>按 PB2</b>：PB1（b）→ PB2（a）→ MC1 線圈 → 95-96，MC1 動作；MC1 a 自保持；PL2 亮；MC1 b 打開，PL1 滅。</li>
+<li>同時 X2 那條的 <b>MC1 a 接通</b> → PB3（b）→ X2 線圈，X2 動作；<b>X2 1-3 自保持</b>（之後 MC1 停了 X2 還在）；X2 1-4（b）打開。</li>
+<li><b>過載（TH-RY 跳脫）</b>：95-96 打開，MC1 復歸、PL2 滅、PL1 亮；97-98 接通，<b>X1 動作</b>。</li>
+<li>X1 1-3 接通，加上 X2 8-6 還通著 → <b>BZ 響</b>。</li>
+<li><b>按 PB3</b>：X2 失去自保持復歸；X2 8-6 打開，BZ 停；X2 1-4（b）接通＋X1 8-6 接通 → <b>PL3 亮</b>（表示過載還沒排除）。</li>
+<li><b>TH-RY 復歸</b>：97-98 打開，X1 復歸，PL3 滅，回到送電時的樣子，可以重新啟動。</li>
+<li>平常運轉中按 PB1：MC1 復歸、PL1 亮；X2 還自保持著，要按 PB3 才會復歸。</li></ol>`}],
    prac:{qs:[
     {type:'choice',dia:LDC.alarm,q:'按 PB3 之後，BZ 為什麼會停？',opts:['X1 復歸了','X2 復歸，X2 的 8-6 打開','TH-RY 復歸了','MC1 停了'],ans:1,why:'PB3 是 b 接點，按下去 X2 失去自保持，BZ 那條的 X2 8-6 就斷了。'},
     {type:'choice',q:'X1 什麼時候會動作？',opts:['按 PB2 時','MC1 動作時','TH-RY 過載跳脫時','按 PB3 時'],ans:2,why:'X1 經過 TH-RY 的 97-98（a 接點），跳脫時才接通。'}]}},
   {id:'2-5',title:'2-5 依序動作、依序停止',pages:[
    {title:'依序動作、依序停止',dia:LDC.order,html:`<ul class="lul"><li>PB1 停止、PB2 啟動，MC1 自保持；T1（ON DELAY）、MC1、T2（OFF DELAY）一起通電</li><li>MC2：<b>T1 8-6 時間到才接通</b>（依序動作）＋MC2 自保持</li><li>最上面串 <b>T2 8-6</b>：停止後 T2 開始計時，時間到才斷（依序停止）</li><li>PL1：MC1 b 串 MC2 b；PL2：MC1 a；PL3：MC2 a</li><li>BZ 接 TH-RY 97；回路接 96；95、98 接在一起當共點</li></ul>`},
-   {title:'動作說明',html:`<ol class="lsteps"><li>送電，PL1 亮。</li><li>按 PB2，MC1 動作、PL2 亮；T1、T2 通電。</li><li>T1 時間到，MC2 動作、PL3 亮。</li><li>按 PB1，MC1 先停；T2 開始計時。</li><li>T2 時間到，MC2 停止，PL1 亮。</li><li>過載時全部停止，BZ 響。</li></ol><p class="ln">這一頁的動作說明是 Claude 照電路寫的，等 Chang 確認。</p>`}],
+   {title:'動作說明（自己按按看）',dia:LDC.order,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪些接點接通（綠）、哪些線圈通電（紅），旁邊「動作過程」會寫出為什麼。</p><ol class="lsteps"><li><b>送電</b>：MC1 b、MC2 b 都通，PL1 亮。</li>
+<li><b>按 PB2</b>：MC1、T1、T2 一起通電；MC1 a 自保持；PL2 亮；MC1 b 打開，PL1 滅。</li>
+<li>T2 是<b>斷電延時</b>：一通電 8-6 就馬上接通。MC2 那條 T2 8-6 通了，但 <b>T1 8-6（通電延時）還沒到時間</b>，MC2 還不會動。</li>
+<li><b>T1 3 秒到</b>：T1 8-6 接通 → MC2 動作；並在旁邊的 MC2 a 自保持；PL3 亮。＝<b>依序動作</b>。</li>
+<li><b>按 PB1</b>：MC1、T1、T2 斷電，MC1 復歸、PL2 滅；T1 8-6 馬上打開，但 MC2 有自保持，還在轉。</li>
+<li>T2 斷電後開始計時，<b>3 秒到 8-6 打開</b> → MC2 復歸、PL3 滅；MC1 b、MC2 b 都通，PL1 亮。＝<b>依序停止</b>。</li>
+<li><b>過載</b>：95-96 打開，全部停；97-98 接通，BZ 響。</li></ol>`}],
    prac:{qs:[
     {type:'choice',dia:LDC.order,q:'按 PB1 之後，MC2 為什麼不會馬上停？',opts:['MC2 有自保持','T2 是斷電延時，8-6 要等時間到才打開','T1 還在計時','PB1 沒有串在 MC2 回路'],ans:1,why:'T2 斷電後才開始計時，時間到 8-6 才打開，MC2 才停。'},
     {type:'choice',q:'MC2 為什麼要等一下才動作？',opts:['T1 是通電延時，8-6 時間到才接通','T2 還沒通電','MC1 的 a 還沒接通','PB2 要按很久'],ans:0,why:'T1 通電後開始計時，時間到 8-6 才接通。'}]}},
   {id:'2-6',title:'2-6 閃爍電驛電路',pages:[
    {title:'閃爍電驛電路',dia:LDC.flick,html:`<ul class="lul"><li>PB1 停止、PB2 啟動；X 用 1-3 自保持；FR、X、PL2 一起通電</li><li>X 8-6 接通後：<b>FR 8-5 → MC1、PL3</b>；<b>FR 8-6 → MC2、PL4</b>，兩邊輪流</li><li>PL1：X 8-5（X 沒動作時亮）</li><li>BZ 接 TH-RY a 接點，過載時響</li></ul>`},
-   {title:'動作說明',html:`<ol class="lsteps"><li>送電，PL1 亮。</li><li>按 PB2，X、FR 動作，PL2 亮、PL1 滅。</li><li>MC1（PL3）和 MC2（PL4）照 FR 設定的時間輪流動作。</li><li>按 PB1，全部停止，PL1 亮。</li><li>過載時全部停止，BZ 響。</li></ol><p class="ln">這一頁的動作說明是 Claude 照電路寫的，等 Chang 確認。</p>`}],
+   {title:'動作說明（自己按按看）',dia:LDC.flick,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪些接點接通（綠）、哪些線圈通電（紅），旁邊「動作過程」會寫出為什麼。</p><ol class="lsteps"><li><b>送電</b>：X 沒動作，X 8-5（b）通，PL1 亮。</li>
+<li><b>按 PB2</b>：X、FR 通電，PL2 亮；X 1-3 自保持；X 8-5 打開，PL1 滅；<b>X 8-6 接通</b>，下面 FR 的接點才有電。</li>
+<li>FR 通電後 <b>8-6（a）先接通</b> → MC2 動作、PL4 亮；FR 8-5（b）打開，MC1 不動。</li>
+<li><b>1 秒後 FR 換邊</b>：8-6 打開、8-5 接通 → MC2 復歸、PL4 滅，MC1 動作、PL3 亮。之後照 FR 的時間一直輪流。</li>
+<li><b>按 PB1</b>：X、FR 斷電，X 8-6 打開，MC1、MC2 都停；X 8-5 接通，PL1 亮。</li>
+<li><b>過載</b>：95-96 打開，全部停；97-98 接通，BZ 響。</li></ol>`}],
    prac:{qs:[
     {type:'choice',dia:LDC.flick,q:'MC1 和 MC2 為什麼會輪流動作？',opts:['X 一直在吸放','FR 的 8-5、8-6 輪流接通','TH-RY 一直跳脫','PB2 被按住'],ans:1,why:'FR 通電後 8-5、8-6 照設定時間輪流導通。'}]}},
   {id:'2-7',title:'2-7 交通號誌燈號控制',pages:[
    {title:'交通號誌燈號控制',dia:LDC.traffic,html:`<ul class="lul"><li>PB1 停止、PB2 啟動；X 用 1-3 自保持；FR、X 一起通電</li><li>X 8-6 接通後，FR 8-5、8-6 輪流給左右兩邊供電</li><li>左邊：T1、MC1 通電；T1 8-5 → PL1（時間到前亮）、T1 8-6 → PL2（時間到後亮）</li><li>右邊：T2、MC2；T2 8-5 → PL3、T2 8-6 → PL4</li></ul>`},
-   {title:'動作說明',html:`<ol class="lsteps"><li>按 PB2，X、FR 動作。</li><li>FR 8-5 接通的時間：MC1 動作、PL1 亮；T1 時間到後 PL1 滅、PL2 亮。</li><li>FR 換到 8-6：左邊全部停，換右邊 MC2 動作、PL3 亮；T2 時間到後 PL3 滅、PL4 亮。</li><li>一直輪流，按 PB1 全部停止。</li></ol><p class="ln">這一頁的動作說明是 Claude 照電路寫的，等 Chang 確認。FR 的時間要比 T1、T2 長，PL2、PL4 才有機會亮。</p>`}],
+   {title:'動作說明（自己按按看）',dia:LDC.traffic,sim:true,html:`<p>上面的按鈕按住就是按下去。照下面的順序按一遍，看圖上哪些接點接通（綠）、哪些線圈通電（紅），旁邊「動作過程」會寫出為什麼。</p><ol class="lsteps"><li><b>按 PB2</b>：X、FR 通電；X 1-3 自保持；<b>X 8-6 接通</b>，下面 FR 的接點才有電。</li>
+<li>FR <b>8-6 先接通</b>：T2、MC2 通電；T2 還沒到時間，<b>T2 8-5（b）通 → PL3 亮</b>。</li>
+<li><b>T2 3 秒到</b>：T2 8-5 打開，PL3 滅；T2 8-6 接通，<b>PL4 亮</b>。</li>
+<li><b>FR 6 秒換邊</b>：8-6 打開 → T2、MC2 斷電，PL4 滅（T2 復歸）；8-5 接通 → T1、MC1 通電，<b>PL1 亮</b>。</li>
+<li><b>T1 3 秒到</b>：PL1 滅、<b>PL2 亮</b>。</li>
+<li>再 6 秒 FR 又換回去，一直輪流。<b>FR 的時間要比 T1、T2 長</b>，PL2、PL4 才有機會亮。</li>
+<li><b>按 PB1</b>（或過載 95-96 打開）：X、FR 斷電，全部停。</li></ol>`}],
    prac:{qs:[
     {type:'choice',dia:LDC.traffic,q:'PL1 和 PL2 為什麼不會同時亮？',opts:['T1 的 8-5、8-6 一個是 b、一個是 a，同一個共點','FR 輪流','MC1 互鎖','X 自保持'],ans:0,why:'T1 時間到之前 8-5 通（PL1 亮），時間到 8-5 斷、8-6 通（PL2 亮）。'},
     {type:'choice',q:'如果 FR 的時間比 T1 短，會發生什麼事？',opts:['PL2 永遠不會亮','PL1 不會亮','MC1 不會動','沒有影響'],ans:0,why:'T1 還沒計時到，FR 就換邊了，T1 斷電復歸，PL2 沒機會亮。'}]}}]},
@@ -4226,27 +4346,27 @@ LCOURSE.push(
    {title:'閃爍電驛電路',dia:LDC.flick,anim:{model:()=>lrnSchool('flick')},html:`<p>FR 插 SK1、X 插 SK2。</p>`},
    {title:'交通號誌燈號控制',dia:LDC.traffic,anim:{model:()=>lrnSchool('traffic')},html:`<p>X 插 SK1、FR 插 SK2、T1 插 SK5、T2 插 SK6。</p>`}]},
   {id:'3-4',title:'3-4 自己接接看',pages:[
-   {title:'第 1 題　兩處控制',dia:{rungs:[[lc('pb-b','PB1'),lc('pb-b','PB2'),lpar([lc('pb-a','PB3')],[lc('pb-a','PB4')],[lc('a','MC1')]),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
-    html:`<p>兩個地方都能啟動、都能停止。電源和 F1、F2 已經接好，從保險絲下面開始接。</p>`,
-    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'R'}],['pb','PB3',{color:'G'}],['pb','PB4',{color:'G'}],['mc','MC1'],['pl','PL1',{color:'R'}],['pl','PL2',{color:'G'}]]),
-     steps:[{say:'送電',note:'PL2 亮',exp:{MC1:0,PL1:0,PL2:1}},{say:'按 PB3',note:'MC1 動作、PL1 亮、PL2 滅',do:[['tap','PB3']],exp:{MC1:1,PL1:1,PL2:0}},{say:'按 PB1',note:'MC1 停止、PL2 亮',do:[['tap','PB1']],exp:{MC1:0,PL2:1}},
-      {say:'按 PB4',note:'MC1 動作',do:[['tap','PB4']],exp:{MC1:1,PL1:1}},{say:'按 PB2',note:'MC1 停止',do:[['tap','PB2']],exp:{MC1:0,PL2:1}}]}},
-   {title:'第 2 題　延時啟動',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('oncoil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
-    html:`<p>按 PB2 之後，等 T 設定的時間（3 秒）MC1 才動作。X、T 的底座先接線，接完把 X、T 拖到底座上插好。</p>`,
-    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['ry8','X'],['tmr','T',{sec:3,mode:'on'}],['mc','MC1'],['pl','PL1',{color:'R'}],['pl','PL2',{color:'G'}]]),
-     steps:[{say:'送電',note:'PL2 亮',exp:{MC1:0,PL2:1}},{say:'按 PB2',note:'X、T 通電，MC1 還不會動',do:[['tap','PB2']],exp:{X:1,T:1,MC1:0}},{say:'等 1 秒',note:'MC1 還沒動',do:[['wait',1]],exp:{MC1:0}},
-      {say:'再等 2.5 秒',note:'時間到，MC1 動作、PL1 亮、PL2 滅',do:[['wait',2.5]],exp:{MC1:1,PL1:1,PL2:0}},{say:'按 PB1',note:'全部停止、PL2 亮',do:[['tap','PB1']],exp:{X:0,MC1:0,PL2:1}}]}},
-   {title:'第 3 題　定時運轉＋過載警報',dia:{rungs:[[lc('pb-b','PB1'),lc('tm-b','T','8-5'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('oncoil','T')],[lc('lamp','PL1')])],[lc('bz','BZ')]],via:[{r:[0],c:LTHB},{r:[1],c:LTHA}]},
-    html:`<p>按 PB2 啟動，運轉 3 秒後自動停止。過載時停止並且 BZ 響。T 接完插上底座。</p>`,
-    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['tmr','T',{sec:3,mode:'on'}],['mc','MC1'],['thr','TH-RY'],['pl','PL1',{color:'R'}],['bz','BZ']]),
-     steps:[{say:'送電',exp:{MC1:0,BZ:0}},{say:'按 PB2',note:'MC1 動作、PL1 亮',do:[['tap','PB2']],exp:{MC1:1,PL1:1}},{say:'等 3.5 秒',note:'時間到 MC1 自動停止',do:[['wait',3.5]],exp:{MC1:0,PL1:0}},
-      {say:'再按 PB2',note:'MC1 又動作',do:[['tap','PB2']],exp:{MC1:1}},{say:'TH-RY 過載',note:'MC1 停止、BZ 響',do:[['trip','TH-RY']],exp:{MC1:0,BZ:1}},{say:'TH-RY 復歸',note:'BZ 停',do:[['reset','TH-RY']],exp:{BZ:0}},
+   {title:'第 1 題　兩處控制',dia:{rungs:[[lc('pb-b','PB1'),lc('pb-b','PB4'),lpar([lc('pb-a','PB2')],[lc('pb-a','PB5')],[lc('a','MC1')]),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL3')]]},
+    html:`<p>兩個地方都能啟動、都能停止：紅色 PB1、PB4 停止，綠色 PB2、PB5 啟動。</p>${LRN_SCH_NOTE}`,
+    build:{door:['PB1','PB4','PB2','PB5','PL1','PL3'],board:()=>lrnSchoolB([]),
+     steps:[{say:'送電',note:'PL3 亮',exp:{MC1:0,PL1:0,PL3:1}},{say:'按 PB2',note:'MC1 動作、PL1 亮、PL3 滅',do:[['tap','PB2']],exp:{MC1:1,PL1:1,PL3:0}},{say:'按 PB1',note:'MC1 停止、PL3 亮',do:[['tap','PB1']],exp:{MC1:0,PL3:1}},
+      {say:'按 PB5',note:'MC1 動作',do:[['tap','PB5']],exp:{MC1:1,PL1:1}},{say:'按 PB4',note:'MC1 停止',do:[['tap','PB4']],exp:{MC1:0,PL3:1}}]}},
+   {title:'第 2 題　延時啟動',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('oncoil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')],[lc('a','MC1'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL3')]]},
+    html:`<p>按 PB2 之後，等 T 設定的時間（3 秒）MC1 才動作。X 用 SK1、T 用 SK2：先接底座的線，接完把盤面下方的 X、T 拖到底座上插好。</p>${LRN_SCH_NOTE}`,
+    build:{door:['PB1','PB2','PL1','PL3'],board:()=>lrnSchoolB([['ry8','X','SK1'],['tmr','T','SK2',{sec:3,mode:'on'}]]),
+     steps:[{say:'送電',note:'PL3 亮',exp:{MC1:0,PL3:1}},{say:'按 PB2',note:'X、T 通電，MC1 還不會動',do:[['tap','PB2']],exp:{X:1,T:1,MC1:0}},{say:'等 1 秒',note:'MC1 還沒動',do:[['wait',1]],exp:{MC1:0}},
+      {say:'再等 2.5 秒',note:'時間到，MC1 動作、PL1 亮、PL3 滅',do:[['wait',2.5]],exp:{MC1:1,PL1:1,PL3:0}},{say:'按 PB1',note:'全部停止、PL3 亮',do:[['tap','PB1']],exp:{X:0,MC1:0,PL3:1}}]}},
+   {title:'第 3 題　定時運轉＋過載警報',dia:{rungs:[[lc('pb-b','PB1'),lc('tm-b','T','8-5'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('oncoil','T')],[lc('lamp','PL1')])],[lc('bz','BZ1')]],via:[{r:[0],c:LTHB},{r:[1],c:LTHA}]},
+    html:`<p>按 PB2 啟動，運轉 3 秒後自動停止。過載時停止並且 BZ1 響。TH-RY 是裝在 MC1 下面那顆。T 用 SK1，接完把盤面下方的 T 拖到底座上插好。</p>${LRN_SCH_NOTE}`,
+    build:{door:['PB1','PB2','PL1','BZ1'],board:()=>lrnSchoolB([['tmr','T','SK1',{sec:3,mode:'on'}]]),
+     steps:[{say:'送電',exp:{MC1:0,BZ1:0}},{say:'按 PB2',note:'MC1 動作、PL1 亮',do:[['tap','PB2']],exp:{MC1:1,PL1:1}},{say:'等 3.5 秒',note:'時間到 MC1 自動停止',do:[['wait',3.5]],exp:{MC1:0,PL1:0}},
+      {say:'再按 PB2',note:'MC1 又動作',do:[['tap','PB2']],exp:{MC1:1}},{say:'TH-RY 過載',note:'MC1 停止、BZ1 響',do:[['trip','TH-RY']],exp:{MC1:0,BZ1:1}},{say:'TH-RY 復歸',note:'BZ1 停',do:[['reset','TH-RY']],exp:{BZ1:0}},
       {say:'按 PB2 再按 PB1',note:'可以正常啟動、停止',do:[['tap','PB2'],['tap','PB1']],exp:{MC1:0}}]}},
-   {title:'第 4 題　運轉閃爍燈',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('frcoil','FR')])],[lc('fr-a','FR','8-6'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL2')]]},
-    html:`<p>MC1 運轉時 PL1 一亮一暗，停止時 PL2 亮。FR 接完插上底座。</p>`,
-    build:{board:()=>lrnBoardB([['pb','PB1',{color:'R'}],['pb','PB2',{color:'G'}],['fr','FR'],['mc','MC1'],['pl','PL1',{color:'Y'}],['pl','PL2',{color:'G'}]]),
-     steps:[{say:'送電',note:'PL2 亮、PL1 不亮',exp:{MC1:0,PL1:0,PL2:1}},{say:'按 PB2',note:'MC1 動作、PL2 滅',do:[['tap','PB2']],exp:{MC1:1,PL2:0}},{say:'運轉中',note:'PL1 一亮一暗',blink:['PL1']},
-      {say:'按 PB1',note:'MC1 停止、PL1 不亮、PL2 亮',do:[['tap','PB1']],exp:{MC1:0,PL1:0,PL2:1}}]}}]}]}
+   {title:'第 4 題　運轉閃爍燈',dia:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('frcoil','FR')])],[lc('fr-a','FR','8-6'),lc('lamp','PL1')],[lc('b','MC1'),lc('lamp','PL3')]]},
+    html:`<p>MC1 運轉時 PL1 一亮一暗，停止時 PL3 亮。FR 用 SK1，接完把盤面下方的 FR 拖到底座上插好。</p>${LRN_SCH_NOTE}`,
+    build:{door:['PB1','PB2','PL1','PL3'],board:()=>lrnSchoolB([['fr','FR','SK1']]),
+     steps:[{say:'送電',note:'PL3 亮、PL1 不亮',exp:{MC1:0,PL1:0,PL3:1}},{say:'按 PB2',note:'MC1 動作、PL3 滅',do:[['tap','PB2']],exp:{MC1:1,PL3:0}},{say:'運轉中',note:'PL1 一亮一暗',blink:['PL1']},
+      {say:'按 PB1',note:'MC1 停止、PL1 不亮、PL3 亮',do:[['tap','PB1']],exp:{MC1:0,PL1:0,PL3:1}}]}}]}]}
 );
 /* ---------- 配線教學：動作測試 ----------
    照動作說明一步一步自動操作，檢查每一步之後器具的狀態。
@@ -4303,6 +4423,7 @@ function lrnTest(steps){
    不存檔、不動到使用者的復原紀錄；離開就換回原本的電路。 */
 /* LRN_ONLY：這個倉庫（ics-sim-learn）只做教學：一進去就是教學，盤面是空的，不讀也不寫使用者的存檔 */
 const LRN_ONLY=true;
+const LRN_POSK=LRN_ONLY?'lrn-pos-learn':'lrn-pos';
 const LRN={open:false,sec:0,step:0,prac:true,sbx:null,bkey:null,qi:0,picks:[],hint:0,res:[],done:false,msg:null,keep:{},an:null,bres:null,pass:{}};
 (function(){try{LRN.prac=LRN_ONLY||localStorage.getItem('lrn-prac')!=='0';}catch(e){}})();
 
@@ -4327,7 +4448,7 @@ function lrnLeaveBoard(){if(!LRN.sbx)return;
 if(LRN_ONLY){
   /* 不寫模擬器的存檔（同一台電腦開原本的模擬器不受影響） */
   {const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/^(pwsim|icsim|fm)/.test(String(k)))return;return si.call(this,k,v);};}
-  window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#lrn,#lrnZoom'))return;
+  window.addEventListener('keydown',e=>{if(lrnHotkey(e)){e.preventDefault();e.stopImmediatePropagation();return;}if(e.target.closest&&e.target.closest('#lrn,#lrnZoom'))return;
     const build=document.body.classList.contains('lrn-build'),k=e.key,mod=e.ctrlKey||e.metaKey;
     const ok=build&&(k==='Escape'||k==='Delete'||k==='Backspace'||/^[1-6]$/.test(k)&&!mod||mod&&/^[zy]$/i.test(k));
     if(!ok){e.stopImmediatePropagation();if(mod||k===' '||k.startsWith('Arrow'))e.preventDefault();}},true);
@@ -4416,7 +4537,7 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(!bd)lrnLeaveBoard();
   if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1,desc:m.desc||[],follow:true};
     if(m.key&&p.dia){try{LD.hl=null;LDIA(p.dia);LRN.an.nt=lrnSchNodeTerms(m.key,m,LD.nodes.slice());}catch(e){}}}}
-  if(!LRN_ONLY)try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
+  /* 記住看到哪裡（重新整理或下次打開會回到這一頁）；只記位置，不碰電路存檔 */try{localStorage.setItem(LRN_POSK,JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
   lrnMark();lrnRender();if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}
 /* 這一步做完了沒（教學版：做完才能往下） */
 function lrnKey(c){return LRN.sec+':'+(c.cur.k==='prac'?'p':c.cur.i);}
@@ -4426,6 +4547,15 @@ function lrnStepDone(c){const k=lrnKey(c);if(LRN.pass[k])return true;const p=c.p
   if(p&&p.build)return !!(LRN.bres&&LRN.bres.ok);
   return true;}
 function lrnNeed(c){if(c.cur.k==='prac')return '練習全部答對才能往下';const p=c.page;if(p&&p.anim)return '動畫看完才能往下';if(p&&p.build)return '按「檢查」全部通過才能往下';return '';}
+/* 鍵盤：← → 上一步／下一步，選擇題按 1～4 作答，答對後 Enter 下一題，Esc 關掉放大的電路圖（自己接線的頁面不搶方向鍵、數字鍵） */
+function lrnHotkey(e){if(!LRN.open)return false;const k=e.key,t=e.target;if(e.ctrlKey||e.metaKey||e.altKey)return false;if(t&&t.matches&&t.matches('input,select,textarea'))return false;
+  const zo=document.getElementById('lrnZoom');if(zo&&!zo.hidden){if(k==='Escape'){zo.hidden=true;return true;}return false;}
+  if(document.body.classList.contains('lrn-build'))return false;
+  const click=id=>{const b=document.getElementById(id);if(b&&!b.disabled){b.click();return true;}return false;};
+  if(k==='ArrowRight'||k==='PageDown')return click('lrnNext')||true;if(k==='ArrowLeft'||k==='PageUp')return click('lrnPrev')||true;
+  const q=lrnQ();if(q&&q.type==='choice'&&/^[1-9]$/.test(k)&&!(LRN.msg&&LRN.msg.ok)){const b=document.querySelector(`#lrnBody [data-opt="${+k-1}"]`);if(b){b.click();return true;}}
+  if(k==='Enter'&&!(t&&t.closest&&t.closest('button'))){const b=document.querySelector('#lrnBody [data-l="nq"]');if(b){b.click();return true;}}
+  return false;}
 function lrnNextQ(){const c=lrnCur(),n=lrnQs(c).length;LRN.picks=[];LRN.hint=0;LRN.msg=null;if(LRN.qi<n-1)LRN.qi++;else LRN.done=true;lrnMark();lrnRender();}
 
 /* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
@@ -4457,11 +4587,30 @@ function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)re
   /* 有寫名稱（第三格）的頁面：符號下面寫名稱，日規線圈圓圈裡還是寫器具名稱 */
   const cap=list.some(x=>x[2])?`<div class="lsrow lscap">${LRN_IEC?'<span class="lstd"></span>':''}${list.map(x=>`<figure>${lrnEsc(x[2]||'')}</figure>`).join('')}</div>`:'';
   return `<div class="lsyms two">${sd.map(d=>`<div class="lsrow${d==='jis'?' lsj':''}">${LRN_IEC?`<span class="lstd">${nm[d]}</span>`:''}${list.map(([k,t,c])=>`<figure>${LSYM(k,c&&!(d==='jis'&&LJIN(k))?'':t,d)}</figure>`).join('')}</div>${cap}`).join('')}</div>`;}
+/* ---- 第 2 章動作模擬：按按鈕看電路圖怎麼動（ldsim.js） ---- */
+function lrnSimKey(){return LRN.sec+'.'+(lrnCur()&&lrnCur().cur.i);}
+function lrnSimBox(p){if(!LRN.sm||LRN.sm.key!==lrnSimKey()){if(LRN.sm&&LRN.sm.iv)clearInterval(LRN.sm.iv);const S=ldsNew(p.dia);ldsStep(S,0,'送電');LRN.sm={key:lrnSimKey(),S,spec:p.dia};}
+  const S=LRN.sm.S,ns=S.E.filter(e=>e.n).map(e=>e.n),pbs=[...new Map(ns.filter(n=>ldsDeco(n.k)==='pb').map(n=>[n.t,n])).values()].sort((a,b)=>a.t.localeCompare(b.t,'zh',{numeric:true})),th=ns.some(n=>ldsDeco(n.k)==='th');
+  return `<div class="lsim"><div class="lsimc">${pbs.map(n=>`<button class="btn lsb ${ldsBase(n.k)==='b'?'r':'g'}" data-pb="${lrnEsc(n.t)}">${lrnEsc(n.t)}<small>${ldsBase(n.k)==='b'?'b':'a'}</small></button>`).join('')}${th?`<button class="btn lsb o" data-trip="1">${S.trip?'TH-RY 復歸':'TH-RY 過載'}</button>`:''}<button class="btn" data-l="simr">重來</button></div>
+<p class="ln">按住按鈕＝按下去；放開＝手放開。圖上：<i style="color:#2f9e44;font-style:normal;font-weight:700">綠色接點</i>＝接通，<i style="color:#e03131;font-style:normal;font-weight:700">紅色</i>＝線圈通電／燈亮。</p>
+<div class="ldwrap lsimd" title="點一下放大"></div><div class="lsimt"></div><div class="lsiml"></div></div>`;}
+function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelector('#lrnBody .lsim');if(!b)return;const S=sm.S;
+  LD.hl=ldsHl(S);b.querySelector('.lsimd').innerHTML=LDIA(sm.spec);LD.hl=null;
+  const tb=b.querySelector('[data-trip]');if(tb)tb.textContent=S.trip?'TH-RY 復歸':'TH-RY 過載';
+  b.querySelectorAll('[data-pb]').forEach(x=>x.classList.toggle('dn',S.pr.has(x.dataset.pb)));
+  const tm=ldsTimers(S);b.querySelector('.lsimt').innerHTML=tm.length?`<p class="ln">⏱ ${tm.map(lrnEsc).join('　')}</p>`:'';
+  b.querySelector('.lsiml').innerHTML=`<div class="lsimh">動作過程（新的在上面）</div>`+S.log.map(g=>`<div class="lsg"><b>${g.t.toFixed(1)} 秒${g.h?'　'+lrnEsc(g.h):''}</b>${g.items.length?`<ul>${g.items.map(x=>`<li>${lrnEsc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');}
+function lrnSimMount(){const sm=LRN.sm,b=document.querySelector('#lrnBody .lsim');if(sm&&sm.iv){clearInterval(sm.iv);sm.iv=null;}if(!sm||!b)return;
+  lrnSimDraw();sm.iv=setInterval(()=>{if(!document.querySelector('#lrnBody .lsim')){clearInterval(sm.iv);sm.iv=null;return;}ldsStep(sm.S,.1);lrnSimDraw();},100);
+  const up=x=>{if(!x||!sm.S.pr.has(x.dataset.pb))return;const t0=x._t0||0,go=()=>{sm.S.pr.delete(x.dataset.pb);ldsStep(sm.S,0,`放開 ${x.dataset.pb}`);lrnSimDraw();};const w=250-(performance.now()-t0);w>0?setTimeout(go,w):go();};
+  b.querySelectorAll('[data-pb]').forEach(x=>{x.addEventListener('pointerdown',e=>{e.preventDefault();x._t0=performance.now();try{x.setPointerCapture(e.pointerId);}catch(_){}sm.S.pr.add(x.dataset.pb);ldsStep(sm.S,0,`按下 ${x.dataset.pb}`);lrnSimDraw();});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>x.addEventListener(ev,()=>up(x)));});
+  const tb=b.querySelector('[data-trip]');if(tb)tb.addEventListener('click',()=>{sm.S.trip=!sm.S.trip;ldsStep(sm.S,0,sm.S.trip?'TH-RY 過載跳脫':'TH-RY 復歸');lrnSimDraw();});}
 function lrnDia(sp){return sp?`${LRN_IEC?`<div class="ldstd" role="group" aria-label="符號"><button class="btn${LD.std==='iec'?' pri':''}" data-std="iec">歐規</button><button class="btn${LD.std==='jis'?' pri':''}" data-std="jis">日規</button></div>`:''}<div class="ldwrap" title="點一下放大">${LDIA(sp)}</div>`:'';}
 function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
 function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
   document.getElementById('lrnSec').value=String(LRN.sec);
-  {const L=lrnSecs(),t=document.getElementById('lrnTit');if(t)t.innerHTML=`第 ${x.c.id} 章 ${lrnEsc(x.c.title)}<span>${lrnEsc(x.s.title)}　（${LRN.sec+1} / ${L.length}）</span>`;}
+  {const L=lrnSecs(),t=document.getElementById('lrnTit');if(t)t.innerHTML=`第 ${x.c.id} 章 ${lrnEsc(x.c.title)}<span>${lrnEsc(x.s.title)}　（${LRN.sec+1} / ${L.length}）</span><i class="ltoc" aria-hidden="true">目錄 ▾</i>`;}
   let h='';
   if(p){let ah='';
     if(p.anim&&LRN.an){const A=LRN.an;ah=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
@@ -4470,18 +4619,18 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
 <div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了</div>`:''}</div>`;
     if(A.nt){const W=new Set(),cur=new Set();A.all.slice(0,A.i).forEach(w=>{W.add(w.a.join(':'));W.add(w.b.join(':'));});const lw=A.i?A.all[A.i-1]:null;if(lw){cur.add(lw.a.join(':'));cur.add(lw.b.join(':'));}
       LD.hl=i=>{const T=A.nt[i]||[];if(!T.length)return '';if(T.some(t=>cur.has(t)))return 'cur';return T.every(t=>W.has(t))?'done':'';};}}
-    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;
-    if(p.build){h+=`${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
+    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(p):lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;
+    if(p.build){h+=`${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
     else{const q=QS[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div><div class="lqj" role="group" aria-label="選題">${QS.map((_,i)=>`<button class="${i===LRN.qi?'cur':''}${LRN.res[i]===1||LRN.res[i]===2?' ok':''}" data-qj="${i}">${i+1}</button>`).join('')}</div>${q.sym&&q.sym[0]?`<div class="lqc">${lrnSyms([q.sym],1)}<p class="lq">${lrnEsc(q.q)}</p></div>`:`<p class="lq">${lrnEsc(q.q)}</p>`}${lrnDia(q.dia)}`;
-      if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
+      if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}><span class="lok" aria-hidden="true">${i+1}</span>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
       else h+=`<p class="ln">已點 ${LRN.picks.length} / ${lrnNeedN(q)} 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}${LRN.picks.length&&!LRN.msg?'（點錯了再點一次就取消）':''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
       if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
       h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`${LRN.picks.length&&!LRN.msg?'<button class="btn" data-l="clr">重選</button>':''}<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}${LRN.msg&&LRN.msg.ok?'':'<button class="btn" data-l="skip">跳過這題</button>'}</div>`;}}
-  document.getElementById('lrnBody').innerHTML=h;
+  document.getElementById('lrnBody').innerHTML=h;lrnSimMount();
   const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
   const lock=false;/* Chang 2026-12-20：可以跳過、自己選要看哪一頁 */document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
@@ -4494,7 +4643,8 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   document.getElementById('lrnPrac').checked=LRN.prac;}
 
 function lrnOpen(v){const w=document.getElementById('lrn');LRN.open=v;w.hidden=!v;document.getElementById('lrnBtn').setAttribute('aria-pressed',String(v));
-  if(v){let pos=null;if(!LRN_ONLY)try{pos=JSON.parse(localStorage.getItem('lrn-pos'));}catch(e){}if(Array.isArray(pos))lrnGo(pos[0]|0,pos[1]|0);else lrnGo(0,0);}
+  if(v){let pos=null;try{pos=JSON.parse(localStorage.getItem(LRN_POSK));}catch(e){}if(Array.isArray(pos))lrnGo(pos[0]|0,pos[1]|0);else lrnGo(0,0);
+    /* 開機時模擬器自己會再置中一次（不是教學用的置中），等它做完再照教學的方式置中 */requestAnimationFrame(()=>requestAnimationFrame(()=>{if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}));}
   else{if(LRN.sbx&&LRN.bkey&&LRN.bkey[0]==='b')LRN.keep[LRN.bkey]=snap();lrnLeaveBoard();}}
 
 /* 電路圖放大 */
@@ -4510,7 +4660,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
 <div class="ltit" id="lrnTit"></div><button class="lx" id="lrnMin" aria-label="縮小" title="縮小">–</button><button class="lx" id="lrnX" aria-label="關閉" title="關閉">×</button></div>
 <div class="lrnBody" id="lrnBody"></div>
 <div class="lrnFt"><label class="lsw"><input type="checkbox" id="lrnPrac"><span>做練習</span></label><span class="lneed" id="lrnNeed"></span><span class="lpos" id="lrnPos"></span>
-<button class="btn" id="lrnPrev">‹ 上一步</button><button class="btn pri" id="lrnNext">下一步 ›</button></div>`;
+<button class="btn" id="lrnPrev" title="上一步（←）">‹ 上一步</button><button class="btn pri" id="lrnNext" title="下一步（→）">下一步 ›</button></div>`;
   document.body.appendChild(w);
   b.onclick=()=>lrnOpen(!LRN.open);
   document.getElementById('lrnX').onclick=()=>lrnOpen(false);
@@ -4525,6 +4675,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML);return;}
     const t=e.target.closest('button');if(!t)return;const q=lrnQ();
     if(t.dataset.std){LD.std=t.dataset.std;lrnRender();return;}
+    if(t.dataset.l==='simr'&&LRN.sm){LRN.sm.key='';lrnRender();return;}
     if(t.dataset.opt!=null&&q){const i=+t.dataset.opt,ok=i===q.ans;LRN.msg={ok,pick:i,t:ok?q.why:`「${q.opts[i]}」不是答案。`};lrnScore(ok);lrnRender();}
     const a=t.dataset.l,A=LRN.an;
     if(t.dataset.qj!=null){LRN.qi=+t.dataset.qj;LRN.picks=[];LRN.hint=0;LRN.msg=null;lrnMark();lrnRender();return;}
@@ -4635,7 +4786,7 @@ body.lrn-build #pal,body.lrn-build #fileBtn{pointer-events:none;opacity:.4}
 @media (max-width:820px){#lrn{left:8px!important;right:8px;top:auto!important;bottom:56px;width:auto;max-height:55vh}.lrnHd{cursor:default}}
 
 /* 只有教學（ics-sim-learn）：右邊固定是教學，器具清單、屬性欄、檔案都拿掉 */
-body.lrn-only .lsw,body.lrn-only .mbar,body.lrn-only #lrnSec,body.lrn-only .lrnHd>b,body.lrn-only #pal,body.lrn-only #side,body.lrn-only .fm,body.lrn-only #savedAt,body.lrn-only #lrnBtn,body.lrn-only #lrnX,body.lrn-only #lrnMin{display:none!important}
+body.lrn-only .lsw,body.lrn-only .mbar,body.lrn-only .lrnHd>b,body.lrn-only #pal,body.lrn-only #side,body.lrn-only .fm,body.lrn-only #savedAt,body.lrn-only #lrnBtn,body.lrn-only #lrnX,body.lrn-only #lrnMin{display:none!important}
 body.lrn-only #app{grid-template-columns:minmax(0,1fr) 400px}
 body.lrn-only #lrn{position:static;grid-column:2;grid-row:2;width:auto;height:100%;max-height:none;min-height:0;box-shadow:none;z-index:auto}
 body.lrn-only #stage{grid-column:1;grid-row:2}
@@ -4721,6 +4872,27 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lanim .lleg{font-size:12px;color:var(--muted);margin-top:4px}.lanim .lleg i{font-style:normal;font-weight:700}
 #lrnG .lrnnew{fill:rgba(232,89,12,.25);stroke:#e8590c;stroke-width:5;animation:lrnPulse 1s ease-in-out infinite}
 @keyframes lrnPulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
+.ldoor{margin:4px 0 10px;padding:6px 10px;background:var(--board);border:1px solid var(--rule);border-radius:8px;font-size:13px}.ldoor summary{cursor:pointer;font-weight:600}.ldoor .lul{margin:4px 0 0}
+
+/* ===== 優化：目錄、鍵盤提示 ===== */
+/* 教學版：點標題列就跳出章節目錄（原本的章節選單隱藏了，只能一頁一頁按） */
+body.lrn-only .lrnHd{position:relative}
+body.lrn-only #lrnSec{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;z-index:1}
+body.lrn-only .lrnHd:focus-within{box-shadow:inset 0 0 0 2px var(--steel)}
+body.lrn-only .ltit{position:relative;padding-right:64px}
+.ltoc{display:none}
+body.lrn-only .ltoc{display:inline-block;position:absolute;right:0;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;font-weight:600;color:var(--steel);border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--panel)}
+body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
+/* 選擇題的鍵盤編號：有鍵盤滑鼠的裝置才顯示 */
+.lopts .lok{display:none}
+@media (hover:hover) and (pointer:fine){.lopts .lok{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border:1px solid var(--line);border-radius:4px;font:600 11px var(--font-mono);color:var(--muted);vertical-align:1px}}
+.lsim{margin:6px 0 10px}.lsimc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.lsb{min-width:62px;touch-action:none;user-select:none;-webkit-user-select:none}.lsb small{margin-left:4px;opacity:.7;font-size:11px}
+.lsb.g{border-color:#2f9e44}.lsb.r{border-color:#e03131}.lsb.o{border-color:#e8590c}.lsb.dn{background:#2f9e44;color:#fff}.lsb.r.dn{background:#e03131}
+.ldia .ldn.ldcl{color:#2f9e44}.ldia .ldn.ldcl line,.ldia .ldn.ldcl path{stroke-width:2.4}
+.ldia .ldn.ldon{color:#e03131}.ldia .ldn.ldon .ldf{fill:#ffe3e3}.ldia .ldn.ldon text{font-weight:800}
+.lsiml{margin-top:6px;font-size:13px;max-height:260px;overflow:auto;border-top:1px solid var(--rule);padding-top:4px}.lsimh{font-size:12px;color:var(--muted);margin-bottom:2px}
+.lsg{margin:4px 0}.lsg ul{margin:2px 0 0 18px;padding:0}.lsg li{margin:1px 0}
 </style>
 
 <style>#app{padding-left:8px!important;padding-right:8px!important;padding-block:8px!important}</style>

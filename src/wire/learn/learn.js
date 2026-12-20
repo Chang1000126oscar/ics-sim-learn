@@ -167,6 +167,25 @@ function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)re
   /* 有寫名稱（第三格）的頁面：符號下面寫名稱，日規線圈圓圈裡還是寫器具名稱 */
   const cap=list.some(x=>x[2])?`<div class="lsrow lscap">${LRN_IEC?'<span class="lstd"></span>':''}${list.map(x=>`<figure>${lrnEsc(x[2]||'')}</figure>`).join('')}</div>`:'';
   return `<div class="lsyms two">${sd.map(d=>`<div class="lsrow${d==='jis'?' lsj':''}">${LRN_IEC?`<span class="lstd">${nm[d]}</span>`:''}${list.map(([k,t,c])=>`<figure>${LSYM(k,c&&!(d==='jis'&&LJIN(k))?'':t,d)}</figure>`).join('')}</div>${cap}`).join('')}</div>`;}
+/* ---- 第 2 章動作模擬：按按鈕看電路圖怎麼動（ldsim.js） ---- */
+function lrnSimKey(){return LRN.sec+'.'+(lrnCur()&&lrnCur().cur.i);}
+function lrnSimBox(p){if(!LRN.sm||LRN.sm.key!==lrnSimKey()){if(LRN.sm&&LRN.sm.iv)clearInterval(LRN.sm.iv);const S=ldsNew(p.dia);ldsStep(S,0,'送電');LRN.sm={key:lrnSimKey(),S,spec:p.dia};}
+  const S=LRN.sm.S,ns=S.E.filter(e=>e.n).map(e=>e.n),pbs=[...new Map(ns.filter(n=>ldsDeco(n.k)==='pb').map(n=>[n.t,n])).values()].sort((a,b)=>a.t.localeCompare(b.t,'zh',{numeric:true})),th=ns.some(n=>ldsDeco(n.k)==='th');
+  return `<div class="lsim"><div class="lsimc">${pbs.map(n=>`<button class="btn lsb ${ldsBase(n.k)==='b'?'r':'g'}" data-pb="${lrnEsc(n.t)}">${lrnEsc(n.t)}<small>${ldsBase(n.k)==='b'?'b':'a'}</small></button>`).join('')}${th?`<button class="btn lsb o" data-trip="1">${S.trip?'TH-RY 復歸':'TH-RY 過載'}</button>`:''}<button class="btn" data-l="simr">重來</button></div>
+<p class="ln">按住按鈕＝按下去；放開＝手放開。圖上：<i style="color:#2f9e44;font-style:normal;font-weight:700">綠色接點</i>＝接通，<i style="color:#e03131;font-style:normal;font-weight:700">紅色</i>＝線圈通電／燈亮。</p>
+<div class="ldwrap lsimd" title="點一下放大"></div><div class="lsimt"></div><div class="lsiml"></div></div>`;}
+function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelector('#lrnBody .lsim');if(!b)return;const S=sm.S;
+  LD.hl=ldsHl(S);b.querySelector('.lsimd').innerHTML=LDIA(sm.spec);LD.hl=null;
+  const tb=b.querySelector('[data-trip]');if(tb)tb.textContent=S.trip?'TH-RY 復歸':'TH-RY 過載';
+  b.querySelectorAll('[data-pb]').forEach(x=>x.classList.toggle('dn',S.pr.has(x.dataset.pb)));
+  const tm=ldsTimers(S);b.querySelector('.lsimt').innerHTML=tm.length?`<p class="ln">⏱ ${tm.map(lrnEsc).join('　')}</p>`:'';
+  b.querySelector('.lsiml').innerHTML=`<div class="lsimh">動作過程（新的在上面）</div>`+S.log.map(g=>`<div class="lsg"><b>${g.t.toFixed(1)} 秒${g.h?'　'+lrnEsc(g.h):''}</b>${g.items.length?`<ul>${g.items.map(x=>`<li>${lrnEsc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');}
+function lrnSimMount(){const sm=LRN.sm,b=document.querySelector('#lrnBody .lsim');if(sm&&sm.iv){clearInterval(sm.iv);sm.iv=null;}if(!sm||!b)return;
+  lrnSimDraw();sm.iv=setInterval(()=>{if(!document.querySelector('#lrnBody .lsim')){clearInterval(sm.iv);sm.iv=null;return;}ldsStep(sm.S,.1);lrnSimDraw();},100);
+  const up=x=>{if(!x||!sm.S.pr.has(x.dataset.pb))return;const t0=x._t0||0,go=()=>{sm.S.pr.delete(x.dataset.pb);ldsStep(sm.S,0,`放開 ${x.dataset.pb}`);lrnSimDraw();};const w=250-(performance.now()-t0);w>0?setTimeout(go,w):go();};
+  b.querySelectorAll('[data-pb]').forEach(x=>{x.addEventListener('pointerdown',e=>{e.preventDefault();x._t0=performance.now();try{x.setPointerCapture(e.pointerId);}catch(_){}sm.S.pr.add(x.dataset.pb);ldsStep(sm.S,0,`按下 ${x.dataset.pb}`);lrnSimDraw();});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>x.addEventListener(ev,()=>up(x)));});
+  const tb=b.querySelector('[data-trip]');if(tb)tb.addEventListener('click',()=>{sm.S.trip=!sm.S.trip;ldsStep(sm.S,0,sm.S.trip?'TH-RY 過載跳脫':'TH-RY 復歸');lrnSimDraw();});}
 function lrnDia(sp){return sp?`${LRN_IEC?`<div class="ldstd" role="group" aria-label="符號"><button class="btn${LD.std==='iec'?' pri':''}" data-std="iec">歐規</button><button class="btn${LD.std==='jis'?' pri':''}" data-std="jis">日規</button></div>`:''}<div class="ldwrap" title="點一下放大">${LDIA(sp)}</div>`:'';}
 function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
 function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
@@ -180,7 +199,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
 <div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了</div>`:''}</div>`;
     if(A.nt){const W=new Set(),cur=new Set();A.all.slice(0,A.i).forEach(w=>{W.add(w.a.join(':'));W.add(w.b.join(':'));});const lw=A.i?A.all[A.i-1]:null;if(lw){cur.add(lw.a.join(':'));cur.add(lw.b.join(':'));}
       LD.hl=i=>{const T=A.nt[i]||[];if(!T.length)return '';if(T.some(t=>cur.has(t)))return 'cur';return T.every(t=>W.has(t))?'done':'';};}}
-    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;
+    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(p):lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;
     if(p.build){h+=`${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
@@ -191,7 +210,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
       if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
       h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`${LRN.picks.length&&!LRN.msg?'<button class="btn" data-l="clr">重選</button>':''}<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}${LRN.msg&&LRN.msg.ok?'':'<button class="btn" data-l="skip">跳過這題</button>'}</div>`;}}
-  document.getElementById('lrnBody').innerHTML=h;
+  document.getElementById('lrnBody').innerHTML=h;lrnSimMount();
   const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
   const lock=false;/* Chang 2026-12-20：可以跳過、自己選要看哪一頁 */document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
@@ -236,6 +255,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML);return;}
     const t=e.target.closest('button');if(!t)return;const q=lrnQ();
     if(t.dataset.std){LD.std=t.dataset.std;lrnRender();return;}
+    if(t.dataset.l==='simr'&&LRN.sm){LRN.sm.key='';lrnRender();return;}
     if(t.dataset.opt!=null&&q){const i=+t.dataset.opt,ok=i===q.ans;LRN.msg={ok,pick:i,t:ok?q.why:`「${q.opts[i]}」不是答案。`};lrnScore(ok);lrnRender();}
     const a=t.dataset.l,A=LRN.an;
     if(t.dataset.qj!=null){LRN.qi=+t.dataset.qj;LRN.picks=[];LRN.hint=0;LRN.msg=null;lrnMark();lrnRender();return;}

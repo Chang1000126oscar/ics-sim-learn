@@ -185,3 +185,10 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 /* 選擇題的鍵盤編號：有鍵盤滑鼠的裝置才顯示 */
 .lopts .lok{display:none}
 @media (hover:hover) and (pointer:fine){.lopts .lok{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border:1px solid var(--line);border-radius:4px;font:600 11px var(--font-mono);color:var(--muted);vertical-align:1px}}
+.lsim{margin:6px 0 10px}.lsimc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.lsb{min-width:62px;touch-action:none;user-select:none;-webkit-user-select:none}.lsb small{margin-left:4px;opacity:.7;font-size:11px}
+.lsb.g{border-color:#2f9e44}.lsb.r{border-color:#e03131}.lsb.o{border-color:#e8590c}.lsb.dn{background:#2f9e44;color:#fff}.lsb.r.dn{background:#e03131}
+.ldia .ldn.ldcl{color:#2f9e44}.ldia .ldn.ldcl line,.ldia .ldn.ldcl path{stroke-width:2.4}
+.ldia .ldn.ldon{color:#e03131}.ldia .ldn.ldon .ldf{fill:#ffe3e3}.ldia .ldn.ldon text{font-weight:800}
+.lsiml{margin-top:6px;font-size:13px;max-height:260px;overflow:auto;border-top:1px solid var(--rule);padding-top:4px}.lsimh{font-size:12px;color:var(--muted);margin-bottom:2px}
+.lsg{margin:4px 0}.lsg ul{margin:2px 0 0 18px;padding:0}.lsg li{margin:1px 0}
