@@ -8,7 +8,8 @@
 
 /* 符號：跟畫圖模式同一套畫法（座標 -30～30，接點左右兩端在 ±30）
    LSYMG 回傳線條群組（給電路圖用），LSYM 包成一個小圖 */
-function LSYMG(kind){
+function LSYMG(kind,std){
+  if(std==='jis')return LSYMJ(kind);
   const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w||1.6}"/>`;
   const P=(d,w,dash,fill)=>`<path d="${d}" stroke-width="${w||1.4}"${dash?` stroke-dasharray="${dash}"`:''} fill="${fill||'none'}"/>`;
   const D=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.2" class="lsd"/>`;
@@ -29,9 +30,33 @@ function LSYMG(kind){
   else if(base==='bz'){s+=L(-30,0,-9,0)+L(1,0,30,0)+P('M-9 -10V10A10 10 0 0 0 -9 -10Z',1.6,'','var(--panel)');}
   return `<g stroke="currentColor" stroke-linecap="round" fill="none">${s}</g>`;
 }
-function LSYM(kind,tag){
-  const t=tag?`<text x="0" y="24" text-anchor="middle" class="lst">${tag}</text>`:'';
-  return `<svg class="lsym" viewBox="-36 -30 72 60" aria-hidden="true">${LSYMG(kind)}${t}</svg>`;
+/* 日規（學校白板的畫法）：
+   電驛／MC 接點＝兩片平行板（a），b 再加一條斜線；按鈕、限時、閃爍、積熱的接點＝兩個小圓＋可動片，旁邊加記號
+   （按鈕 T 字、限時 ▷、斷電延時 ◁、閃爍 ◇、積熱 ×）；線圈＝圓圈（裡面寫名稱）；指示燈、蜂鳴器＝圓圈加光芒 */
+function LSYMJ(kind){
+  const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w||1.6}"/>`;
+  const P=(d,w,dash,fill)=>`<path d="${d}" stroke-width="${w||1.4}"${dash?` stroke-dasharray="${dash}"`:''} fill="${fill||'none'}"/>`;
+  const O=(x)=>`<circle cx="${x}" cy="0" r="2.6" class="lsd"/>`;
+  let s='';const k=kind.split('-'),base=k[k.length-1],deco=k.length>1?k[0]:'';
+  if((base==='a'||base==='b')&&!deco){s+=L(-30,0,-4,0)+L(4,0,30,0)+L(-4,-10,-4,10,2.2)+L(4,-10,4,10,2.2);if(base==='b')s+=L(-11,10,11,-10,1.6);}
+  else if(base==='a'||base==='b'){
+    s+=L(-30,0,-12.6,0)+L(12.6,0,30,0)+O(-10)+O(10);
+    if(deco==='pb'){if(base==='a')s+=L(-12,-7,12,-7,2.2)+L(0,-7,0,-18,1.4)+L(-6,-18,6,-18,1.8);else s+=L(-12,3,12,3,2.2)+L(0,3,0,-18,1.4)+L(-6,-18,6,-18,1.8);}
+    else{if(base==='a')s+=L(-10,-2.6,10,-11,2.2);else s+=L(-10,-2.6,12.5,3.5,2.2);
+      if(deco==='tm')s+=P('M-4 -11L0 -19L4 -11Z',1.3,'','currentColor');
+      else if(deco==='to')s+=P('M-4 -19L0 -11L4 -19Z',1.3,'','currentColor');
+      else if(deco==='fr')s+=P('M0 -10L4.5 -15L0 -20L-4.5 -15Z',1.3);
+      else if(deco==='th')s+=L(-4,-19,4,-11,1.4)+L(4,-19,-4,-11,1.4);}
+  }else if(base==='coil'){s+=L(-30,0,-13,0)+L(13,0,30,0)+`<circle cx="0" cy="0" r="13" stroke-width="1.6" class="lsf"/>`;}
+  else if(base==='heat'){s+=L(-30,0,-14,0)+L(14,0,30,0)+P('M-14 0C-14 -9 -5 -9 -5 0S4 9 4 0S13 -9 13 0',1.6);}
+  else if(base==='lamp'||base==='bz'){s+=L(-30,0,-11,0)+L(11,0,30,0)+`<circle cx="0" cy="0" r="11" stroke-width="1.6" class="lsf"/>`;
+    [45,135,225,315].forEach(a=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);s+=L((c*13).toFixed(1),(q*13).toFixed(1),(c*18).toFixed(1),(q*18).toFixed(1),1.2);});
+    if(base==='bz')s+=`<text x="0" y="0" class="lsin">BZ</text>`;}
+  return `<g stroke="currentColor" stroke-linecap="round" fill="none">${s}</g>`;
+}
+function LSYM(kind,tag,std){
+  const t=tag?`<text x="0" y="26" text-anchor="middle" class="lst">${tag}</text>`:'';
+  return `<svg class="lsym" viewBox="-36 -30 72 62" aria-hidden="true">${LSYMG(kind,std)}${t}</svg>`;
 }
 
 /* 底座腳位圖：照模擬器裡器具端子的實際位置畫，線圈、共點、a、b 用不同顏色 */
@@ -48,44 +73,49 @@ const LCOURSE=[
    {title:'a 接點、b 接點',syms:[['a','a 接點'],['b','b 接點']],
     html:`<p><b>a 接點（常開，NO）</b>：平常是<b>斷開</b>的，動作的時候才接通。</p>
 <p><b>b 接點（常閉，NC）</b>：平常是<b>接通</b>的，動作的時候才斷開。</p>
+<p>符號有<b>歐規（IEC）</b>和<b>日規</b>兩種畫法，上面是歐規、下面是日規，兩種都要認得。日規 a 接點是兩片平行板，b 接點再加一條斜線。</p>
 <p class="ln">線路圖上畫的都是「還沒動作」的樣子。看到 b 接點畫成接通，是因為它平常就是通的。</p>`},
    {title:'按鈕開關 PB',syms:[['pb-a','ON'],['pb-b','OFF']],
-    html:`<p>接點上面多一條<b>虛線＋T 字</b>，代表用手按。</p>
+    html:`<p>歐規：接點上面多一條<b>虛線＋T 字</b>。日規：兩個小圓，上面有 <b>T 字</b>，可動片在上面（a）或貼著小圓（b）。都代表用手按。</p>
 <p>按下去：a 接點接通、b 接點斷開；手放開就彈回來。</p>
 <p>實物上通常 <b>1-2 是 b 接點、3-4 是 a 接點</b>（不同廠牌請看本體上的標示）。</p>
 <p class="ln">常見用法：綠色 ON 用 a 接點啟動，紅色 OFF 用 b 接點停止。</p>`},
    {title:'電磁接觸器 MC',syms:[['coil','MC'],['a','MC'],['b','MC']],
-    html:`<p><b>線圈</b>畫成方框，實物端子是 <b>A1、A2</b>。線圈通電，MC 就吸合，所有接點一起動作。</p>
+    html:`<p><b>線圈</b>歐規畫方框、日規畫圓圈，實物端子是 <b>A1、A2</b>。線圈通電，MC 就吸合，所有接點一起動作。</p>
 <p><b>主接點</b>：三極 a 接點（L1-T1、L2-T2、L3-T3），接在主電路、給馬達用。</p>
 <p><b>輔助接點</b>：接在控制電路，常見 <b>13-14 是 a 接點、21-22 是 b 接點</b>。</p>
 <p class="ln">重點：同一顆 MC 的線圈跟接點在圖上是<b>分開畫</b>的，靠同一個名稱（例如都叫 MC）對起來。</p>`},
    {title:'積熱電驛 TH-RY',syms:[['heat','TH-RY'],['th-b','TH-RY'],['th-a','TH-RY']],
     html:`<p><b>熱元件</b>串在主電路，馬達電流太大、太久就會發熱跳脫。</p>
 <p>跳脫時接點動作：<b>95-96（b 接點）斷開</b>、<b>97-98（a 接點）接通</b>。</p>
-<p>接點上面的方波形記號代表「熱動作」。</p>
+<p>熱動作的記號：歐規是接點上面的方波形，日規是接點旁邊一個 <b>×</b>。</p>
 <p class="ln">常見用法：95-96 串在控制電路讓它停機，97-98 接過載警報（燈或蜂鳴器）。</p>`},
-   {title:'電驛 R、計時器 T',syms:[['coil','R'],['coil','T'],['tm-a','T'],['tm-b','T']],
-    html:`<p>電驛、計時器的<b>線圈</b>一樣畫成方框。</p>
-<p>計時器的接點上面多一個<b>半圓</b>，代表<b>限時</b>：線圈通電後，要等設定的時間到了才動作。</p>
+   {title:'電驛 R、計時器 T',syms:[['coil','R'],['coil','T'],['tm-a','T'],['tm-b','T'],['to-a','T']],
+    html:`<p>電驛、計時器的<b>線圈</b>一樣是歐規方框、日規圓圈。</p>
+<p>計時器的接點多一個記號代表<b>限時</b>：歐規是<b>半圓</b>，日規是<b>三角形</b>（直的電路圖上看起來是 ▷）。線圈通電後，要等設定的時間到了才動作。斷電延時（OFF DELAY）的記號方向相反（最右邊那個）。</p>
 <p>計時器另外還有<b>瞬時接點</b>，畫法跟一般接點一樣，線圈一通電就馬上動作。</p>`},
    {title:'指示燈、蜂鳴器',syms:[['lamp','PL'],['bz','BZ']],
-    html:`<p><b>指示燈</b>畫成圓圈裡一個 ×，實物端子是 <b>X1、X2</b>。</p>
-<p><b>蜂鳴器</b>畫成半圓。</p>
+    html:`<p><b>指示燈</b>歐規畫圓圈裡一個 ×，日規畫圓圈加光芒（圓圈裡常寫 RL、GL），實物端子是 <b>X1、X2</b>。</p>
+<p><b>蜂鳴器</b>歐規畫半圓，日規跟燈一樣畫圓圈加光芒，裡面寫 BZ。</p>
 <p class="ln">常見顏色用法：紅燈運轉、綠燈停止、黃燈過載。以題目圖面為準。</p>`}],
    prac:{
     board:()=>tplPack(build((T,W)=>{T('mc','MC',0,0);T('thr','TH-RY',0,0);
       T('pb','OFF',0,0,{color:'R'});T('pb','ON',0,0,{color:'G'});T('pl','RL',0,0,{color:'R'});T('bz','BZ',0,0);}),[['MC','TH-RY'],['OFF','ON','RL','BZ']]),
     qs:[
-     {type:'choice',sym:['b',''],q:'這是什麼接點？',opts:['a 接點（常開）','b 接點（常閉）','線圈','指示燈'],ans:1,why:'畫成接通、旁邊有一條擋住的短線，是 b 接點：平常就接通，動作時斷開。'},
-     {type:'pick',sym:['pb-a','ON'],q:'在器具板上，點出這個接點的兩個端子。',ans:[{type:'pb',t:['3','4']}],why:'按鈕的 a 接點是 3-4。',hint:'虛線＋T 字是按鈕，斜線沒接通是 a 接點。'},
+     {type:'choice',sym:['b',''],q:'這是什麼接點？',opts:['a 接點（常開）','b 接點（常閉）','線圈','指示燈'],ans:1,why:'b 接點：平常接通，動作時斷開。歐規畫成接通、旁邊有一條擋住的短線；日規在接點上多一條斜線。'},
+     {type:'pick',sym:['pb-a','ON'],q:'在器具板上，點出這個接點的兩個端子。',ans:[{type:'pb',t:['3','4']}],why:'按鈕的 a 接點是 3-4。',hint:'有 T 字的是按鈕；沒接通的是 a 接點。'},
      {type:'pick',sym:['pb-b','OFF'],q:'點出這個接點的兩個端子。',ans:[{type:'pb',t:['1','2']}],why:'按鈕的 b 接點是 1-2。',hint:'這是按鈕的 b 接點。'},
-     {type:'pick',sym:['coil','MC'],q:'點出這個線圈的兩個端子。',ans:[{type:'mc',t:['A1','A2']}],why:'MC 的線圈是 A1-A2。',hint:'方框是線圈，找 MC 上寫 A1、A2 的地方。'},
-     {type:'pick',sym:['th-b','TH-RY'],q:'點出這個接點的兩個端子。',ans:[{type:'thr',t:['95','96']}],why:'積熱電驛的 b 接點是 95-96，過載時斷開。',hint:'方波形記號是積熱電驛，這是它的 b 接點。'},
+     {type:'pick',sym:['coil','MC'],q:'點出這個線圈的兩個端子。',ans:[{type:'mc',t:['A1','A2']}],why:'MC 的線圈是 A1-A2。',hint:'歐規畫方框、日規畫圓圈，都是線圈，找 MC 上寫 A1、A2 的地方。'},
+     {type:'pick',sym:['th-b','TH-RY'],q:'點出這個接點的兩個端子。',ans:[{type:'thr',t:['95','96']}],why:'積熱電驛的 b 接點是 95-96，過載時斷開。',hint:'歐規畫方波記號、日規畫 ×，都是積熱電驛，這是它的 b 接點。'},
      {type:'pick',sym:['th-a','TH-RY'],q:'點出這個接點的兩個端子。',ans:[{type:'thr',t:['97','98']}],why:'積熱電驛的 a 接點是 97-98，過載時接通。',hint:'積熱電驛的 a 接點。'},
      {type:'pick',sym:['a','MC'],q:'點出 MC 上這個輔助接點的兩個端子。',ans:[{type:'mc',t:['13','14']}],why:'MC 的輔助 a 接點是 13-14。',hint:'不是主接點（L、T 開頭），是控制電路用的輔助接點。'},
      {type:'pick',sym:['b','MC'],q:'點出 MC 上這個輔助接點的兩個端子。',ans:[{type:'mc',t:['21','22']}],why:'MC 的輔助 b 接點是 21-22。',hint:'MC 的輔助 b 接點。'},
-     {type:'pick',sym:['lamp','RL'],q:'點出這個指示燈的兩個端子。',ans:[{type:'pl',t:['X1','X2']}],why:'指示燈的端子是 X1-X2。',hint:'圓圈裡一個 × 是指示燈。'},
-     {type:'choice',sym:['tm-a','T'],q:'這是什麼接點？',opts:['一般的 a 接點','限時動作的 a 接點','按鈕的 a 接點','積熱電驛的 a 接點'],ans:1,why:'上面有半圓是限時：計時器線圈通電後，要等時間到才接通。'},
+     {type:'pick',sym:['lamp','RL'],q:'點出這個指示燈的兩個端子。',ans:[{type:'pl',t:['X1','X2']}],why:'指示燈的端子是 X1-X2。',hint:'歐規是圓圈裡一個 ×，日規是圓圈加光芒，都是指示燈。'},
+     {type:'choice',sym:['tm-a','T'],q:'這是什麼接點？',opts:['一般的 a 接點','限時動作的 a 接點','按鈕的 a 接點','積熱電驛的 a 接點'],ans:1,why:'歐規上面有半圓、日規有三角形，都是限時：計時器線圈通電後，要等時間到才接通。'},
+     {type:'choice',sym:['b','','jis'],q:'這是什麼接點？（日規）',opts:['a 接點（常開）','b 接點（常閉）','線圈','指示燈'],ans:1,why:'日規的兩片平行板是接點，多一條斜線就是 b 接點。'},
+     {type:'pick',sym:['pb-a','ON','jis'],q:'（日規）點出這個接點的兩個端子。',ans:[{type:'pb',t:['3','4']}],why:'按鈕的 a 接點是 3-4。',hint:'兩個小圓上面有 T 字是按鈕，可動片沒貼著小圓是 a 接點。'},
+     {type:'pick',sym:['th-b','TH-RY','jis'],q:'（日規）點出這個接點的兩個端子。',ans:[{type:'thr',t:['95','96']}],why:'旁邊有 × 是積熱電驛，b 接點是 95-96。',hint:'旁邊有 × 的是積熱電驛。'},
+     {type:'choice',sym:['tm-a','T','jis'],q:'（日規）這是什麼接點？',opts:['一般的 a 接點','限時動作的 a 接點','閃爍電驛的接點','積熱電驛的 a 接點'],ans:1,why:'日規有三角形記號是限時動作。'},
      {type:'choice',sym:['heat','TH-RY'],q:'這個符號要接在哪裡？',opts:['控制電路','主電路，串在 MC 和馬達之間','指示燈電路','跟按鈕並聯'],ans:1,why:'這是積熱電驛的熱元件，要讓馬達電流流過它，所以串在主電路。'}]}},
   {id:'1-2',title:'1-2 8P、11P 底座腳位',pages:[
    {title:'8P 底座怎麼數',pins:[{type:'ry8',name:'8P 底座（正面看）'}],

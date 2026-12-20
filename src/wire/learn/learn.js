@@ -16,12 +16,25 @@ const lrnEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 
 /* ---- 教學器具板 ---- */
 function lrnEnterBoard(fn,kind){if(!LRN.sbx){LRN.sbx={j:snap(),hist,hi};if(rt.mode!=='edit')setMode('edit');setMeter(false);}
-  const m=fn();loadModel(JSON.parse(JSON.stringify(m)));hist=[snap()];hi=0;updBtns();
+  const m=fn();LRN.bids=null;loadModel(JSON.parse(JSON.stringify(m)));hist=[snap()];hi=0;updBtns();LRN.bids=new Set(M.els.map(e=>e.id));
   document.body.classList.toggle('lrn-lock',kind!=='build');document.body.classList.toggle('lrn-build',kind==='build');}
 function lrnLeaveBoard(){if(!LRN.sbx)return;
   if(LRN_ONLY){lrnAnimStop();if(rt.mode!=='edit')setMode('edit');setMeter(false);loadModel({els:[],wires:[]});hist=[snap()];hi=0;updBtns();LRN.bkey=null;
     document.body.classList.add('lrn-lock');document.body.classList.remove('lrn-build');lrnMark();dirty=true;refreshPanels();return;}lrnAnimStop();const b=LRN.sbx;if(rt.mode!=='edit')setMode('edit');setMeter(false);loadModel(JSON.parse(b.j));
   hist=b.hist;hi=b.hi;LRN.sbx=null;LRN.bkey=null;updBtns();document.body.classList.remove('lrn-lock','lrn-build');lrnMark();dirty=true;refreshPanels();}
+
+/* ---- 教學版：不是教學用的功能一律點不到（程式不刪，只擋掉） ---- */
+if(LRN_ONLY){
+  /* 不寫模擬器的存檔（同一台電腦開原本的模擬器不受影響） */
+  {const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/^(pwsim|icsim|fm)/.test(String(k)))return;return si.call(this,k,v);};}
+  window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#lrn,#lrnZoom'))return;
+    const build=document.body.classList.contains('lrn-build'),k=e.key,mod=e.ctrlKey||e.metaKey;
+    const ok=build&&(k==='Escape'||k==='Delete'||k==='Backspace'||/^[1-6]$/.test(k)&&!mod||mod&&/^[zy]$/i.test(k));
+    if(!ok){e.stopImmediatePropagation();if(mod||k===' '||k.startsWith('Arrow'))e.preventDefault();}},true);
+  /* 教學板上的器具不能刪、不能多加：commit 後少了或多了器具就退回上一步 */
+  const c0=commit;commit=function(){if(LRN.sbx&&LRN.bids){const now=new Set(M.els.map(e=>e.id));const bad=M.els.length!==LRN.bids.size||[...LRN.bids].some(id=>!now.has(id));
+      if(bad&&hist[hi]){restore(hist[hi]);try{toast('教學板上的器具不能刪除或新增，只能接線');}catch(e){}dirty=true;return;}}return c0();};
+}
 
 /* ---- 器具板上的標記 ---- */
 function lrnLayer(){let g=document.getElementById('lrnG');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='lrnG';g.setAttribute('pointer-events','none');document.getElementById('world').appendChild(g);}return g;}
@@ -110,8 +123,10 @@ function lrnAnimCap(){const A=LRN.an;if(!A)return '';let c='';Object.keys(A.cap)
 function lrnBuildCheck(){const p=lrnCur().page;if(rt.mode!=='edit')setMode('edit');LRN.bres=lrnTest(p.build.steps);lrnRender();}
 
 /* ---- 畫小窗 ---- */
-function lrnSyms(list){list=(list||[]).filter(x=>x&&x[0]);return list.length?`<div class="lsyms">${list.map(([k,t])=>`<figure>${LSYM(k,t)}</figure>`).join('')}</div>`:'';}
-function lrnDia(sp){return sp?`<div class="ldwrap" title="點一下放大">${LDIA(sp)}</div>`:'';}
+function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)return '';
+  if(one)return `<div class="lsyms">${list.map(([k,t,sd])=>`<figure>${LSYM(k,t,sd||'iec')}</figure>`).join('')}</div>`;
+  return `<div class="lsyms two"><div class="lsrow"><span class="lstd">歐規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'iec')}</figure>`).join('')}</div><div class="lsrow"><span class="lstd">日規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'jis')}</figure>`).join('')}</div></div>`;}
+function lrnDia(sp){return sp?`<div class="ldstd" role="group" aria-label="符號"><button class="btn${LD.std==='iec'?' pri':''}" data-std="iec">歐規</button><button class="btn${LD.std==='jis'?' pri':''}" data-std="jis">日規</button></div><div class="ldwrap" title="點一下放大">${LDIA(sp)}</div>`:'';}
 function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
 function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
   document.getElementById('lrnSec').value=String(LRN.sec);
@@ -126,7 +141,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const P=x.s.prac,n=P.qs.length;
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
-    else{const q=P.qs[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div>${lrnSyms([q.sym])}${lrnDia(q.dia)}<p class="lq">${lrnEsc(q.q)}</p>`;
+    else{const q=P.qs[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div>${lrnSyms([q.sym],1)}${lrnDia(q.dia)}<p class="lq">${lrnEsc(q.q)}</p>`;
       if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
       else h+=`<p class="ln">已點 ${LRN.picks.length} / 2 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
@@ -136,7 +151,9 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
   const lock=LRN_ONLY&&!done;document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
-  const hasBoard=!!LRN.bkey;document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);
+  const q0=cur.k==='prac'?x.s.prac.qs[LRN.qi]:null,hasBoard=!!LRN.bkey&&!(cur.k==='prac'&&(LRN.done||!q0||q0.type!=='pick'));
+  const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);
+  if(LRN_ONLY&&hasBoard&&wasRead)requestAnimationFrame(()=>{try{fit();}catch(e){}dirty=true;});
   document.getElementById('lrnPos').textContent=cur.k==='prac'?'練習':`${cur.i+1} / ${x.s.pages.length}`;
   document.getElementById('lrnPrev').disabled=LRN.sec===0&&LRN.step===0;document.getElementById('lrnNext').disabled=last||lock;
   document.getElementById('lrnNext').textContent=cur.k==='page'&&cur.i===x.s.pages.length-1&&st.length>x.s.pages.length?'開始練習 ›':'下一步 ›';
@@ -173,6 +190,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   body.addEventListener('change',e=>{if(e.target.dataset.l==='aspd'&&LRN.an){LRN.an.spd=+e.target.value;if(LRN.an.play){lrnAnimStop();lrnAnimPlay();}}});
   body.addEventListener('click',e=>{const z=e.target.closest('.ldwrap');if(z){lrnZoom(z.innerHTML);return;}
     const t=e.target.closest('button');if(!t)return;const q=lrnQ();
+    if(t.dataset.std){LD.std=t.dataset.std;lrnRender();return;}
     if(t.dataset.opt!=null&&q){const i=+t.dataset.opt,ok=i===q.ans;LRN.msg={ok,pick:i,t:ok?q.why:`「${q.opts[i]}」不是答案。`};lrnScore(ok);lrnRender();}
     const a=t.dataset.l,A=LRN.an;
     if(a==='nq')lrnNextQ();if(a==='skip'){if(LRN.res[LRN.qi]==null)LRN.res[LRN.qi]=0;lrnNextQ();}

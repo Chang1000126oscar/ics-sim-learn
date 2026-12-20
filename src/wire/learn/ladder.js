@@ -7,7 +7,7 @@
    LDIA({rungs:[...], via:[{r:[行號...], c:{k:'th-b',t:'TH-RY',p:'95-96'}}], title})
      via：這幾行（要連在一起）下面先併在一起，經過 c 這個接點再到 F2（例如全部經過 TH-RY 的 b 接點）
    回傳 SVG 字串 */
-const LD={CW:84,RH:62,J:0.22};
+const LD={CW:84,RH:62,J:0.22,std:'jis'};/* std：'jis' 日規、'iec' 歐規 */
 const ldLoad=n=>!!n&&!n.par&&(n.k==='coil'||n.k==='lamp'||n.k==='bz');
 /* 尺寸：w 欄數；pre 負載上面佔幾列；post 負載下面佔幾列；term 會不會接到 F2 */
 function ldSize(n){
@@ -24,12 +24,13 @@ function ldSize(n){
 }
 function ldSym(n,x,y){/* 中心 (x,y)，直的 */
   const {RH}=LD;
+  if(ldLoad(n)&&LD.std==='iec'){const w=n.k==='coil'?14:0;return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,'iec')}</g>`+(n.k==='coil'?`<text x="${x}" y="${y}" class="ldc" style="font-size:8.5px">${n.t||''}</text>`:`<text x="${x+15}" y="${y+4}" class="ldt">${n.t||''}</text>`)+(n.p?`<text x="${x+15}" y="${y+16}" class="ldp">${n.p}</text>`:'');}
   if(ldLoad(n)){const r=15;
     let s=`<line x1="${x}" y1="${y-RH/2}" x2="${x}" y2="${y-r}"/><line x1="${x}" y1="${y+r}" x2="${x}" y2="${y+RH/2}"/><circle cx="${x}" cy="${y}" r="${r}" class="ldf"/>`;
     if(n.k!=='coil')[45,135,225,315].forEach(a=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);s+=`<line x1="${x+c*(r+2)}" y1="${y+q*(r+2)}" x2="${x+c*(r+7)}" y2="${y+q*(r+7)}" stroke-width="1.2"/>`;});
     s+=`<text x="${x}" y="${y}" class="ldc">${n.t||''}</text>`;
     return s+(n.p?`<text x="${x+r+5}" y="${y+r+2}" class="ldp">${n.p}</text>`:'');}
-  return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k)}</g>`+
+  return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,LD.std)}</g>`+
     `<text x="${x+(/^pb/.test(n.k)?21:15)}" y="${y-3}" class="ldt">${n.t||''}</text>`+(n.p?`<text x="${x+15}" y="${y+11}" class="ldp">${n.p}</text>`:'');
 }
 function LDIA(spec){
