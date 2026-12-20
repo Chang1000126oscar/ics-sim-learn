@@ -284,3 +284,7 @@ body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
  body.lrn-only.lrn-read #lrn{width:min(960px,100%)}
  body.lrn-only #lrn .lrnBody{font-size:15px}
 }
+/* 符號分上下兩半上色（Chang 2026-12-20） */
+.ldia .ldhalf{pointer-events:none}.ldia .ldhalf.lddone{color:#2e9d57}.ldia .ldhalf.ldcur{color:#e8590c}
+.ldia .ldhalf.ldcur line,.ldia .ldhalf.ldcur path,.ldia .ldhalf.ldcur circle{stroke-width:2.6}
+.ldia .ldhalf text{visibility:hidden}/* 名稱不重複畫 */

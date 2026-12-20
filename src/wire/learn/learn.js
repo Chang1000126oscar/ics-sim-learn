@@ -154,14 +154,17 @@ function lrnAnimNets(A,m,G,nt){const by={};m.els.forEach(e=>by[e.id]=e);
   const cand={};G.E.forEach((e,i)=>{const T=symN[i];if(T.length!==2)return;[e.a,e.b].forEach(d=>{const r=dn.f(d),c=new Set(T);cand[r]=cand[r]?new Set([...cand[r]].filter(x=>c.has(x))):c;});});
   const net={};for(let it=0;it<6;it++){Object.keys(cand).forEach(r=>{if(net[r]!=null)return;const c=[...cand[r]];if(c.length===1)net[r]=c[0];});
     G.E.forEach((e,i)=>{const T=symN[i];if(T.length!==2)return;const ra=dn.f(e.a),rb=dn.f(e.b);if(net[ra]!=null&&net[rb]==null)net[rb]=T.find(x=>x!==net[ra]);if(net[rb]!=null&&net[ra]==null)net[ra]=T.find(x=>x!==net[rb]);});}
-  A.nt=nt;A.net={full,ck,NT,dn,net,symN};}
+  A.nt=nt;A.net={full,ck,NT,dn,net,symN,E:G.E.map(e=>[e.a,e.b])};}
 function lrnAnimHl(A){const N=A.net;if(!N)return;const sh=(()=>{const P={},f=x=>{while(P[x]!=null&&P[x]!==x)x=P[x];return x;};return {f:x=>{if(P[x]==null)P[x]=x;return f(x);},u:(a,b)=>{const x=sh.f(a),y=sh.f(b);if(x!==y)P[x]=y;}};})();
   A.pre.concat(A.all.slice(0,A.i)).forEach(w=>sh.u(N.ck(w.a),N.ck(w.b)));
   const done=r=>{const S=N.NT[r];if(!S||!S.size)return false;const k=[...S],f=sh.f(k[0]);return k.every(x=>sh.f(x)===f);};
   const lw=A.i&&A.i<A.all.length?A.all[A.i-1]:null,curN=lw?N.full.f(N.ck(lw.a)):null,curT=lw?new Set([N.ck(lw.a),N.ck(lw.b)]):new Set();
   LD.hlN=d=>{const r=N.net[N.dn.f(d)];if(r==null)return '';if(r===curN)return 'cur';return done(r)?'done':'';};
   const W=new Set();A.all.slice(0,A.i).forEach(w=>{W.add(N.ck(w.a));W.add(N.ck(w.b));});/* 動畫裡接過的端子（不算原本就接好的門上那段） */
-  LD.hl=i=>{const T=N.symN[i]||[],raw=(A.nt[i]||[]).map(s=>{const id=+s.split(':')[0];return N.ck([id,s.slice(s.indexOf(':')+1)]);});if(!T.length)return '';if(raw.some(t=>curT.has(t)))return 'cur';if(T.every(done)||raw.every(t=>W.has(t)))return 'done';return raw.some(t=>W.has(t))?'part':'';};/* part＝接好一頭（Chang 2026-12-20：MC1 接好了圖上卻沒顯示） */}
+  LD.hl=i=>{const T=N.symN[i]||[],raw=(A.nt[i]||[]).map(s=>{const id=+s.split(':')[0];return N.ck([id,s.slice(s.indexOf(':')+1)]);});if(!T.length||raw.length!==2)return '';
+    /* 哪一個端子在上面：電路圖上面那個點對到的電位 */const e=N.E[i];let top=0;if(e){const rt=N.net[N.dn.f(e[0])];if(rt!=null&&N.full.f(raw[1])===rt&&N.full.f(raw[0])!==rt)top=1;}
+    const st=k=>curT.has(raw[k])?'c':(W.has(raw[k])||done(N.full.f(raw[k])))?'d':'n',a=st(top),b=st(1-top);
+    if(a==='d'&&b==='d')return 'done';if(a==='n'&&b==='n')return '';return `h-${a}-${b}`;};/* 分上下兩半（Chang 2026-12-20） */}
 function lrnAnimFocus(){const A=LRN.an;if(!A)return;if(!A.follow||A.i===0||A.i>=A.all.length){if(A.i===0||A.i>=A.all.length)lrnViewTo(null);return;}
   const w=A.all[A.i-1],P=[w.a,w.b].map(([id,t])=>{const e=byId[id];return e?termPos(e,t):null;}).filter(Boolean);if(!P.length)return;
   const xs=P.map(q=>q.x),ys=P.map(q=>q.y),mg=140;lrnViewTo([Math.min(...xs)-mg,Math.min(...ys)-mg,Math.max(...xs)+mg,Math.max(...ys)+mg]);}
@@ -269,7 +272,7 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
     if(p.anim&&LRN.an){const A=LRN.an;ah=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
 <div class="lrow"><button class="btn" data-l="a0" title="從頭">⏮</button><button class="btn" data-l="ap" title="上一條">◀</button><button class="btn pri" data-l="aplay">${A.play?'暫停':'播放'}</button><button class="btn" data-l="an" title="下一條">▶</button><button class="btn" data-l="aend" title="全部">⏭</button>
 <select data-l="aspd" aria-label="速度"><option value="0.25"${A.spd===0.25?' selected':''}>慢</option><option value="0.5"${A.spd===0.5?' selected':''}>一般</option><option value="1"${A.spd===1?' selected':''}>快</option></select></div>
-<div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>${A.why&&A.why[A.i-1]?`<div class="lwhy">${lrnEsc(A.why[A.i-1])}</div>`:''}`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了　<i style="color:#2e9d57;opacity:.55">淡綠</i>＝接好一頭</div>`:''}</div>`;
+<div class="ln">第 ${A.i} / ${A.all.length} 條線　<label style="white-space:nowrap"><input type="checkbox" data-l="afol"${A.follow?' checked':''}> 跟著放大</label></div>${A.i&&A.desc[A.i-1]?`<div class="ldesc">這條：<b>${lrnEsc(A.desc[A.i-1])}</b></div>${A.why&&A.why[A.i-1]?`<div class="lwhy">${lrnEsc(A.why[A.i-1])}</div>`:''}`:''}${A.nt?`<div class="lleg">電路圖：<i style="color:#e8590c">橘色</i>＝正在接　<i style="color:#2e9d57">綠色</i>＝接好了（接好一頭＝只亮那一半）</div>`:''}</div>`;
     if(A.nt)lrnAnimHl(A);}
     /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${p.sim?lrnSimBox(M?Object.assign({},p,{dia:lrnMapSpec(p.dia,M)}):p):lrnDia(lrnMapSpec(p.dia,M))}<div class="ltx">${lrnMapTxt(p.html||'',M)}</div>`;LD.hl=null;LD.hlN=null;
     if(p.build){h+=`<p class="ln lphn">學校盤面很大，手機接線建議橫放、兩指放大；用電腦或平板會比較好接。</p>${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;

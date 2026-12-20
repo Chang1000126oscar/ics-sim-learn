@@ -23,7 +23,11 @@ function ldSize(n){
   return {w:1,pre:ldLoad(n)?0:1,post:0,term:ldLoad(n)};
 }
 /* 每個符號照畫的順序編號（LD.nodes），動畫時 LD.hl(第幾個) 回傳 'cur'（正在接）或 'done'（接好了）來上色 */
-function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i,n):'';return `<g class="ldn k-${(n.k||'').replace(/[^a-z-]/g,'')}${c?' ld'+c:''}" data-i="${i}">${ldSym0(n,x,y)}</g>`;}
+function ldSym(n,x,y){const i=(LD.nodes=LD.nodes||[]).push(n)-1,c=LD.hl?LD.hl(i,n):'',k=(n.k||'').replace(/[^a-z-]/g,'');
+  /* 分上下兩半上色（Chang 2026-12-20：接上面只亮上面，下面接了下面才亮）：c＝'h-上-下'，各是 c（正在接）／d（接好了）／n（還沒） */
+  if(/^h-/.test(c)){const [,t,b]=c.split('-'),S=ldSym0(n,x,y),cl={c:'cur',d:'done'},half=(v,ins)=>cl[v]?`<g class="ldhalf ld${cl[v]}" style="clip-path:inset(${ins})" aria-hidden="true">${S}</g>`:'';
+    return `<g class="ldn k-${k}" data-i="${i}">${S}${half(t,'0 0 50% 0')}${half(b,'50% 0 0 0')}</g>`;}
+  return `<g class="ldn k-${k}${c?' ld'+c:''}" data-i="${i}">${ldSym0(n,x,y)}</g>`;}
 function ldSym0(n,x,y){/* 中心 (x,y)，直的 */
   const {RH}=LD;
   if(ldLoad(n)&&LD.std==='iec'){return `<g transform="translate(${x} ${y}) rotate(90) scale(${RH/60})">${LSYMG(n.k,'iec')}</g>`+(/coil$/.test(n.k)?`<text x="${x+22}"/* 往右一點，計時器外圈才不會壓到名稱 */ y="${y+4}" class="ldt">${n.t||''}</text>`:`<text x="${x+15}" y="${y+4}" class="ldt">${n.t||''}</text>`)+(n.p?`<text x="${x+15}" y="${y+16}" class="ldp">${n.p}</text>`:'');}
