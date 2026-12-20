@@ -4222,7 +4222,7 @@ const LDR={
  multi:{rungs:[[lc('pb-b','PB1'),lc('pb-b','PB2'),lpar([lc('pb-a','PB3')],[lc('pb-a','PB4')],[lc('a','MC1')]),lc('coil','MC1')]]},
  lamp:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lpar([lc('coil','MC1')],[lc('lamp','RL')])],[lc('b','MC1'),lc('lamp','GL')]]},
  inter:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lc('b','MC2'),lc('coil','MC1')],[lc('pb-b','PB3'),lpar([lc('pb-a','PB4')],[lc('a','MC2')]),lc('b','MC1'),lc('coil','MC2')]]},
- chain:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')]),lc('coil','MC1')],[lc('pb-b','PB3'),lc('a','MC1'),lpar([lc('pb-a','PB4')],[lc('a','MC2')]),lc('coil','MC2')]]},
+ chain:{rungs:[[lpar([lc('a','MC2')],[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','MC1')])]),lc('coil','MC1')],/* MC2 a 從 F1 並到 MC1 線圈上面（反序停止，跟 2-3 同接法，Chang 2026-12-20） */[lc('pb-b','PB3'),lc('a','MC1'),lpar([lc('pb-a','PB4')],[lc('a','MC2')]),lc('coil','MC2')]]},
  timer:{rungs:[[lc('pb-b','PB1'),lpar([lc('pb-a','PB2')],[lc('a','X','1-3')]),lpar([lc('coil','X')],[lc('oncoil','T')])],[lc('tm-a','T','8-6'),lc('coil','MC1')]]}
 };
 
@@ -4263,8 +4263,8 @@ LCOURSE.push(
    {title:'指示燈',dia:LDR.lamp,sim:true,html:`<p><b>運轉燈</b>：並在線圈旁邊，或串 MC 的 a 接點。<br><b>停止燈</b>：串 MC 的 b 接點，MC 沒動作時亮。</p>`},
    {title:'互鎖',dia:LDR.inter,sim:true,html:`<p><b>互鎖</b>：在對方線圈前面串<b>自己的 b 接點</b>。</p>
 <ol class="lsteps"><li>按 PB2：MC1 動作並自保持，<b>MC1 的 b 打開</b>。</li><li>這時按 PB4：MC2 那條被 MC1 b 擋住，<b>MC2 不會動</b>。</li><li>按 PB1 停 MC1，MC1 b 接回來，再按 PB4，MC2 才會動作；換成 MC2 b 擋住 MC1。</li></ol>`},
-   {title:'順序',dia:LDR.chain,sim:true,html:`<p><b>順序</b>：在後面那台的回路<b>串前一台的 a 接點</b>。</p>
-<ol class="lsteps"><li>先按 PB4：MC2 那條串了 MC1 a，MC1 沒動作是斷的，<b>MC2 不會動</b>。</li><li>按 PB2：MC1 動作並自保持，MC1 a 接通。</li><li>再按 PB4：<b>MC2 才會動作</b>。</li><li>按 PB1 停 MC1：MC1 a 打開，MC2 也跟著停。</li></ol>`},
+   {title:'順序',dia:LDR.chain,sim:true,html:`<p><b>順序啟動</b>：在後面那台的回路<b>串前一台的 a 接點</b>。<br><b>反序停止</b>：後面那台的 a 接點<b>並在前一台的停止按鈕外面</b>（從 F1 直接接到 MC1 線圈上面）。</p>
+<ol class="lsteps"><li>先按 PB4：MC2 那條串了 MC1 a，MC1 沒動作是斷的，<b>MC2 不會動</b>。</li><li>按 PB2：MC1 動作並自保持，MC1 a 接通。</li><li>再按 PB4：<b>MC2 才會動作</b>，並在 PB1 外面的 MC2 a 也接通。</li><li>這時按 PB1：電從 MC2 a 繞過去，<b>MC1 停不了</b>。</li><li>要先按 PB3 停 MC2，再按 PB1 才停得了 MC1。</li></ol>`},
    {title:'計時器當條件',dia:LDR.timer,sim:true,html:`<p>計時器的接點也只是 a、b 接點，只是會<b>晚一點才動作</b>。</p>
 <p>例如：X 自保持的同時讓 T 通電，時間到 T 的 8-6 接通，MC1 才動作＝<b>延時啟動</b>。</p>`}],
    prac:{qs:[
