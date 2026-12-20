@@ -126,7 +126,10 @@ aux:{name:'輔助接點 AP（正面，裝在 MC 上）',g:1,tag:'AU',size:el=>({
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
   draw(el,s){const {w,h}=DEF.aux.size(el);const hh=auxHost(el);const a=!!(hh&&S(hh.id).act);
    const g=R(1,1,w-2,h-2,4)+`<rect x="${w/2-22}" y="35" width="44" height="18" rx="2" class="pk"/><rect x="${w/2-18}" y="${a?41:36}" width="36" height="10" rx="2" class="${a?'onf':'cs'}"/>`+tlabels(el);
-   return hh&&hh.props&&hh.props.brand==='shihlin'?`<g class="auxw">${g}</g>`:g;}},/* 士林上掛輔助接點 AP 是白色外殼（Chang 2026-12-20） */
+   if(!(hh&&hh.props&&hh.props.brand==='shihlin'))return g;
+   /* 士林上掛輔助接點（照 Chang 拍的實物，2026-12-20）：白色外殼，上下各一排螺絲；中間是凸起的平台，每一組接點之間有分隔線，正中間一個圓形商標座；看不到動作窗 */
+   const n=auxPairs(el).length;let d='';for(let i=1;i<n;i++){const x=10+22*i;d+=Math.abs(x-w/2)<4?`M${x} 20V34M${x} 50V64`:`M${x} 20V64`;}
+   return `<g class="auxw">${R(1,1,w-2,h-2,4)}<rect x="5" y="20" width="${w-10}" height="44" rx="2" fill="#f8f9fa" stroke="#aab2b8" stroke-width="1"/><path d="${d}" stroke="#aab2b8" stroke-width="1" fill="none"/><circle cx="${w/2}" cy="42" r="6.5" fill="#d5d9dd" stroke="#9aa3aa" stroke-width="1"/>${tlabels(el)}</g>`;}},
 auxs:{name:'輔助接點 APS-11（側掛，裝在 MC 左邊）',g:1,tag:'AS',size:()=>({w:46,h:176}),
   terms:el=>{const P=auxPairs(el),r=[];P.forEach(([x,y],i)=>{r.push({id:x,x:14,y:14+i*26,vx:-1},{id:y,x:14,y:162-i*26,vx:-1});});return r;},
   sw:(el,s)=>{const h=auxHost(el);const a=h?!!S(h.id).act:false;return auxPairs(el).map(([x,y,k])=>[x,y,k==='a'?a:!a]);},
