@@ -201,7 +201,7 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 .lsimd .ldn.ldact .mvt{transform:translate(-10px,-2.6px) rotate(24deg) translate(10px,2.6px)}
 .lsimd .ldn.k-a.ldact .mvl{transform:translate(3.4px,0px)}.lsimd .ldn.k-a.ldact .mvr{transform:translate(-3.4px,0px)}
 .lsimd .ldn.k-b.ldact .mvl{transform:translate(-3px,0px)}.lsimd .ldn.k-b.ldact .mvr{transform:translate(3px,0px)}.lsimd .ldn.k-b.ldact .mvs{opacity:0}
-.lsimd .ldn.ldcl{color:#2f9e44}
+.lsimd .ldn.ldcl{color:inherit}.lsimd .ldn.lhot{color:#e03131}.lsimd .ldn.lret{color:#1c7ed6}/* 接點接通跟線同色，不用綠色（Chang 2026-12-20） */
 .lsimd .ldn.ldon{color:#e03131}.lsimd .ldn.ldon .lcf,.lsimd .ldn.ldon .ldf{fill:#ffc9c9}
 .lsimd .ldn.k-lamp.ldon .ldf{fill:#ffd43b;filter:drop-shadow(0 0 5px #fab005)}.lsimd .ldn.k-lamp.ldon{color:#e67700}
 .lsimd .ldn.k-bz.ldon{animation:lbz .15s linear infinite}@keyframes lbz{50%{transform:translate(0.6px,0)}}
