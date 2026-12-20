@@ -4110,8 +4110,9 @@ function lrnBuildCheck(){const p=lrnCur().page;if(rt.mode!=='edit')setMode('edit
 /* ---- 畫小窗 ---- */
 function lrnSyms(list,one){list=(list||[]).filter(x=>x&&x[0]);if(!list.length)return '';
   if(one)return `<div class="lsyms">${list.map(([k,t,sd])=>`<figure>${LSYM(k,t,sd||'iec')}</figure>`).join('')}</div>`;
+  /* 有寫名稱（第三格）的頁面：符號下面不寫 T，改在每一排下面寫名稱；日規線圈圓圈裡還是寫 T */
   const cap=list.some(x=>x[2])?`<div class="lsrow lscap"><span class="lstd"></span>${list.map(x=>`<figure>${lrnEsc(x[2]||'')}</figure>`).join('')}</div>`:'';
-  return `<div class="lsyms two"><div class="lsrow"><span class="lstd">歐規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'iec')}</figure>`).join('')}</div><div class="lsrow"><span class="lstd">日規</span>${list.map(([k,t])=>`<figure>${LSYM(k,t,'jis')}</figure>`).join('')}</div>${cap}</div>`;}
+  return `<div class="lsyms two"><div class="lsrow"><span class="lstd">歐規</span>${list.map(([k,t,c])=>`<figure>${LSYM(k,c?'':t,'iec')}</figure>`).join('')}</div>${cap}<div class="lsrow lsj"><span class="lstd">日規</span>${list.map(([k,t,c])=>`<figure>${LSYM(k,c&&!LJIN(k)?'':t,'jis')}</figure>`).join('')}</div>${cap}</div>`;}
 function lrnDia(sp){return sp?`<div class="ldstd" role="group" aria-label="符號"><button class="btn${LD.std==='iec'?' pri':''}" data-std="iec">歐規</button><button class="btn${LD.std==='jis'?' pri':''}" data-std="jis">日規</button></div><div class="ldwrap" title="點一下放大">${LDIA(sp)}</div>`:'';}
 function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
 function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
@@ -4331,7 +4332,7 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 /* 歐規／日規兩排符號 */
 .lsyms.two{flex-direction:column;gap:2px;align-items:stretch}
 .lsrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
-.lsrow+.lsrow{border-top:1px dashed var(--rule);padding-top:4px}
+.lsrow.lsj{border-top:1px dashed var(--rule);padding-top:4px}
 .lstd{font-size:12px;font-weight:700;color:var(--muted);width:34px;flex:none}
 .lsym .lsin{stroke:none;fill:currentColor;font:700 7px var(--font-mono);text-anchor:middle;dominant-baseline:central}
 .ldstd{display:flex;gap:4px;justify-content:flex-end;margin:2px 0 -2px}
@@ -4344,6 +4345,7 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lpin .lplk.a{stroke:#2e8b57;stroke-dasharray:7 6}
 .lpin.big svg{width:230px!important}
 @media (max-width:820px){.lpin.big{flex-direction:column}.lpin.big svg{width:200px!important}}
+.lsyms.two .lscap{margin:-18px 0 6px}
 .lsyms.two .lscap figure{text-align:center;font-size:12.5px;font-weight:700;color:var(--steel)}
 </style>
 
