@@ -3711,7 +3711,7 @@ function LSYMG(kind,std,flat){/* flat：第 1 章符號頁（橫放），文字�
      線圈 S00305（長方形，長邊跟電線垂直）；通電延時線圈 S00312（旁邊一格打 ×）、斷電延時線圈 S00311（旁邊一格塗黑）；
      指示燈 S00965（圓圈打 ×）；蜂鳴器 S00973（半圓，平的那邊朝上，兩隻腳從圓弧那邊出來）。
      閃爍電驛：IEC 60617 沒有專用符號（2026-12-20 查過線圈的所有變化型 S00305～S00326 都沒有）。
-     歐洲實際畫法＝一般線圈，用文字標明是閃爍電驛（Chang 2026-12-20 選這種）：線圈方框裡寫「閃爍」；閃爍接點就畫一般 a、b。 */
+     歐洲實際畫法＝一般線圈，用文字標明是閃爍電驛（Chang 2026-12-20 選這種）：線圈方框裡寫「FR」（Chang 2026-12-20 改，原本寫「閃爍」）；閃爍接點就畫一般 a、b。 */
   const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w||1.6}"/>`;
   const P=(d,w,dash,fill)=>`<path d="${d}" stroke-width="${w||1.4}"${dash?` stroke-dasharray="${dash}"`:''} fill="${fill||'none'}"/>`;
   const f=v=>(+v.toFixed(2));
@@ -3727,10 +3727,10 @@ function LSYMG(kind,std,flat){/* flat：第 1 章符號頁（橫放），文字�
       s+=P(`M${f(ax)} ${-h}H${f(bx(-h))}M${f(ax)} ${h}H${f(bx(h))}`,1.2)+P(on?`M${cx} ${-r}A${r} ${r} 0 0 0 ${cx} ${r}`:`M${cx} ${-r}A${r} ${r} 0 0 1 ${cx} ${r}`,1.5);}
   }else if(base==='coil'||base==='oncoil'||base==='offcoil'){
     s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`;
-    if(base!=='coil')s+=`<rect x="-14" y="-7" width="7" height="14" stroke-width="1.4" class="${base==='offcoil'?'lsk':'lsf'}"/>`+(base==='oncoil'?L(-14,-7,-7,7,1.1)+L(-7,-7,-14,7,1.1):'');}
+    if(base!=='coil')s+=`<rect x="-14" y="-7" width="7" height="14" stroke-width="1.4" class="${base==='offcoil'?'lsk':'lsf'}"/>`+(base==='oncoil'?`<g class="lsx">${L(-14,-7,-7,7,1.1)+L(-7,-7,-14,7,1.1)}</g>`:'');}
   else if(base==='frcoil'){s+=L(0,-30,0,-7)+L(0,7,0,30)+`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`;
-    if(!flat)s+=`<text x="0" y="0.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃爍</text>`;/* 電路圖：轉回直的後字是正的 */
-    else{const t=`<text x="0" y="-4" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃</text><text x="0" y="4.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">爍</text>`;
+    if(!flat)s+=`<text class="lsx" x="0" y="0.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">FR</text>`;/* 電路圖：轉回直的後字是正的 */
+    else{const t=`<text class="lsx" x="0" y="0.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">FR</text>`;
       return `<g stroke="currentColor" stroke-linecap="round" fill="none"><g transform="rotate(-90)">${s}</g></g><g transform="rotate(180)">${t}</g>`;}/* 符號頁：方框是直的，字直著寫（LSYM 會整組轉 180 度，這裡先轉回來） */}
   /* 主電路熱元件＝S00325（熱動電驛的操作元件）：跟線圈一樣的橫方框，電線穿進去、在框裡往旁邊折一下（熱效應記號 S00120） */
   else if(base==='heat'){s+=`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`+P('M0 -30V-3.5H7V3.5H0V30',1.6);}
@@ -3831,7 +3831,7 @@ const LCOURSE=[
     html:`<p><b>線圈</b>畫圓圈，圓圈裡寫 FR。</p>
 <p><b>接點</b>：可動片（一根槓）中間一個<b>菱形</b>，a 的槓在上面、b 的槓在下面。</p>
 <p>線圈通電後，兩組接點照設定的時間<b>輪流</b>通、斷。</p>
-<p class="ln">歐規（IEC）沒有閃爍電驛專用的符號：線圈畫一般的長方形，方框裡寫「閃爍」標明；接點就畫一般的 a、b 接點，靠名稱 FR 分辨。</p>`},
+<p class="ln">歐規（IEC）沒有閃爍電驛專用的符號：線圈畫一般的長方形，方框裡寫「FR」標明是閃爍電驛；接點就畫一般的 a、b 接點，靠名稱 FR 分辨。</p>`},
    {title:'指示燈、蜂鳴器',syms:[['lamp','PL'],['bz','BZ']],
     html:`<p><b>指示燈</b>畫圓圈加光芒，<b>圓圈裡寫燈的名稱</b>（RL、GL、PL1…），實物端子是 <b>X1、X2</b>。</p>
 <p><b>蜂鳴器</b>跟燈一樣畫圓圈加光芒，裡面寫 BZ。</p>
@@ -5018,6 +5018,12 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 .lsimd .ldn .ldf,.lsimd .ldn .lcf,.lsimd .ldn .lsf{transition:fill .2s,filter .2s}
 .lsimd circle.lring{fill:none;stroke:#f59f00;stroke-width:2.6;stroke-linecap:round;transition:stroke-dasharray .1s linear,opacity .2s,stroke .2s}
 .lsimd circle.lring.full{stroke:#e03131}
+
+/* 通電的器具：實心紅底、白字、亮外框，深色淺色背景都看得清楚（Chang 2026-12-20） */
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldf,.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .lsf{fill:#e03131;stroke:#ff8787}
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldc{fill:#fff}
+.lsimd .ldn.ldon .lsx{stroke:#fff;color:#fff}.lsimd .ldn.ldon text.lsx{fill:#fff!important}
+.lsimd .ldn.ldon .lsk{fill:#fff}
 </style>
 
 <style>#app{padding-left:8px!important;padding-right:8px!important;padding-block:8px!important}</style>

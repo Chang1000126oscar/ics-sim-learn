@@ -230,3 +230,9 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 .lsimd .ldn .ldf,.lsimd .ldn .lcf,.lsimd .ldn .lsf{transition:fill .2s,filter .2s}
 .lsimd circle.lring{fill:none;stroke:#f59f00;stroke-width:2.6;stroke-linecap:round;transition:stroke-dasharray .1s linear,opacity .2s,stroke .2s}
 .lsimd circle.lring.full{stroke:#e03131}
+
+/* 通電的器具：實心紅底、白字、亮外框，深色淺色背景都看得清楚（Chang 2026-12-20） */
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldf,.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .lsf{fill:#e03131;stroke:#ff8787}
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldc{fill:#fff}
+.lsimd .ldn.ldon .lsx{stroke:#fff;color:#fff}.lsimd .ldn.ldon text.lsx{fill:#fff!important}
+.lsimd .ldn.ldon .lsk{fill:#fff}
