@@ -236,3 +236,6 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 .lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldc{fill:#fff}
 .lsimd .ldn.ldon .lsx{stroke:#fff;color:#fff}.lsimd .ldn.ldon text.lsx{fill:#fff!important}
 .lsimd .ldn.ldon .lsk{fill:#fff}
+
+/* 教學版不放三用電表（Chang 2026-12-20：功能還不完善、也用不到；程式留著） */
+body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}

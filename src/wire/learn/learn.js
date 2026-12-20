@@ -340,6 +340,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
   hd.addEventListener('pointerup',()=>{dg=null;});
   /* 只有教學：小窗固定在右邊、盤面清空、直接打開 */
   if(LRN_ONLY){document.body.classList.add('lrn-only');document.title='配線教學';
+    newColor='y';newSize='1.25';/* 接線固定 1.25 mm² 黃色 */if(rt.meter)setMeter(false);/* 三用電表：功能還不完善，教學版隱藏（程式留著，Chang 2026-12-20） */
     const app=document.getElementById('app');app.appendChild(w);
     LRN.sbx={j:JSON.stringify({els:[],wires:[]}),hist:[],hi:0};loadModel({els:[],wires:[]});hist=[snap()];hi=0;updBtns();document.body.classList.add('lrn-lock');
     hd.style.cursor='default';lrnOpen(true);}

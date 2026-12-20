@@ -175,7 +175,7 @@ document.getElementById('zIn').onclick=()=>{const r=svg.getBoundingClientRect();
 document.getElementById('zOut').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/1.2,r.width/2,r.height/2);};
 document.getElementById('zFit').onclick=fit;
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
-  if(rt.mode==='edit'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-6]$/.test(e.key)){const k=Object.keys(WC)[+e.key-1];newColor=k;try{localStorage.setItem('pwsim-color',k);}catch(x){}if(sel&&sel.wire){const w=M.wires.find(x=>x.id===sel.wire);if(w){w.c=k;commit();}}renderInsp();toast(`新線顏色：${WC[k][0]}${sel&&sel.wire?'（選取的線也改了）':''}`);return;}
+  if(rt.mode==='edit'&&!(typeof LRN_ONLY!=='undefined'&&LRN_ONLY)/* 教學版線色固定黃色 */&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-6]$/.test(e.key)){const k=Object.keys(WC)[+e.key-1];newColor=k;try{localStorage.setItem('pwsim-color',k);}catch(x){}if(sel&&sel.wire){const w=M.wires.find(x=>x.id===sel.wire);if(w){w.c=k;commit();}}renderInsp();toast(`新線顏色：${WC[k][0]}${sel&&sel.wire?'（選取的線也改了）':''}`);return;}
   if(e.key===' '&&rt.mode==='run'&&rt.paused){e.preventDefault();goOn();return;}
   if(e.key==='Escape'){if(holeMode!=null){holeMode=null;refreshPanels();}pending=null;if(multi.size){multi=new Set();multiW=new Set();refreshPanels();}dirty=true;renderHud();}
   if(rt.mode==='edit'&&e.key.startsWith('Arrow')&&selIds().length){e.preventDefault();const k=e.shiftKey?20:5;nudge(e.key==='ArrowLeft'?-k:e.key==='ArrowRight'?k:0,e.key==='ArrowUp'?-k:e.key==='ArrowDown'?k:0);return;}
