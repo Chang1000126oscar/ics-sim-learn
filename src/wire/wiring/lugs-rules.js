@@ -108,14 +108,14 @@ function wireBefore(x,w){return M.wires.indexOf(x)<M.wires.indexOf(w);}
 function lowWirePaths(w){const out=[];['a','b'].forEach(e=>{const E=byId[w[e][0]];if(!E)return;const T=termsOf(E).find(t=>t.id===w[e][1]);if(!T||!T.over)return;
   M.wires.forEach(x=>{if(x===w||LOWW.has(x.id)||!wireBefore(x,w))return;const f=x.a[0]===E.id&&x.a[1]===T.over?'a':x.b[0]===E.id&&x.b[1]===T.over?'b':null;if(!f)return;
     LOWW.add(x.id);let P;try{P=wirePts(x);}finally{LOWW.delete(x.id);}if(P&&P.length>2)out.push({e,P:f==='a'?P:P.slice().reverse()});});});return out;}
-function routeAround(w,a,b,noHi){
+function routeAround(w,a,b,noHi,HO){
   /* 95→97、96→98：上排壓接端子一結束就往外側轉，沿著本體外面下來，從下面繞回進下排 */
   if(!noHi&&w.a[0]===w.b[0]){const E=byId[w.a[0]],ha=termHi(E,w.a[1]),hb=termHi(E,w.b[1]);if(E&&(ha||hb)&&!(ha&&hb)&&Math.round(a.dy||0)===Math.round(b.dy||0)&&a.dy&&!a.dx&&Math.abs(a.x-b.x)<12){
     const U=ha?a:b,D=ha?b:a,eu=ha?'a':'b',ed=ha?'b':'a',sg=Math.sign(U.dy),k=scOf(E),his=termsOf(E).filter(t=>t.over).map(t=>termPos(E,t.id)).filter(Boolean),xs=his.map(q=>q.x);
     const isLeft=U.x<=Math.min(...xs)+1,sx=isLeft?Math.min(...xs)-18*k-10:Math.max(...xs)+16*k+10,yU=U.y+sg*(lugLen(w,eu)+2),yD=D.y+sg*(lugLen(w,ed)+8);
     /* 同一行上下（95→97、96→98）：上層那顆直直往下，從下層螺絲正上方壓過去，到下層端子底下再 U 型繞回來插進去（Chang 2026-12-19） */
     if(Math.abs(U.x-D.x)<3){const P=[{x:U.x,y:U.y},{x:D.x,y:yD},{x:D.x,y:D.y}];return ha?P:P.reverse();}
-    const P=[{x:U.x,y:U.y},{x:U.x,y:yU},{x:sx,y:yU},{x:sx,y:yD},{x:D.x,y:yD},{x:D.x,y:D.y}];return ha?P:P.reverse();}}if(!noHi&&(termHi(byId[w.a[0]],w.a[1])||termHi(byId[w.b[0]],w.b[1]))){const R1=routeAround(w,a,b,2),R2=routeAround(w,a,b,1);if(!R1||!R2)return R1||R2;if(w.a[0]===w.b[0]&&Math.round(a.dx||0)===Math.round(b.dx||0)&&Math.round(a.dy||0)===Math.round(b.dy||0)&&Math.abs((b.x-a.x)*(a.dy||0)-(b.y-a.y)*(a.dx||0))<14)return R1;const cost=P=>{let c=0;for(let i=0;i<P.length-1;i++)c+=Math.abs(P[i+1].x-P[i].x)+Math.abs(P[i+1].y-P[i].y);return c+40*(P.length-2);};return cost(R1)<=cost(R2)?R1:R2;}
+    const P=[{x:U.x,y:U.y},{x:U.x,y:yU},{x:sx,y:yU},{x:sx,y:yD},{x:D.x,y:yD},{x:D.x,y:D.y}];return ha?P:P.reverse();}}if(!noHi&&(termHi(byId[w.a[0]],w.a[1])||termHi(byId[w.b[0]],w.b[1]))){const R1=routeAround(w,a,b,2,HO),R2=routeAround(w,a,b,1,HO);if(!R1||!R2)return R1||R2;if(w.a[0]===w.b[0]&&Math.round(a.dx||0)===Math.round(b.dx||0)&&Math.round(a.dy||0)===Math.round(b.dy||0)&&Math.abs((b.x-a.x)*(a.dy||0)-(b.y-a.y)*(a.dx||0))<14)return R1;const cost=P=>{let c=0;for(let i=0;i<P.length-1;i++)c+=Math.abs(P[i+1].x-P[i].x)+Math.abs(P[i+1].y-P[i].y);return c+40*(P.length-2);};return cost(R1)<=cost(R2)?R1:R2;}
   const HI=(E,t)=>noHi===2&&termHi(E,t);const MG=12,BEND=40;/* MG＝繞開器具的最小空隙；轉彎點用 LANE_MG */const Ea=byId[w.a[0]],Eb=byId[w.b[0]];if(!Ea||!Eb)return null;
   const stubL=(E,t,e)=>{const R=bodyRects(E).find(r=>t.x>=r[0]-4&&t.x<=r[2]+4&&t.y>=r[1]-4&&t.y<=r[3]+4);const dx=t.dx||0,dy=t.dy||0;let d=0;if(R)d=dx>0?R[2]-t.x:dx<0?t.x-R[0]:dy>0?R[3]-t.y:dy<0?t.y-R[1]:0;return Math.max(lugLen(w,e),Math.min(d+LANE_MG,(d+nextBody(E,t))/2));};
   let la=Math.max(HI(Ea,w.a[1])?lugLen(w,'a'):stubL(Ea,a,'a'),hiLen(w,'a'));const lb=Math.max(HI(Eb,w.b[1])?lugLen(w,'b'):stubL(Eb,b,'b'),hiLen(w,'b')),SB={x:b.x+(b.dx||0)*lb,y:b.y+(b.dy||0)*lb};let lbb=lb;{const adx=Math.round(a.dx||0),ady=Math.round(a.dy||0);if(!(HI(Ea,w.a[1])||HI(Eb,w.b[1]))&&adx===Math.round(b.dx||0)&&ady===Math.round(b.dy||0)&&(adx||ady)){const perp=Math.abs((b.x-a.x)*ady-(b.y-a.y)*adx);if(perp<14){const ab=(b.x-a.x)*adx+(b.y-a.y)*ady;
@@ -128,8 +128,10 @@ function routeAround(w,a,b,noHi){
   const LWP=lowWirePaths(w);LWP.forEach(({e,P})=>{const t=e==='a'?a:b,dx=Math.round(t.dx||0),dy=Math.round(t.dy||0);if(!(dx||dy))return;const A=P[0],B=P[1];
     if(Math.sign(Math.round(B.x-A.x))!==dx||Math.sign(Math.round(B.y-A.y))!==dy)return;const need=(B.x-t.x)*dx+(B.y-t.y)*dy+14;if(e==='a')la=Math.max(la,need);else lbb=Math.max(lbb,need);});
   let SA={x:a.x+(a.dx||0)*la,y:a.y+(a.dy||0)*la};if(lbb!==lb){SB.x=b.x+(b.dx||0)*lbb;SB.y=b.y+(b.dy||0)*lbb;}
-  const bx1=Math.min(SA.x,SB.x)-260,bx2=Math.max(SA.x,SB.x)+260,by1=Math.min(SA.y,SB.y)-260,by2=Math.max(SA.y,SB.y)+260;
-  const RS=[],RR=[];M.els.forEach(E=>{if(STRUCT.has(E.type)||E.type==='duct')return;bodyRects(E).forEach(r=>{if(r[2]<bx1||r[0]>bx2||r[3]<by1||r[1]>by2)return;RR.push(r);RS.push([r[0]-MG,r[1]-MG,r[2]+MG,r[3]+MG]);});});
+  let bx1=Math.min(SA.x,SB.x)-260,bx2=Math.max(SA.x,SB.x)+260,by1=Math.min(SA.y,SB.y)-260,by2=Math.max(SA.y,SB.y)+260;
+  /* 兩頭在軌道的兩側（例如底座下排接到上面的保險絲）：一定要從軌道的端頭繞過去，搜尋範圍放大到軌道兩端外面 */M.els.forEach(r=>{if(!isRail(r))return;const z=sizeOf(r),x1=r.x,y1=r.y,x2=r.x+z.w,y2=r.y+z.h;if(railV(r)){if(Math.max(SA.x,SB.x)>x2&&Math.min(SA.x,SB.x)<x1&&y2>by1&&y1<by2){by1=Math.min(by1,y1-60);by2=Math.max(by2,y2+60);}}else if(Math.max(SA.y,SB.y)>y2&&Math.min(SA.y,SB.y)<y1&&x2>bx1&&x1<bx2){bx1=Math.min(bx1,x1-60);bx2=Math.max(bx2,x2+60);}});
+  /* HO（後備用）：線頭器具裝在別的器具上（輔助接點裝在 MC 前面）時，底下那顆主體不算障礙，跟 bodyCross 不算主體一致 */const HX=new Set(HO?[Ea.props&&Ea.props.host,Eb.props&&Eb.props.host].filter(v=>v!=null):[]);
+  const RS=[],RR=[];M.els.forEach(E=>{if(STRUCT.has(E.type)||E.type==='duct'||HX.has(E.id))return;bodyRects(E).forEach(r=>{if(r[2]<bx1||r[0]>bx2||r[3]<by1||r[1]>by2)return;RR.push(r);RS.push([r[0]-MG,r[1]-MG,r[2]+MG,r[3]+MG]);});});
   /* 別條線的壓接端子也是障礙：線不能從別人的端子上壓過去 */
   const LZ=[];M.wires.forEach(x=>{if(x===w||!wireBefore(x,w))return;['a','b'].forEach(e=>{const q=x[e];if((q[0]===w.a[0]&&q[1]===w.a[1])||(q[0]===w.b[0]&&q[1]===w.b[1]))return;const E=byId[q[0]];if(!E||termLowAux(E,q[1]))return;if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===q[1])||{}).over===w[f][1]))return;const t=termPos(E,q[1]);if(!t||!(t.dx||t.dy))return;if(t.x<bx1||t.x>bx2||t.y<by1||t.y>by2)return;const L=lugLen(x,e)+3,h=7,ex=t.x+(t.dx||0)*L,ey=t.y+(t.dy||0)*L;LZ.push([Math.min(t.x,ex)-((t.dy||0)?h:0),Math.min(t.y,ey)-((t.dx||0)?h:0),Math.max(t.x,ex)+((t.dy||0)?h:0),Math.max(t.y,ey)+((t.dx||0)?h:0)]);});});
   auxZones(w).forEach(z=>LZ.push(z.r));
@@ -137,10 +139,12 @@ function routeAround(w,a,b,noHi){
   /* 只管器具旁邊那一段（貼著器具邊緣繞的）；離開器具以後各走各的 */
   LWP.forEach(({e,P})=>{const X=elBox(byId[w[e][0]]),R=60,h=7,c0=X[0]-R,c1=X[1]-R,c2=X[2]+R,c3=X[3]+R;for(let i=1;i<P.length-2;i++){const A=P[i],B=P[i+1],r=[Math.max(c0,Math.min(A.x,B.x)-h),Math.max(c1,Math.min(A.y,B.y)-h),Math.min(c2,Math.max(A.x,B.x)+h),Math.min(c3,Math.max(A.y,B.y)+h)];if(r[0]<r[2]&&r[1]<r[3])LZ.push(r);}});
   const ES=earlierSegs(w);
-  const key=[noHi||0,a.x,a.y,b.x,b.y,SA.x,SA.y,SB.x,SB.y].map(v=>Math.round(v)).join(',')+'|'+RS.concat(LZ).map(r=>r.map(Math.round).join(',')).join(';')+'|'+ES.map(([C,D])=>[C.x,C.y,D.x,D.y].map(Math.round).join(',')).join(';')+'|'+TZA.map(r=>r.map(Math.round).join(',')).join(';');const ck=w.id+':'+(noHi||0),c=ROUTE_C.get(ck);if(c&&c.k===key)return c.P&&c.P.map(q=>({...q}));
+  const key=[noHi||0,a.x,a.y,b.x,b.y,SA.x,SA.y,SB.x,SB.y].map(v=>Math.round(v)).join(',')+'|'+RS.concat(LZ).map(r=>r.map(Math.round).join(',')).join(';')+'|'+ES.map(([C,D])=>[C.x,C.y,D.x,D.y].map(Math.round).join(',')).join(';')+'|'+TZA.map(r=>r.map(Math.round).join(',')).join(';')+'|'+M.els.filter(isRail).map(r=>{const z=sizeOf(r);return [r.x,r.y,z.w,z.h].map(Math.round).join(',');}).join(';');const ck=w.id+':'+(noHi||0)+(HO?'h':''),c=ROUTE_C.get(ck);if(c&&c.k===key)return c.P&&c.P.map(q=>({...q}));
   const inside=(q)=>RR.some(r=>q.x>r[0]&&q.x<r[2]&&q.y>r[1]&&q.y<r[3]);
-  const segFree=(A,B)=>{const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);return !RR.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])&&!LZ.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1]);};
-  const AXC=[],HS=[];M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if((w.a[0]===E.id&&w.a[1]===t.id)||(w.b[0]===E.id&&w.b[1]===t.id))return;if(['a','b'].some(f=>w[f][0]===E.id&&(termsOf(E).find(x=>x.id===w[f][1])||{}).over===t.id))return;const q=termPos(E,t.id);if(!q||q.x<bx1||q.x>bx2||q.y<by1||q.y>by2)return;(termLowAux(E,t.id)?AXC:HS).push(q);});});
+  /* 軌道：線不能從軌道一邊穿到另一邊（railCross 會擋送電）；橫的軌道不能有直線段經過、直的軌道不能有橫線段經過。起點／終點本來就在軌道上的那條不管（跟以前一樣） */let RLB=[];
+  const segFree=(A,B)=>{const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);return !RR.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])&&!LZ.some(r=>lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])&&!RLB.some(b=>b.v?(ly===hy&&ly>b.y1&&ly<b.y2&&lx<b.x2&&hx>b.x1):(lx===hx&&lx>b.x1&&lx<b.x2&&ly<b.y2&&hy>b.y1));};
+  const AXC=[],HS=[];M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{/* 被蓋住的螺絲（MC 的 T 端子插了 TH-RY）、插腳不是會擋線的螺絲 */if(t.pin||coveredT(E,t.id))return;if((w.a[0]===E.id&&w.a[1]===t.id)||(w.b[0]===E.id&&w.b[1]===t.id))return;if(['a','b'].some(f=>w[f][0]===E.id&&(termsOf(E).find(x=>x.id===w[f][1])||{}).over===t.id))return;const q=termPos(E,t.id);if(!q||q.x<bx1||q.x>bx2||q.y<by1||q.y>by2)return;(termLowAux(E,t.id)?AXC:HS).push(q);});});
+  /* 不能在螺絲頭上轉彎（bodyCross 會判紅）：轉角離螺絲 11 以內就不轉；被蓋住的、墊高下層那顆不算，跟檢查一致 */const CTS=[];M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if(termLowAux(E,t.id)||t.pin||coveredT(E,t.id))return;const q=termPos(E,t.id);if(q&&q.x>=bx1-12&&q.x<=bx2+12&&q.y>=by1-12&&q.y<=by2+12)CTS.push(q);});});const CBC=new Map(),cornerBad=(x,y)=>{const k=x+','+y;let v=CBC.get(k);if(v===undefined){v=CTS.some(q=>Math.abs(q.x-x)<11&&Math.abs(q.y-y)<11);CBC.set(k,v);}return v;};
   const hsF=(A,B)=>!HS.some(q=>q.x>Math.min(A.x,B.x)-8&&q.x<Math.max(A.x,B.x)+8&&q.y>Math.min(A.y,B.y)-8&&q.y<Math.max(A.y,B.y)+8);
   const soft=(A,B)=>{let c=0;AXC.forEach(q=>{const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);if(q.x>lx-12&&q.x<hx+12&&q.y>ly-12&&q.y<hy+12)c+=80;});const lx=Math.min(A.x,B.x),hx=Math.max(A.x,B.x),ly=Math.min(A.y,B.y),hy=Math.max(A.y,B.y);RS.forEach(r=>{if(lx===hx){if(lx>r[0]+.5&&lx<r[2]-.5)c+=Math.max(0,Math.min(hy,r[3])-Math.max(ly,r[1]));}else if(ly>r[1]+.5&&ly<r[3]-.5)c+=Math.max(0,Math.min(hx,r[2])-Math.max(lx,r[0]));});TZA.forEach(r=>{if(lx<r[2]&&hx>r[0]&&ly<r[3]&&hy>r[1])c+=70;});return c*3+segOverlap(A,B,ES)*4;};
   let preA=[],postB=[],dA={x:Math.round(a.dx||0),y:Math.round(a.dy||0)},dB={x:-Math.round(b.dx||0),y:-Math.round(b.dy||0)};
@@ -148,19 +152,25 @@ function routeAround(w,a,b,noHi){
   const lzF=(A,B)=>!LZ.some(r=>Math.min(A.x,B.x)<r[2]&&Math.max(A.x,B.x)>r[0]&&Math.min(A.y,B.y)<r[3]&&Math.max(A.y,B.y)>r[1]);
   if(HI(Ea,w.a[1])&&inside(SA)){const e=esc(SA,SB,dA);if(e&&!lzF(SA,e.p))return null;if(e){preA=[{...SA}];SA=e.p;dA=e.d;}}
   if(HI(Eb,w.b[1])&&inside(SB)){const e=esc(SB,SA,{x:-dB.x,y:-dB.y});if(e&&!lzF(SB,e.p))return null;if(e){postB=[{...SB}];SB.x=e.p.x;SB.y=e.p.y;dB={x:9,y:9};}}
+  RLB=M.els.filter(isRail).map(r=>{const z=sizeOf(r);return {v:railV(r),x1:r.x,y1:r.y,x2:r.x+z.w,y2:r.y+z.h};}).filter(b=>![SA,SB].some(q=>q.x>b.x1&&q.x<b.x2&&q.y>b.y1&&q.y<b.y2));
   let P=null;
   if(!inside(SA)&&!inside(SB)&&segFree(a,SA)||true){
     const sn=(v,A,B)=>Math.abs(v-A)<8?A:Math.abs(v-B)<8?B:v;const xs=[...new Set([SA.x,SB.x,SA.x-14,SA.x+14,SB.x-14,SB.x+14,...RS.flatMap(r=>[r[0],r[2]]),...LZ.flatMap(r=>[r[0]-6,r[2]+6]),...AXC.concat(HS).flatMap(q=>[q.x-16,q.x+16]),...ES.filter(([C,D])=>Math.abs(C.x-D.x)<.5).flatMap(([C])=>[C.x-LANE_GAP,C.x+LANE_GAP])].map(v=>Math.round(sn(v,SA.x,SB.x)*2)/2))].filter(v=>v>=bx1&&v<=bx2).sort((p,q)=>p-q),ys=[...new Set([SA.y,SB.y,SA.y-14,SA.y+14,SB.y-14,SB.y+14,...RS.flatMap(r=>[r[1],r[3]]),...LZ.flatMap(r=>[r[1]-6,r[3]+6]),...AXC.concat(HS).flatMap(q=>[q.y-16,q.y+16,q.y+36]),...ES.filter(([C,D])=>Math.abs(C.y-D.y)<.5).flatMap(([C])=>[C.y-LANE_GAP,C.y+LANE_GAP])].map(v=>Math.round(sn(v,SA.y,SB.y)*2)/2))].filter(v=>v>=by1&&v<=by2).sort((p,q)=>p-q);
     const ix=v=>xs.indexOf(Math.round(v*2)/2),iy=v=>ys.indexOf(Math.round(v*2)/2),si=[ix(SA.x),iy(SA.y)],ti=[ix(SB.x),iy(SB.y)];
     if(si[0]>=0&&si[1]>=0&&ti[0]>=0&&ti[1]>=0&&!inside(SA)&&!inside(SB)){
       const D=[[1,0],[-1,0],[0,1],[0,-1]],d0=D.findIndex(d=>d[0]===dA.x&&d[1]===dA.y),dEnd=D.findIndex(d=>d[0]===dB.x&&d[1]===dB.y);
-      const W=xs.length,best=new Map(),open=[[0,0,si[0],si[1],d0,null]];const H=(i,j)=>Math.abs(xs[i]-SB.x)+Math.abs(ys[j]-SB.y);let found=null,it=0;
-      while(open.length&&it++<40000){let mi=0;for(let q=1;q<open.length;q++)if(open[q][0]<open[mi][0])mi=q;const cur=open.splice(mi,1)[0];const [f,g,i,j,d,par]=cur;
+      /* 待走清單用二元堆積（以前每一步都線性找最小再 splice，線一多要跑幾十秒）；同分時先放進去的先走，所以走出來的路線跟以前完全一樣 */
+      const W=xs.length,best=new Map(),open=[];let oseq=0;const oLess=(p,q)=>p[0]<q[0]||(p[0]===q[0]&&p[6]<q[6]);
+      const oPush=e=>{e[6]=oseq++;open.push(e);let k=open.length-1;while(k>0){const u=(k-1)>>1;if(!oLess(open[k],open[u]))break;const t=open[k];open[k]=open[u];open[u]=t;k=u;}};
+      const oPop=()=>{const top=open[0],lst=open.pop();if(open.length){open[0]=lst;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<open.length&&oLess(open[l],open[m]))m=l;if(r<open.length&&oLess(open[r],open[m]))m=r;if(m===k)break;const t=open[k];open[k]=open[m];open[m]=t;k=m;}}return top;};
+      oPush([0,0,si[0],si[1],d0,null]);
+      /* 每一段格線的代價（能不能走、靠近螺絲／舊線加多少分）只跟那一段有關：同一段從不同方向走過來不用重算 */const EC=new Map(),eCost=(i,j,nd,A,B)=>{const k=(j*W+i)*4+nd;let v=EC.get(k);if(v===undefined){v=(!segFree(A,B)||!hsF(A,B))?-1:soft(A,B);EC.set(k,v);}return v;};const H=(i,j)=>Math.abs(xs[i]-SB.x)+Math.abs(ys[j]-SB.y);let found=null,it=0;
+      /* 上限從 40000 提高：以前線性找最小，放寬會卡住；改成堆積後很快，大盤面（學校盤面）才找得到繞開器具的路 */while(open.length&&it++<1000000){const cur=oPop();const [f,g,i,j,d,par]=cur;
         const kk=(j*W+i)*4+d;if(best.has(kk)&&best.get(kk)<=g)continue;best.set(kk,g);
         if(found&&f>=found[1])break;if(i===ti[0]&&j===ti[1]&&!(dEnd>=0&&d>=0&&D[d][0]===-D[dEnd][0]&&D[d][1]===-D[dEnd][1])){const gg=g+(dEnd>=0&&d!==dEnd?BEND:0);if(!found||gg<found[1])found=[0,gg,i,j,d,par];continue;}
-        for(let nd=0;nd<4;nd++){const ni=i+D[nd][0],nj=j+D[nd][1];if(ni<0||nj<0||ni>=W||nj>=ys.length)continue;if(d>=0&&D[nd][0]===-D[d][0]&&D[nd][1]===-D[d][1])continue;
-          const A={x:xs[i],y:ys[j]},B={x:xs[ni],y:ys[nj]};if(!segFree(A,B)||!hsF(A,B))continue;let ng=g+Math.abs(A.x-B.x)+Math.abs(A.y-B.y)+soft(A,B)+(d>=0&&nd!==d?BEND:0)+(D[nd][0]*dA.x+D[nd][1]*dA.y===0?.05*Math.abs((A.x-SA.x)*dA.x+(A.y-SA.y)*dA.y):0);
-          open.push([ng+H(ni,nj),ng,ni,nj,nd,cur]);}}
+        for(let nd=0;nd<4;nd++){const ni=i+D[nd][0],nj=j+D[nd][1];if(ni<0||nj<0||ni>=W||nj>=ys.length)continue;if(d>=0&&D[nd][0]===-D[d][0]&&D[nd][1]===-D[d][1])continue;if(d>=0&&nd!==d&&cornerBad(xs[i],ys[j]))continue;
+          const A={x:xs[i],y:ys[j]},B={x:xs[ni],y:ys[nj]};const ev=eCost(i,j,nd,A,B);if(ev<0)continue;let ng=g+Math.abs(A.x-B.x)+Math.abs(A.y-B.y)+ev+(d>=0&&nd!==d?BEND:0)+(D[nd][0]*dA.x+D[nd][1]*dA.y===0?.05*Math.abs((A.x-SA.x)*dA.x+(A.y-SA.y)*dA.y):0);
+          oPush([ng+H(ni,nj),ng,ni,nj,nd,cur]);}}
       if(found){const pts=[];for(let n=found;n;n=n[5])pts.push({x:xs[n[2]],y:ys[n[3]]});pts.reverse();const Q=[{x:a.x,y:a.y},...preA,...pts,...postB,{x:b.x,y:b.y}];for(let i=1;i<Q.length;i++){if(Math.abs(Q[i].x-Q[i-1].x)<2.5){if(i===Q.length-1)Q[i-1].x=Q[i].x;else Q[i].x=Q[i-1].x;}if(Math.abs(Q[i].y-Q[i-1].y)<2.5){if(i===Q.length-1)Q[i-1].y=Q[i].y;else Q[i].y=Q[i-1].y;}}P=simplify(Q);}}}
   ROUTE_C.set(ck,{k:key,P});return P&&P.map(q=>({...q}));}
 function bodyCross(w,P0,early){const P=P0||wirePts(w);if(!P||P.length<2)return 0;let n=0;const ea=w.a[0],eb=w.b[0],ha=byId[ea]&&byId[ea].props.host,hb=byId[eb]&&byId[eb].props.host;
@@ -171,7 +181,7 @@ function bodyCross(w,P0,early){const P=P0||wirePts(w);if(!P||P.length<2)return 0
       if(lx<=hx&&ly<=hy){n++;break hit;}}}});
   n+=auxHit(w,P);
   /* 不能在螺絲頭上轉彎（線壓過去可以，但轉角落在螺絲上是假的） */
-  if(P.length>2){const C=P.slice(1,-1);M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if(termLowAux(E,t.id))return;const q=termPos(E,t.id);if(!q)return;if(C.some(c=>Math.abs(c.x-q.x)<11&&Math.abs(c.y-q.y)<11))n++;});});}
+  if(P.length>2){const C=P.slice(1,-1);M.els.forEach(E=>{if(STRUCT.has(E.type))return;termsOf(E).forEach(t=>{if(termLowAux(E,t.id)||t.pin||coveredT(E,t.id))return;const q=termPos(E,t.id);if(!q)return;if(C.some(c=>Math.abs(c.x-q.x)<11&&Math.abs(c.y-q.y)<11))n++;});});}
   /* 壓過別條線的壓接端子也算（墊高端子往下壓過它正下方那顆除外） */
   M.wires.forEach(x=>{if(x===w||(early&&!wireBefore(x,w)))return;['a','b'].forEach(e=>{const q=x[e];if((q[0]===w.a[0]&&q[1]===w.a[1])||(q[0]===w.b[0]&&q[1]===w.b[1]))return;const E=byId[q[0]];if(!E)return;
     if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===w[f][1])||{}).over===q[1]))return;if(termLowAux(E,q[1]))return;/* 輔助接點疊在 MC 前面：它的線經過底下那顆 MC 的端子（A2 之類）是從前面過去，不算壓到（Chang 2026-12-20） */if(E.id===ha||E.id===hb)return;if(['a','b'].some(f=>w[f][0]===q[0]&&(termsOf(E).find(t=>t.id===q[1])||{}).over===w[f][1]))return;const t=termPos(E,q[1]);if(!t||!(t.dx||t.dy))return;const L=lugLen(x,e),h=4,ex=t.x+(t.dx||0)*L,ey=t.y+(t.dy||0)*L;

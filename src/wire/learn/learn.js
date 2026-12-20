@@ -3,6 +3,7 @@
    不存檔、不動到使用者的復原紀錄；離開就換回原本的電路。 */
 /* LRN_ONLY：這個倉庫（ics-sim-learn）只做教學：一進去就是教學，盤面是空的，不讀也不寫使用者的存檔 */
 const LRN_ONLY=true;
+const LRN_POSK=LRN_ONLY?'lrn-pos-learn':'lrn-pos';
 const LRN={open:false,sec:0,step:0,prac:true,sbx:null,bkey:null,qi:0,picks:[],hint:0,res:[],done:false,msg:null,keep:{},an:null,bres:null,pass:{}};
 (function(){try{LRN.prac=LRN_ONLY||localStorage.getItem('lrn-prac')!=='0';}catch(e){}})();
 
@@ -27,7 +28,7 @@ function lrnLeaveBoard(){if(!LRN.sbx)return;
 if(LRN_ONLY){
   /* 不寫模擬器的存檔（同一台電腦開原本的模擬器不受影響） */
   {const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/^(pwsim|icsim|fm)/.test(String(k)))return;return si.call(this,k,v);};}
-  window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#lrn,#lrnZoom'))return;
+  window.addEventListener('keydown',e=>{if(lrnHotkey(e)){e.preventDefault();e.stopImmediatePropagation();return;}if(e.target.closest&&e.target.closest('#lrn,#lrnZoom'))return;
     const build=document.body.classList.contains('lrn-build'),k=e.key,mod=e.ctrlKey||e.metaKey;
     const ok=build&&(k==='Escape'||k==='Delete'||k==='Backspace'||/^[1-6]$/.test(k)&&!mod||mod&&/^[zy]$/i.test(k));
     if(!ok){e.stopImmediatePropagation();if(mod||k===' '||k.startsWith('Arrow'))e.preventDefault();}},true);
@@ -116,7 +117,7 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(!bd)lrnLeaveBoard();
   if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1,desc:m.desc||[],follow:true};
     if(m.key&&p.dia){try{LD.hl=null;LDIA(p.dia);LRN.an.nt=lrnSchNodeTerms(m.key,m,LD.nodes.slice());}catch(e){}}}}
-  if(!LRN_ONLY)try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
+  /* 記住看到哪裡（重新整理或下次打開會回到這一頁）；只記位置，不碰電路存檔 */try{localStorage.setItem(LRN_POSK,JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
   lrnMark();lrnRender();if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}
 /* 這一步做完了沒（教學版：做完才能往下） */
 function lrnKey(c){return LRN.sec+':'+(c.cur.k==='prac'?'p':c.cur.i);}
@@ -126,6 +127,15 @@ function lrnStepDone(c){const k=lrnKey(c);if(LRN.pass[k])return true;const p=c.p
   if(p&&p.build)return !!(LRN.bres&&LRN.bres.ok);
   return true;}
 function lrnNeed(c){if(c.cur.k==='prac')return '練習全部答對才能往下';const p=c.page;if(p&&p.anim)return '動畫看完才能往下';if(p&&p.build)return '按「檢查」全部通過才能往下';return '';}
+/* 鍵盤：← → 上一步／下一步，選擇題按 1～4 作答，答對後 Enter 下一題，Esc 關掉放大的電路圖（自己接線的頁面不搶方向鍵、數字鍵） */
+function lrnHotkey(e){if(!LRN.open)return false;const k=e.key,t=e.target;if(e.ctrlKey||e.metaKey||e.altKey)return false;if(t&&t.matches&&t.matches('input,select,textarea'))return false;
+  const zo=document.getElementById('lrnZoom');if(zo&&!zo.hidden){if(k==='Escape'){zo.hidden=true;return true;}return false;}
+  if(document.body.classList.contains('lrn-build'))return false;
+  const click=id=>{const b=document.getElementById(id);if(b&&!b.disabled){b.click();return true;}return false;};
+  if(k==='ArrowRight'||k==='PageDown')return click('lrnNext')||true;if(k==='ArrowLeft'||k==='PageUp')return click('lrnPrev')||true;
+  const q=lrnQ();if(q&&q.type==='choice'&&/^[1-9]$/.test(k)&&!(LRN.msg&&LRN.msg.ok)){const b=document.querySelector(`#lrnBody [data-opt="${+k-1}"]`);if(b){b.click();return true;}}
+  if(k==='Enter'&&!(t&&t.closest&&t.closest('button'))){const b=document.querySelector('#lrnBody [data-l="nq"]');if(b){b.click();return true;}}
+  return false;}
 function lrnNextQ(){const c=lrnCur(),n=lrnQs(c).length;LRN.picks=[];LRN.hint=0;LRN.msg=null;if(LRN.qi<n-1)LRN.qi++;else LRN.done=true;lrnMark();lrnRender();}
 
 /* ---- 接線動畫：照存檔裡線的順序，一條一條接上去 ---- */
@@ -161,7 +171,7 @@ function lrnDia(sp){return sp?`${LRN_IEC?`<div class="ldstd" role="group" aria-l
 function lrnStepList(steps){return `<ol class="lsteps">${steps.map(s=>`<li>${lrnEsc(s.say)}${s.note?`：${lrnEsc(s.note)}`:''}</li>`).join('')}</ol>`;}
 function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)return;const c=lrnCur();if(!c)return;const {x,st,cur,page:p}=c;
   document.getElementById('lrnSec').value=String(LRN.sec);
-  {const L=lrnSecs(),t=document.getElementById('lrnTit');if(t)t.innerHTML=`第 ${x.c.id} 章 ${lrnEsc(x.c.title)}<span>${lrnEsc(x.s.title)}　（${LRN.sec+1} / ${L.length}）</span>`;}
+  {const L=lrnSecs(),t=document.getElementById('lrnTit');if(t)t.innerHTML=`第 ${x.c.id} 章 ${lrnEsc(x.c.title)}<span>${lrnEsc(x.s.title)}　（${LRN.sec+1} / ${L.length}）</span><i class="ltoc" aria-hidden="true">目錄 ▾</i>`;}
   let h='';
   if(p){let ah='';
     if(p.anim&&LRN.an){const A=LRN.an;ah=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
@@ -171,12 +181,12 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
     if(A.nt){const W=new Set(),cur=new Set();A.all.slice(0,A.i).forEach(w=>{W.add(w.a.join(':'));W.add(w.b.join(':'));});const lw=A.i?A.all[A.i-1]:null;if(lw){cur.add(lw.a.join(':'));cur.add(lw.b.join(':'));}
       LD.hl=i=>{const T=A.nt[i]||[];if(!T.length)return '';if(T.some(t=>cur.has(t)))return 'cur';return T.every(t=>W.has(t))?'done':'';};}}
     /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;LD.hl=null;
-    if(p.build){h+=`${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
+    if(p.build){h+=`${lrnDoorMap(p.build.door)}${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
     else{const q=QS[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div><div class="lqj" role="group" aria-label="選題">${QS.map((_,i)=>`<button class="${i===LRN.qi?'cur':''}${LRN.res[i]===1||LRN.res[i]===2?' ok':''}" data-qj="${i}">${i+1}</button>`).join('')}</div>${q.sym&&q.sym[0]?`<div class="lqc">${lrnSyms([q.sym],1)}<p class="lq">${lrnEsc(q.q)}</p></div>`:`<p class="lq">${lrnEsc(q.q)}</p>`}${lrnDia(q.dia)}`;
-      if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
+      if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}><span class="lok" aria-hidden="true">${i+1}</span>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
       else h+=`<p class="ln">已點 ${LRN.picks.length} / ${lrnNeedN(q)} 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}${LRN.picks.length&&!LRN.msg?'（點錯了再點一次就取消）':''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
       if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
@@ -194,7 +204,8 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   document.getElementById('lrnPrac').checked=LRN.prac;}
 
 function lrnOpen(v){const w=document.getElementById('lrn');LRN.open=v;w.hidden=!v;document.getElementById('lrnBtn').setAttribute('aria-pressed',String(v));
-  if(v){let pos=null;if(!LRN_ONLY)try{pos=JSON.parse(localStorage.getItem('lrn-pos'));}catch(e){}if(Array.isArray(pos))lrnGo(pos[0]|0,pos[1]|0);else lrnGo(0,0);}
+  if(v){let pos=null;try{pos=JSON.parse(localStorage.getItem(LRN_POSK));}catch(e){}if(Array.isArray(pos))lrnGo(pos[0]|0,pos[1]|0);else lrnGo(0,0);
+    /* 開機時模擬器自己會再置中一次（不是教學用的置中），等它做完再照教學的方式置中 */requestAnimationFrame(()=>requestAnimationFrame(()=>{if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}));}
   else{if(LRN.sbx&&LRN.bkey&&LRN.bkey[0]==='b')LRN.keep[LRN.bkey]=snap();lrnLeaveBoard();}}
 
 /* 電路圖放大 */
@@ -210,7 +221,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
 <div class="ltit" id="lrnTit"></div><button class="lx" id="lrnMin" aria-label="縮小" title="縮小">–</button><button class="lx" id="lrnX" aria-label="關閉" title="關閉">×</button></div>
 <div class="lrnBody" id="lrnBody"></div>
 <div class="lrnFt"><label class="lsw"><input type="checkbox" id="lrnPrac"><span>做練習</span></label><span class="lneed" id="lrnNeed"></span><span class="lpos" id="lrnPos"></span>
-<button class="btn" id="lrnPrev">‹ 上一步</button><button class="btn pri" id="lrnNext">下一步 ›</button></div>`;
+<button class="btn" id="lrnPrev" title="上一步（←）">‹ 上一步</button><button class="btn pri" id="lrnNext" title="下一步（→）">下一步 ›</button></div>`;
   document.body.appendChild(w);
   b.onclick=()=>lrnOpen(!LRN.open);
   document.getElementById('lrnX').onclick=()=>lrnOpen(false);

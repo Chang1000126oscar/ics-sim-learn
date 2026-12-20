@@ -19,7 +19,6 @@ function boardDraw(el,kind){const {w,h}=baseSize(el),op=kind==='op',gid='bdg'+el
   if(op&&holeMode===el.id)g+=`<rect x="6" y="46" width="${w-12}" height="${h-52}" rx="5" fill="none" stroke="var(--on)" stroke-width="2" stroke-dasharray="8 5"/>`;
   return g;}
 /* 螺絲只鎖在完整的孔：第一個和最後一個完整的孔（被切到的缺口不算） */
-/* 螺絲只鎖在完整的孔：第一個和最後一個完整的孔（被切到的缺口不算） */
 const railSl=el=>railT(el).mm<20?{L:10,H:4,P:20,o:4}:{L:15,H:5.8,P:25,o:6};
 function railScrewX(w,el){const q=railSl(el),F=[];for(let x=q.o;x+q.L<=w;x+=q.P)F.push(x);return F.length>1?[F[0],F[F.length-1]]:F;}
 function railDraw(el,steel){const W=baseSize(el).w,k=2.8,w=W/k,T=railT(el),H=T.mm,q=railSl(el),f=H<20?2.2:5,deep=el.props.rw==='ts35d',b=steel?'#9aa0a6':'#cfd4d8',d=steel?'#6d737a':'#939aa1',sl=steel?'#3c4147':'#5b6168',cy=H/2;
@@ -128,6 +127,8 @@ function railXing(P,x1,x2,y1,y2){const inR=q=>q.x>x1&&q.x<x2&&q.y>y1&&q.y<y2;let
       else if(b.y<a.y){if(a.y>=y2&&b.y<y2)st='B';if(a.y>y1&&b.y<=y1){if(st==='B')return true;st=null;}}}
     else if(Math.abs(a.y-b.y)<.5){if(!(a.y>y1&&a.y<y2))continue;if(b.x<=x1||b.x>=x2)st=null;else if(a.x<=x1||a.x>=x2)st='E';}}
   return false;}
+/* 一條路線會不會跨過任何軌道（跟 railCross 同一套判斷） */
+function pathRailX(P){if(!P||P.length<2)return false;return M.els.some(r=>{if(!isRail(r))return false;const z=sizeOf(r);return railV(r)?railXing(P.map(q=>({x:q.y,y:q.x})),r.y,r.y+z.h,r.x,r.x+z.w):railXing(P,r.x,r.x+z.w,r.y,r.y+z.h);});}
 function railCross(){const out=new Set(),rails=M.els.filter(isRail);if(!rails.length)return out;
   for(const w of M.wires){const P=wirePts(w);if(!P||P.length<2)continue;
     if(rails.some(r=>{const z=sizeOf(r);return railV(r)?railXing(P.map(q=>({x:q.y,y:q.x})),r.y,r.y+z.h,r.x,r.x+z.w):railXing(P,r.x,r.x+z.w,r.y,r.y+z.h);}))out.add(w.id);}

@@ -288,8 +288,8 @@ function renderStat0(){
   const coils=M.els.filter(e=>['mc','ms','ry8','ry11','ry14','tmr','tmrf','tmrs','tmr11','ydt','fr','twin','kp','ratchet','ssr','cnt','ar','fls','tc'].includes(e.type));const mt=M.els.filter(e=>e.type==='mtr'||e.type==='mtr6'||e.type==='mtr1'||e.type==='mtr2');
   let chips=coils.map(e=>{const s=S(e.id);const on=/^tmr/.test(e.type)||e.type==='ydt'||e.type==='ar'||e.type==='cnt'?(s.en||s.out):s.act;const x=e.type==='tmr'&&s.out?'↑':e.type==='ydt'?(s.d?' Δ':s.y?' Y':''):e.type==='cnt'?' '+(s.cnt||0)+'/'+(+e.props.n||1):e.type==='ar'?(s.o1?' 1':s.o2?' 2':''):'';return `<span class="chip${on?' on':''}">${esc(e.props.tag)}${x}</span>`;}).join('');
   chips+=mt.map(e=>{const s=S(e.id);return `<span class="chip${s.run===1?' on':s.run===2?' hot':''}">${esc(e.props.tag)} ${s.run===1?(s.dir>0?'正':'反'):s.run===2?'欠相':'停'}</span>`;}).join('');
-  statSec.innerHTML=`<h2>狀態</h2><div class="chips">${chips||'<span class="sub">還沒有線圈或馬達。</span>'}</div>
-   <h2 style="margin-top:14px">動作說明</h2><div class="story">${rt.story.slice(-8).reverse().map(g=>`<div class="sg"><div class="sh"><time>${g.t}s</time>${esc(g.h)}</div><ol>${g.items.map(i=>`<li class="${i.w?'w':''}">${esc(i.s)}</li>`).join('')||'<li class="sub">沒有引起其他動作</li>'}</ol></div>`).join('')||'<p class="sub">送電後，每次操作（按按鈕、切開關、手壓）會在這裡寫出接下來發生的連鎖動作和原因。打開右上角「逐步執行」可以一步一步看。</p>'}</div>`;
+  setH(statSec,`<h2>狀態</h2><div class="chips">${chips||'<span class="sub">還沒有線圈或馬達。</span>'}</div>
+   <h2 style="margin-top:14px">動作說明</h2><div class="story">${rt.story.slice(-8).reverse().map(g=>`<div class="sg"><div class="sh"><time>${g.t}s</time>${esc(g.h)}</div><ol>${g.items.map(i=>`<li class="${i.w?'w':''}">${esc(i.s)}</li>`).join('')||'<li class="sub">沒有引起其他動作</li>'}</ol></div>`).join('')||'<p class="sub">送電後，每次操作（按按鈕、切開關、手壓）會在這裡寫出接下來發生的連鎖動作和原因。打開右上角「逐步執行」可以一步一步看。</p>'}</div>`);
 }
 function renderHud(){if(RCACHE)return renderHud0();RCACHE={t:new Map(),s:new Map()};try{return renderHud0();}finally{RCACHE=null;}}
 function renderHud0(){const m=[];
@@ -299,6 +299,6 @@ function renderHud0(){const m=[];
   if(rt.mode==='run'){if(rt.shorts)m.push(`<span class="bad">短路 ${rt.shorts} 次</span>`);if(rt.killed)m.push('<span class="bad">電源短路停電</span>');if(rt.chatter)m.push('<span class="bad">電路振盪</span>');}
   if(rt.mode==='edit'){const nbc=bodyCrossCount();if(nbc)m.push(`<span class="bad">${nbc} 條線從器具或別條線的端子上面壓過去（紅色），要繞開才能送電</span>`);const nb2=bendBadCount();if(nb2)m.push(`<span class="bad">${nb2} 條線在壓接端子還沒結束就轉彎（紅色），線要拉直到端子後面才能彎</span>`);const ne=exitBadCount();if(ne)m.push(`<span class="bad">${ne} 條線出線方向不對（紅色：往隔壁螺絲或器具內側拉），只能往外面空的那邊走</span>`);const nw=lugWarnCount();if(nw)m.push(`<span class="bad" style="border-color:#d08a12;color:#b0730c">${nw} 條線的端子孔比螺絲大（橘色），鎖得上但不合規格</span>`);const nl=lugBadCount();if(nl)m.push(`<span class="bad">${nl} 條線的端子跟螺絲不合，或同一顆螺絲歐規日規混壓（紅色），不能送電</span>`);}
   if(rt.mode==='edit'&&rt.xrail)m.push(`<span class="bad">${rt.xrail} 條線跨過軌道（紅色），不能送電</span>`);
-  hud.innerHTML=m.join('');}
+  setH(hud,m.join(''));}
 function refreshPanels(){renderInsp();renderMeter();renderStat();renderHud();if(scrOpen)scrRender();}
 

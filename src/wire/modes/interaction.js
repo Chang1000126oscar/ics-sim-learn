@@ -15,7 +15,7 @@ function operate(el,down,sub){const s=S(el.id),t=el.type;
     else if(t==='pbs'||t==='pend'){if(sub)s.pk=sub;}
     else if(t==='pull'){s.pressed=!s.pressed;}
     else if(t==='door'||t==='px2'||t==='reed'||t==='flow'||t==='pir'||t==='cds'||t==='tsw24')s.tog=!s.tog;
-    else if(t==='iso'||t==='ks'){s.on=!s.on;if(rt.mode==='run')log(`${el.props.tag} ${s.on?'ON':'OFF'}`);}
+    else if(t==='iso'){s.on=!s.on;if(rt.mode==='run')log(`${el.props.tag} ${s.on?'ON':'OFF'}`);}/* 閘刀開關走下面自己的分支（記錄「投入／拉開」），以前被這行先接走了 */
     else if(t==='dt'){const p=s.pos||0;if(p===0){s.pos=s.last===1?2:1;}else{s.last=p;s.pos=0;}}
     else if(t==='pb2'){if(sub==='on')s.pOn=true;else if(sub==='off')s.pOff=true;}
     else if(t==='key'||t==='px3')s.tog=!s.tog;

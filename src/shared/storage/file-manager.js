@@ -78,7 +78,6 @@ const XP=(function(){
   window.addEventListener('message',e=>{const m=e.data;if(!m)return;
     if(m.type==='caps')hasDl=!!m.dl;
     if(m.type==='dlr'&&wait[m.id]){wait[m.id](m);delete wait[m.id];}});
-  let capsOk=false;window.addEventListener('message',e=>{if(e.data&&e.data.type==='caps')capsOk=true;});
   const ask=()=>{try{parent!==window&&parent.postMessage({type:'capsq'},'*');}catch(e){}};ask();[500,1500,3000,6000,10000].forEach(t=>setTimeout(()=>{if(!hasDl)ask();},t));
   function anchor(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
   function save(name,blob){

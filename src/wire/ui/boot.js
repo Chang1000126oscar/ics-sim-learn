@@ -70,8 +70,12 @@ document.getElementById('ioLoad').onclick=()=>{const m=document.getElementById('
 
 /* loop */
 let last=performance.now(),frameN=0;
+/* 送電時每一格都整張重畫很吃 CPU（大盤面一次 15～25 ms）：器具狀態沒變就不重畫；蜂鳴器、電鈴響的時候外觀會跟著時間動，照樣每格畫 */
+let RUNSIG='';
+function runSig(){let anim=false;for(const e of M.els){if((e.type==='bz'||e.type==='bell')&&S(e.id).on){anim=true;break;}}
+  return (anim?performance.now():'')+'|'+rt.killed+'|'+rt.shorts+'|'+(rt.wburn?rt.wburn.size:0)+'|'+(rt.whot?rt.whot.size:0)+'|'+wireView+'|'+JSON.stringify(rt.d);}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;frameN++;
-  if(rt.mode==='run'){if(!rt.paused)solve(dt);dirty=true;if(frameN%6===0){renderStat();renderHud();const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}}
+  if(rt.mode==='run'){if(!rt.paused)solve(dt);{const sg=runSig();if(sg!==RUNSIG){RUNSIG=sg;dirty=true;}}if(frameN%6===0){renderStat();renderHud();const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}}
   else if(rt.meter&&dirty){const l=document.getElementById('lcd');if(l){const r=meterReading();l.innerHTML=r?`${r[0]}<small>${r[1]}</small>`:'－－－';}}
   if(statDirty&&rt.mode!=='run'){renderStat();statDirty=false;}
   if(dirty){render();dirty=false;ovDirty=false;}else if(ovDirty){renderOver();ovDirty=false;}
