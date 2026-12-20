@@ -239,3 +239,13 @@ body.lrn-only .lrnHd:hover .ltoc{border-color:var(--steel)}
 
 /* 教學版不放三用電表（Chang 2026-12-20：功能還不完善、也用不到；程式留著） */
 body.lrn-only #meterBtn,body.lrn-only #meterSec{display:none!important}
+
+/* Chang 2026-12-20：通電的器具改橘色；燈亮改成實際的紅燈、綠燈 */
+.lsimd .ldn.ldon{color:#f76707}
+.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .ldf,.lsimd .ldn.ldon:not(.k-lamp):not(.k-bz) .lsf{fill:#fd7e14;stroke:#ffc078}
+.lsimd .ldn.ldon .lcf,.lsimd .ldn.ldon .lsf,.lsimd .ldn.ldon .ldf{filter:drop-shadow(0 0 4px rgba(253,126,20,.7))}
+.lsimd circle.lring{stroke:#ffd43b}.lsimd circle.lring.full{stroke:#fd7e14}
+.lsimd .ldn.k-lamp.ldon .ldf{fill:#fd7e14}
+.lsimd .ldn.k-lamp.lmr{color:#e03131}.lsimd .ldn.k-lamp.lmr .ldf{fill:#e03131;stroke:#ff8787;filter:drop-shadow(0 0 6px rgba(240,62,62,.9))}
+.lsimd .ldn.k-lamp.lmg{color:#2f9e44}.lsimd .ldn.k-lamp.lmg .ldf{fill:#2f9e44;stroke:#8ce99a;filter:drop-shadow(0 0 6px rgba(55,178,77,.9))}
+.lsimd .ldn.k-lamp.ldon .ldc{fill:#fff}

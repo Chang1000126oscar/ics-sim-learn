@@ -227,6 +227,10 @@ function lrnSimDraw(){const sm=LRN.sm;if(!sm)return;const b=document.querySelect
   /* 圖只畫一次，之後只換 class：接點用 CSS 動起來、有電的線變紅（F1 那邊）、回線變藍 */const D=b.querySelector('.lsimd');if(!D.firstChild){LD.hl=null;LD.hlN=null;D.innerHTML=LDIA(sm.spec);}
   const T=ldsReach(S,0),B=ldsReach(S,1),any=Object.values(S.on).some(Boolean),ne=S.E.filter(e=>e.n);
   D.querySelectorAll('g.ldn').forEach(g=>{const e=ne[+g.dataset.i];if(!e)return;const n=e.n,ld=ldLoad(n);g.classList.toggle('ldon',!!(ld&&S.on[n.t]));const cl=!ld&&ldsClosed(S,n),hot=cl&&(T.has(e.a)||T.has(e.b));g.classList.toggle('ldcl',!!cl);g.classList.toggle('lhot',!!hot);g.classList.toggle('lret',!!(cl&&!hot&&(B.has(e.a)||B.has(e.b))));/* 接點不另外上綠色：接通了就跟線同色（進線紅、回線藍），Chang 2026-12-20 */g.classList.toggle('ldact',!!(!ld&&ldsAct(S,n)));});
+  /* 燈亮的顏色（Chang 2026-12-20：紅綠就好）：名稱 GL＝綠、RL＝紅；其他看是經過什麼接點亮的——經過 MC／電驛的 b 接點＝停止燈（綠），其他＝運轉燈（紅） */
+  D.querySelectorAll('g.ldn.k-lamp').forEach(g=>{const e=ne[+g.dataset.i];if(!e)return;const t=e.n.t||'',on=!!S.on[t];let c='';
+    if(on){if(/^G/.test(t))c='g';else if(/^R/.test(t))c='r';else{const p=(S.why[t]&&S.why[t].p)||[];c=p.some(n=>ldsBase(n.k)==='b'&&!ldsDeco(n.k))?'g':'r';}}
+    g.classList.toggle('lmg',c==='g');g.classList.toggle('lmr',c==='r');});
   /* 計時器、閃爍電驛的線圈外面畫一圈進度（Chang 2026-12-20）：
      通電延時＝通電後一圈慢慢畫滿，滿了接點動作；斷電延時＝通電時整圈，斷電後慢慢退掉，退完接點復歸；閃爍＝每換一次就重畫一圈 */
   D.querySelectorAll('g.ldn').forEach(g=>{const e=ne[+g.dataset.i];if(!e||!/^(oncoil|offcoil|frcoil)$/.test(e.n.k))return;const n=e.n,t=n.t,d=n.k==='oncoil'?'tm':n.k==='offcoil'?'to':'fr',sec=ldsSec(S,t,d==='fr');
