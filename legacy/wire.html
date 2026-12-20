@@ -3639,8 +3639,8 @@ const LCOURSE=[
       T('pb','OFF',0,0,{color:'R'});T('pb','ON',0,0,{color:'G'});T('pl','RL',0,0,{color:'R'});T('bz','BZ',0,0);}),[['MC','TH-RY'],['OFF','ON','RL','BZ']]),
     qs:[
      {type:'choice',sym:['b',''],q:'這是什麼接點？',opts:['a 接點（常開）','b 接點（常閉）','線圈','指示燈'],ans:1,why:'b 接點：平常接通，動作時斷開。歐規畫成接通、旁邊有一條擋住的短線；日規在接點上多一條斜線。'},
-     {type:'pick',sym:['pb-a','ON'],q:'在器具板上，點出這個接點的兩個端子。',ans:[{type:'pb',t:['3','4']}],why:'按鈕的 a 接點是 3-4。',hint:'有 T 字的是按鈕；沒接通的是 a 接點。'},
-     {type:'pick',sym:['pb-b','OFF'],q:'點出這個接點的兩個端子。',ans:[{type:'pb',t:['1','2']}],why:'按鈕的 b 接點是 1-2。',hint:'這是按鈕的 b 接點。'},
+     {type:'pick',sym:['pb-a','ON'],q:'在器具板上，點出 ON 按鈕這個接點的兩個端子。',ans:[{type:'pb',tag:'ON',t:['3','4']}],why:'ON 按鈕的 a 接點是 3-4。',hint:'有 T 字的是按鈕；沒接通的是 a 接點。'},
+     {type:'pick',sym:['pb-b','OFF'],q:'點出 OFF 按鈕這個接點的兩個端子。',ans:[{type:'pb',tag:'OFF',t:['1','2']}],why:'OFF 按鈕的 b 接點是 1-2。',hint:'這是按鈕的 b 接點。'},
      {type:'pick',sym:['coil','MC'],q:'點出這個線圈的兩個端子。',ans:[{type:'mc',t:['A1','A2']}],why:'MC 的線圈是 A1-A2。',hint:'歐規畫方框、日規畫圓圈，都是線圈，找 MC 上寫 A1、A2 的地方。'},
      {type:'pick',sym:['th-b','TH-RY'],q:'點出這個接點的兩個端子。',ans:[{type:'thr',t:['95','96']}],why:'積熱電驛的 b 接點是 95-96，過載時斷開。',hint:'歐規畫方波記號、日規畫 ×，都是積熱電驛，這是它的 b 接點。'},
      {type:'pick',sym:['th-a','TH-RY'],q:'點出這個接點的兩個端子。',ans:[{type:'thr',t:['97','98']}],why:'積熱電驛的 a 接點是 97-98，過載時接通。',hint:'積熱電驛的 a 接點。'},
@@ -3649,7 +3649,7 @@ const LCOURSE=[
      {type:'pick',sym:['lamp','RL'],q:'點出這個指示燈的兩個端子。',ans:[{type:'pl',t:['X1','X2']}],why:'指示燈的端子是 X1-X2。',hint:'歐規是圓圈裡一個 ×，日規是圓圈加光芒，都是指示燈。'},
      {type:'choice',sym:['tm-a','T'],q:'這是什麼接點？',opts:['一般的 a 接點','限時動作的 a 接點','按鈕的 a 接點','積熱電驛的 a 接點'],ans:1,why:'歐規上面有半圓、日規有三角形，都是限時：計時器線圈通電後，要等時間到才接通。'},
      {type:'choice',sym:['b','','jis'],q:'這是什麼接點？（日規）',opts:['a 接點（常開）','b 接點（常閉）','線圈','指示燈'],ans:1,why:'日規的兩片平行板是接點，多一條斜線就是 b 接點。'},
-     {type:'pick',sym:['pb-a','ON','jis'],q:'（日規）點出這個接點的兩個端子。',ans:[{type:'pb',t:['3','4']}],why:'按鈕的 a 接點是 3-4。',hint:'兩個小圓上面有 T 字是按鈕，可動片沒貼著小圓是 a 接點。'},
+     {type:'pick',sym:['pb-a','ON','jis'],q:'（日規）點出 ON 按鈕這個接點的兩個端子。',ans:[{type:'pb',tag:'ON',t:['3','4']}],why:'ON 按鈕的 a 接點是 3-4。',hint:'兩個小圓上面有 T 字是按鈕，可動片沒貼著小圓是 a 接點。'},
      {type:'pick',sym:['th-b','TH-RY','jis'],q:'（日規）點出這個接點的兩個端子。',ans:[{type:'thr',t:['95','96']}],why:'旁邊有 × 是積熱電驛，b 接點是 95-96。',hint:'旁邊有 × 的是積熱電驛。'},
      {type:'choice',sym:['tm-a','T','jis'],q:'（日規）這是什麼接點？',opts:['一般的 a 接點','限時動作的 a 接點','閃爍電驛的接點','積熱電驛的 a 接點'],ans:1,why:'日規有三角形記號是限時動作。'},
      {type:'choice',sym:['heat','TH-RY'],q:'這個符號要接在哪裡？',opts:['控制電路','主電路，串在 MC 和馬達之間','指示燈電路','跟按鈕並聯'],ans:1,why:'這是積熱電驛的熱元件，要讓馬達電流流過它，所以串在主電路。'}]}},
@@ -4037,10 +4037,13 @@ function lrnPtr(e){const q=lrnQ();const onDev=e.target.closest&&e.target.closest
   e.stopImmediatePropagation();e.preventDefault();
   if(LRN.msg&&LRN.msg.ok)return;
   if(LRN.msg){LRN.msg=null;LRN.picks=[];}
+  {const j=LRN.picks.findIndex(x=>x.el===t.el&&x.t===t.t);if(j>=0){LRN.picks.splice(j,1);lrnMark();lrnRender();return;}}
   LRN.picks.push(t);if(LRN.picks.length>=2)lrnJudge();lrnMark();lrnRender();}
 function lrnJudge(){const q=lrnQ(),[a,b]=LRN.picks;const el=byId[a.el];
   const ok=a.el===b.el&&q.ans.some(an=>lrnIs(el,an)&&new Set([a.t,b.t]).size===2&&an.t.includes(a.t)&&an.t.includes(b.t));
-  LRN.msg={ok,t:ok?q.why:lrnWhat(a,b)};lrnScore(ok);}
+  let why=ok?q.why:lrnWhat(a,b);
+  if(!ok&&a.el===b.el){const an=q.ans.find(an=>an.tag&&lrnDev(el).type===an.type&&an.t.includes(a.t)&&an.t.includes(b.t)&&a.t!==b.t);if(an)why=`這是 ${el.props.tag} 的接點，題目要的是 ${an.tag} 的。`;}
+  LRN.msg={ok,t:why};lrnScore(ok);}
 function lrnScore(ok){const i=LRN.qi;if(LRN.res[i]==null)LRN.res[i]=ok&&LRN.hint===0?1:0;}
 ['pointerdown','pointerup','click','dblclick'].forEach(ev=>document.getElementById('stage').addEventListener(ev,e=>{
   if(!LRN.sbx||document.body.classList.contains('lrn-build'))return;if(ev==='pointerdown')return lrnPtr(e);
@@ -4106,10 +4109,10 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
     if(LRN.done){const sc=LRN.res.filter(v=>v===1).length;h=`<h3>練習完成</h3><p class="lbig">${sc} / ${n}</p><p class="ln">沒有看提示、第一次就答對的題數。</p><div class="lrow"><button class="btn" data-l="redo">再做一次</button></div>`;}
     else{const q=P.qs[LRN.qi];h=`<div class="lqn">練習 ${LRN.qi+1} / ${n}</div>${lrnSyms([q.sym],1)}${lrnDia(q.dia)}<p class="lq">${lrnEsc(q.q)}</p>`;
       if(q.type==='choice'){h+=`<div class="lopts">${q.opts.map((o,i)=>{let cl='';if(LRN.msg&&LRN.msg.pick===i)cl=LRN.msg.ok?'ok':'bad';if(LRN.msg&&LRN.msg.ok&&i===q.ans)cl='ok';return `<button class="btn ${cl}" data-opt="${i}"${LRN.msg&&LRN.msg.ok?' disabled':''}>${lrnEsc(o)}</button>`;}).join('')}</div>`;}
-      else h+=`<p class="ln">已點 ${LRN.picks.length} / 2 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}</p>`;
+      else h+=`<p class="ln">已點 ${LRN.picks.length} / 2 個端子${LRN.picks.length?'：'+LRN.picks.map(tname).map(lrnEsc).join('、'):''}${LRN.picks.length&&!LRN.msg?'（點錯了再點一次就取消）':''}</p>`;
       if(LRN.msg)h+=`<div class="lmsg ${LRN.msg.ok?'ok':'bad'}">${LRN.msg.ok?'答對了！':'不對，'}${lrnEsc(LRN.msg.t)}${LRN.msg.ok?'':(q.type==='pick'?'再點一次。':'再選一次。')}</div>`;
       if(q.type==='pick'&&LRN.hint&&!(LRN.msg&&LRN.msg.ok))h+=`<div class="lmsg hint">提示：${lrnEsc(LRN.hint===1?(q.hint||'想想看這個符號是哪個器具。'):LRN.hint===2?'答案在框起來的器具上。':'答案是圈起來的兩個端子。')}</div>`;
-      h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}${LRN_ONLY?'':'<button class="btn" data-l="skip">跳過這題</button>'}</div>`;}}
+      h+=`<div class="lrow">${LRN.msg&&LRN.msg.ok?`<button class="btn pri" data-l="nq">${LRN.qi<n-1?'下一題':'看結果'}</button>`:(q.type==='pick'?`${LRN.picks.length&&!LRN.msg?'<button class="btn" data-l="clr">重選</button>':''}<button class="btn" data-l="hint"${LRN.hint>=3?' disabled':''}>提示${LRN.hint?`（${LRN.hint}/3）`:''}</button>`:'')}${LRN_ONLY?'':'<button class="btn" data-l="skip">跳過這題</button>'}</div>`;}}
   document.getElementById('lrnBody').innerHTML=h;
   const L=lrnSecs(),last=LRN.sec===L.length-1&&LRN.step===st.length-1;
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
@@ -4157,6 +4160,7 @@ function lrnZoom(svg){let o=document.getElementById('lrnZoom');if(!o){o=document
     if(t.dataset.opt!=null&&q){const i=+t.dataset.opt,ok=i===q.ans;LRN.msg={ok,pick:i,t:ok?q.why:`「${q.opts[i]}」不是答案。`};lrnScore(ok);lrnRender();}
     const a=t.dataset.l,A=LRN.an;
     if(a==='nq')lrnNextQ();if(a==='skip'){if(LRN.res[LRN.qi]==null)LRN.res[LRN.qi]=0;lrnNextQ();}
+    if(a==='clr'){LRN.picks=[];LRN.msg=null;lrnMark();lrnRender();}
     if(a==='hint'){LRN.hint=Math.min(3,LRN.hint+1);lrnMark();lrnRender();}
     if(a==='redo'){LRN.qi=0;LRN.picks=[];LRN.hint=0;LRN.res=[];LRN.done=false;LRN.msg=null;lrnMark();lrnRender();}
     if(A&&a==='aplay')lrnAnimPlay();if(A&&a==='a0'){lrnAnimStop();lrnAnimSet(0);}if(A&&a==='ap'){lrnAnimStop();lrnAnimSet(A.i-1);}if(A&&a==='an'){lrnAnimStop();lrnAnimSet(A.i+1);}if(A&&a==='aend'){lrnAnimStop();lrnAnimSet(A.all.length);}
