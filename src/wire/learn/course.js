@@ -14,7 +14,7 @@ function LSYMG(kind,std,flat){/* flat：第 1 章符號頁（橫放），文字�
      下面座標照 IEC 圖的方向寫：電從上往下（引線在 x=0，y -30～30），操作記號在左邊；
      最後整組轉 -90 度變成橫的（給第 1 章符號頁），電路圖再轉 +90 度轉回直的，剛好跟 IEC 圖一樣。
      接點：S00227 a、S00229 b（沒有端點小圓圈）；按鈕 S00254（推的操作記號 S00171＝E 字形＋虛線）；
-     積熱 S00120（熱效應記號）；限時 S00243～S00246（傘形＝降落傘：弧口朝接點＝通電延時，弧背朝接點＝斷電延時，a、b 都一樣）；
+     積熱接點＝一般 a、b 接點＋虛線＋熱效應記號 S00120（業界常用的簡化畫法，推的；IEC 嚴格畫法是一般 a、b 接點用虛線連到主電路的熱元件 S00325）；限時 S00243～S00246（傘形＝降落傘：弧口朝接點＝通電延時，弧背朝接點＝斷電延時，a、b 都一樣）；
      線圈 S00305（長方形，長邊跟電線垂直）；通電延時線圈 S00312（旁邊一格打 ×）、斷電延時線圈 S00311（旁邊一格塗黑）；
      指示燈 S00965（圓圈打 ×）；蜂鳴器 S00973（半圓，平的那邊朝上，兩隻腳從圓弧那邊出來）。
      閃爍電驛：IEC 60617 沒有專用符號（2026-12-20 查過線圈的所有變化型 S00305～S00326 都沒有）。
@@ -39,7 +39,8 @@ function LSYMG(kind,std,flat){/* flat：第 1 章符號頁（橫放），文字�
     if(!flat)s+=`<text x="0" y="0.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃爍</text>`;/* 電路圖：轉回直的後字是正的 */
     else{const t=`<text x="0" y="-4" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">閃</text><text x="0" y="4.5" style="stroke:none;fill:currentColor;font:700 6px sans-serif;text-anchor:middle;dominant-baseline:central">爍</text>`;
       return `<g stroke="currentColor" stroke-linecap="round" fill="none"><g transform="rotate(-90)">${s}</g></g><g transform="rotate(180)">${t}</g>`;}/* 符號頁：方框是直的，字直著寫（LSYM 會整組轉 180 度，這裡先轉回來） */}
-  else if(base==='heat'){s+=L(0,-30,0,-14)+L(0,14,0,30)+`<rect x="-6" y="-14" width="12" height="28" stroke-width="1.5" class="lsf"/>`+P('M0 -14V-6H3V6H0V14',1.2);}
+  /* 主電路熱元件＝S00325（熱動電驛的操作元件）：跟線圈一樣的橫方框，電線穿進去、在框裡往旁邊折一下（熱效應記號 S00120） */
+  else if(base==='heat'){s+=`<rect x="-14" y="-7" width="28" height="14" stroke-width="1.6" class="lsf"/>`+P('M0 -30V-3.5H7V3.5H0V30',1.6);}
   else if(base==='lamp'){s+=L(0,-30,0,-10)+L(0,10,0,30)+`<circle cx="0" cy="0" r="10" stroke-width="1.6" class="lsf"/>`+L(-7.07,-7.07,7.07,7.07,1.3)+L(7.07,-7.07,-7.07,7.07,1.3);}
   else if(base==='bz'){const y1=f(-6+Math.sqrt(81-16));/* 腳在 x=±4 碰到圓弧的高度 */
     s+=P('M-9 -6H9A9 9 0 0 1 -9 -6Z',1.6,'','var(--panel)')+P(`M0 -30V-13H-14V14H-4V${y1}`,1.6)+P(`M4 ${y1}V14H0V30`,1.6);}
