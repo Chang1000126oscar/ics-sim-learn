@@ -4361,10 +4361,13 @@ function lrnScore(ok){const i=LRN.qi;if(LRN.res[i]==null)LRN.res[i]=ok&&LRN.hint
   if(e.target.closest&&e.target.closest('[data-el],[data-t]'))e.stopImmediatePropagation();},true));
 
 /* ---- 目前在哪一步 ---- */
+/* 置中後再縮一點，下面留位置給「－ 全部 ＋」按鈕，不會蓋到器具 */
+function lrnFit(){fit();const r=svg.getBoundingClientRect();if(!r.height)return;const k=Math.max(.6,Math.min(1,(r.height-130)/(r.height-70)));view.x=r.width/2-(r.width/2-view.x)*k;view.y=50-(50-view.y)*k;view.z*=k;applyView();}
 function lrnCur(){const L=lrnSecs(),x=L[LRN.sec];if(!x)return null;const st=lrnSteps(x.s);const cur=st[Math.min(LRN.step,st.length-1)];return {x,st,cur,page:cur.k==='page'?x.s.pages[cur.i]:null};}
 /* 題目順序、選項順序每次進練習都打亂（Chang 2026-12-20） */
 function lrnShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function lrnMkQs(P){return lrnShuf(P.qs).map(q=>{if(q.type!=='choice'||q.fix)return q;const o=lrnShuf(q.opts.map((t,i)=>({t,i})));return Object.assign({},q,{opts:o.map(x=>x.t),ans:o.findIndex(x=>x.i===q.ans)});});}
+/* 選擇題先、點端子的題目後（各自打亂），盤面只會在中間出現一次，不會一題出現一題消失（Chang 2026-12-20） */
+function lrnMkQs(P){const sh=lrnShuf(P.qs);return sh.filter(q=>q.type!=='pick').concat(sh.filter(q=>q.type==='pick')).map(q=>{if(q.type!=='choice'||q.fix)return q;const o=lrnShuf(q.opts.map((t,i)=>({t,i})));return Object.assign({},q,{opts:o.map(x=>x.t),ans:o.findIndex(x=>x.i===q.ans)});});}
 function lrnQs(c){c=c||lrnCur();if(!c||!c.x.s.prac)return [];if(!LRN.qs||LRN.qsKey!==LRN.sec){LRN.qs=lrnMkQs(c.x.s.prac);LRN.qsKey=LRN.sec;}return LRN.qs;}
 function lrnQ(){const c=lrnCur();if(!c||c.cur.k!=='prac')return null;return lrnQs(c)[LRN.qi]||null;}
 function lrnBoardOf(c){if(c.cur.k==='prac')return c.x.s.prac.board?{key:'p'+LRN.sec,fn:c.x.s.prac.board,kind:'prac'}:null;const p=c.page;
@@ -4381,7 +4384,7 @@ function lrnGo(sec,step){const L=lrnSecs();sec=Math.max(0,Math.min(L.length-1,se
   if(!bd)lrnLeaveBoard();
   if(bd&&bd.kind==='anim'){const p=c.page;{const m=p.anim.model(),b=m.base||0;LRN.an={pre:JSON.parse(JSON.stringify(m.wires.slice(0,b))),all:JSON.parse(JSON.stringify(m.wires.slice(b))),i:0,play:false,t:null,cap:p.anim.cap||m.cap||{},spd:1};}}
   if(!LRN_ONLY)try{localStorage.setItem('lrn-pos',JSON.stringify([sec,c.cur.k==='prac'?0:step]));}catch(e){}
-  lrnMark();lrnRender();if(LRN.bkey){try{fit();}catch(e){}dirty=true;}}
+  lrnMark();lrnRender();if(LRN.bkey){try{lrnFit();}catch(e){}dirty=true;}}
 /* 這一步做完了沒（教學版：做完才能往下） */
 function lrnKey(c){return LRN.sec+':'+(c.cur.k==='prac'?'p':c.cur.i);}
 function lrnStepDone(c){const k=lrnKey(c);if(LRN.pass[k])return true;const p=c.page;
@@ -4418,11 +4421,12 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   document.getElementById('lrnSec').value=String(LRN.sec);
   {const L=lrnSecs(),t=document.getElementById('lrnTit');if(t)t.innerHTML=`第 ${x.c.id} 章 ${lrnEsc(x.c.title)}<span>${lrnEsc(x.s.title)}　（${LRN.sec+1} / ${L.length}）</span>`;}
   let h='';
-  if(p){h=`<h3>${lrnEsc(p.title)}</h3>${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;
-    if(p.anim&&LRN.an){const A=LRN.an;h+=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
+  if(p){let ah='';
+    if(p.anim&&LRN.an){const A=LRN.an;ah=`<div class="lanim"><div class="lcap">${lrnEsc(lrnAnimCap()||(A.i?'':'按「播放」開始'))}</div>
 <div class="lrow"><button class="btn" data-l="a0" title="從頭">⏮</button><button class="btn" data-l="ap" title="上一條">◀</button><button class="btn pri" data-l="aplay">${A.play?'暫停':'播放'}</button><button class="btn" data-l="an" title="下一條">▶</button><button class="btn" data-l="aend" title="全部">⏭</button>
 <select data-l="aspd" aria-label="速度"><option value="0.5"${A.spd===0.5?' selected':''}>慢</option><option value="1"${A.spd===1?' selected':''}>一般</option><option value="2"${A.spd===2?' selected':''}>快</option></select></div>
 <div class="ln">第 ${A.i} / ${A.all.length} 條線</div></div>`;}
+    /* 動畫的播放鍵放最上面（手機不用捲就按得到） */h=`<h3>${lrnEsc(p.title)}</h3>${ah}${lrnSyms(p.syms)}${(p.pins||[]).map(LPIN).join('')}${lrnDia(p.dia)}<div class="ltx">${p.html||''}</div>`;
     if(p.build){h+=`${lrnStepList(p.build.steps)}<div class="lrow"><button class="btn pri" data-l="chk">檢查</button><button class="btn" data-l="reb">重新開始</button></div>`;
       if(LRN.bres)h+=`<div class="lmsg ${LRN.bres.ok?'ok':'bad'}">${LRN.bres.ok?'全部動作都對！可以按「送電」自己按按看。':lrnEsc(LRN.bres.msg)}</div>`;}}
   else{const QS=lrnQs(c),n=QS.length;
@@ -4438,8 +4442,8 @@ function lrnRender(){const w=document.getElementById('lrn');if(!w||w.hidden)retu
   const done=lrnStepDone(c);if(done)LRN.pass[lrnKey(c)]=true;
   const lock=false;/* Chang 2026-12-20：可以跳過、自己選要看哪一頁 */document.getElementById('lrnNeed').textContent=lock?lrnNeed(c):'';
   const q0=cur.k==='prac'?lrnQs(c)[LRN.qi]:null,hasBoard=!!LRN.bkey&&!(cur.k==='prac'&&(LRN.done||!q0||q0.type!=='pick'));
-  const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);
-  if(LRN_ONLY&&hasBoard&&wasRead)requestAnimationFrame(()=>{try{fit();}catch(e){}dirty=true;});
+  const wasRead=document.body.classList.contains('lrn-read');document.body.classList.toggle('lrn-read',LRN_ONLY&&!hasBoard);document.body.classList.toggle('lrn-pick',LRN_ONLY&&hasBoard&&cur.k==='prac');
+  if(LRN_ONLY&&hasBoard&&wasRead)requestAnimationFrame(()=>{try{lrnFit();}catch(e){}dirty=true;});
   document.getElementById('lrnPos').textContent=cur.k==='prac'?'練習':`${cur.i+1} / ${x.s.pages.length}`;
   document.getElementById('lrnPrev').disabled=LRN.sec===0&&LRN.step===0;document.getElementById('lrnNext').disabled=last||lock;
   document.getElementById('lrnNext').textContent=cur.k==='page'&&cur.i===x.s.pages.length-1&&st.length>x.s.pages.length?'開始練習 ›':'下一步 ›';
@@ -4654,6 +4658,19 @@ body.lrn-only.lrn-read .ltit{font-size:16px}
 .lpin .lplk.y{stroke:#e0b400}.lpin .lpj.y{fill:#e0b400}
 .lqc{display:flex;align-items:center;gap:12px;margin:4px 0 8px}.lqc .lsyms{flex:0 0 auto;margin:0;padding:4px 8px}.lqc .lsym{width:120px!important;height:auto!important;aspect-ratio:72/62}.lqc .lq{margin:0;flex:1}
 .lqj{gap:3px;margin:2px 0 6px}.lqj button{min-width:26px;height:24px;font-size:12px;padding:0 4px}
+@media (max-width:820px){
+ body.lrn-only.lrn-pick #app{grid-template-rows:auto minmax(0,1fr) minmax(0,46%)!important}
+ body.lrn-only.lrn-pick.lrn-lock #app{grid-template-rows:minmax(0,1fr) minmax(0,46%)!important}
+ .lqj{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.lqj::-webkit-scrollbar{display:none}.lqj button{flex:0 0 auto}
+ .lqc{gap:8px}.lqc .lsym{width:84px!important}
+ .lanim{position:sticky;top:-1px;background:var(--panel,#fff);z-index:2}
+}
+@media (max-width:820px){
+ body.lrn-pick .lrnHd{padding:4px 8px}body.lrn-pick .ltit{font-size:13px}body.lrn-pick .ltit span{display:none}
+ body.lrn-pick .lrnBody{padding:8px 10px}body.lrn-pick .lqn{display:none}
+ body.lrn-pick .lqc{margin:2px 0 4px}body.lrn-pick .lqc .lsyms{padding:2px 4px}body.lrn-pick .lqc .lsym{width:70px!important}
+ body.lrn-pick .lrnBody .ln{margin:2px 0}body.lrn-pick .lrnBody .lrow{margin-top:4px}
+}
 </style>
 
 <style>#app{padding-left:8px!important;padding-right:8px!important;padding-block:8px!important}</style>
